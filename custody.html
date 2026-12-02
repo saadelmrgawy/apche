@@ -112,9 +112,9 @@
     <section id="t-items" style="display:none" class="ed-only">
       <div class="card" style="padding:12px">
         <div class="sec-h"><h3><span class="bar"></span>الأصناف والمقاسات والأسعار</h3><button class="btn btn-ghost btn-sm" onclick="addCat()"><i class="fas fa-plus"></i> صنف جديد</button></div>
-        <div class="tbl-wrap"><table class="t no-cards" id="iTbl"><thead><tr><th>الصنف</th><th>المقاسات (افصل بفاصلة)</th><th>سعر القطعة (ج)</th><th>الشركة</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="tbl-wrap"><table class="t no-cards" id="iTbl"><thead><tr><th>الصنف</th><th>المقاسات (افصل بفاصلة)</th><th>سعرها على المندوب (ج)</th><th>الشركة</th><th></th></tr></thead><tbody></tbody></table></div>
         <div class="modal-actions"><button class="btn btn-primary" onclick="saveItems()"><i class="fas fa-floppy-disk"></i> حفظ الأصناف</button></div>
-        <div class="explain"><i class="fas fa-circle-info"></i>السعر ده اللي بتتحسب بيه قيمة العهدة. لما تسجّل حركة بيتحفظ معاها سعر يومها، فلو غيّرت السعر بعدين الحركات القديمة مش بتتغير.</div>
+        <div class="explain"><i class="fas fa-circle-info"></i>المخزن بيتسجل بالعدد بس (القطع جاية من طلبات ومش بتدفع تمنها). السعر ده هو اللي بيتحسب على المندوب لما يستلم القطعة، وبيتحفظ مع الحركة يومها، فلو غيّرته بعدين الحركات القديمة مش بتتغير.</div>
       </div>
     </section>
     <div class="card empty" id="loading"><i class="fas fa-spinner fa-spin"></i>جاري التحميل...</div>
@@ -187,9 +187,12 @@ const DEF_ITEMS = [
   { id: 'helmet', name: 'خوذة', sizes: ['L', 'XL', '2XL', '3XL'], price: 0, company: '' }];
 const TYPES = {
   in: ['وارد للمخزن', 'fa-truck-ramp-box'], issueSup: ['صرف لمشرف / مكتب', 'fa-user-tie'], issueCourier: ['تسليم لمندوب', 'fa-motorcycle'],
-  ret: ['مرتجع', 'fa-rotate-left'], retCompany: ['مرتجع للشركة', 'fa-building-circle-arrow-right'], pay: ['دفع من مندوب', 'fa-money-bill-wave'], refund: ['رجّعنا فلوس لمندوب', 'fa-hand-holding-dollar']
+  ret: ['مرتجع', 'fa-rotate-left'], retCompany: ['مرتجع لطلبات', 'fa-building-circle-arrow-right'], pay: ['دفع من مندوب', 'fa-money-bill-wave'], refund: ['رجّعنا فلوس لمندوب', 'fa-hand-holding-dollar']
 };
-const TLBL = { in: 'وارد للمخزن', issueSup: 'صرف لمشرف', issueCourier: 'تسليم لمندوب', retStore: 'مرتجع للمخزن', retSup: 'مرتجع للمشرف', retCompany: 'مرتجع للشركة', pay: 'دفع', refund: 'رجوع فلوس', openRecv: 'رصيد بداية (استلام)', openRet: 'رصيد بداية (مرتجع)' };
+const TLBL = { in: 'وارد للمخزن', issueSup: 'صرف لمشرف', issueCourier: 'تسليم لمندوب', retStore: 'مرتجع للمخزن', retSup: 'مرتجع للمشرف', retCompany: 'مرتجع لطلبات', pay: 'دفع', refund: 'رجوع فلوس', openRecv: 'رصيد بداية (استلام)', openRet: 'رصيد بداية (مرتجع)' };
+// v36: حالة القطعة في المخزن — جديد (من غير علامة) / مستعمل / تالف
+const CONDS = { n: 'جديد', u: 'مستعمل', d: 'تالف' };
+const wk = (item, cond) => item + (cond === 'u' || cond === 'd' ? '|' + cond : '');
 let ITEMS = DEF_ITEMS, MOVES = [], C = null, TAB = 'dash';
 
 (async function init() {
@@ -222,10 +225,12 @@ async function reload() {
 
 /* ---------- الحسابات ---------- */
 const itemCat = k => ITEMS.find(i => i.id === String(k).split('|')[0]);
-const itemLbl = k => { const [c, s] = String(k).split('|'); const it = ITEMS.find(i => i.id === c); return (it ? it.name : c) + (s ? ' ' + s : ''); };
-// سعر القطعة: من «الأصناف والأسعار»، ولو مش متحدد = آخر سعر وارد للمخزن
-const priceOf = k => { const it = itemCat(k); if (it && n0(it.price) > 0) return n0(it.price); const w = (Ops.data.wh || {})[k]; return w && w.p ? n0(w.p) : 0; };
-const mval = m => m.amount != null && !m.item ? n0(m.amount) : n0(m.qty) * (m.price != null ? n0(m.price) : priceOf(m.item));
+const itemLbl = k => { const [c, s, cd] = String(k).split('|'); const it = ITEMS.find(i => i.id === c); return (it ? it.name : c) + (s ? ' ' + s : '') + (cd === 'u' || cd === 'd' ? ' (' + CONDS[cd] + ')' : ''); };
+const condOf = k => { const cd = String(k).split('|')[2]; return cd === 'u' || cd === 'd' ? cd : 'n'; };
+// سعر القطعة على المندوب: من «الأصناف والأسعار» (المخزن نفسه بالعدد بس)
+const priceOf = k => { const it = itemCat(k); return it ? Math.max(0, n0(it.price)) : 0; };
+const WH_ONLY = { in: 1, retCompany: 1 };
+const mval = m => m.amount != null && !m.item ? n0(m.amount) : WH_ONLY[m.type] ? 0 : n0(m.qty) * (m.price != null ? n0(m.price) : priceOf(m.item));
 function compute() {
   const cs = new Map(), us = new Map();
   const cr = id => { id = String(id); return cs.get(id) || cs.set(id, { id, c: Ops.courier(id) || null, held: {}, recv: 0, ret: 0, paid: 0, moves: [], recvItems: {} }).get(id); };
@@ -243,13 +248,14 @@ function compute() {
     else if (m.type === 'openRet') cr(m.cid).ret += n0(m.amount);
     if (m.cid) cr(m.cid).moves.push(m);
   });
-  const lrd = Ops.lastReportDate(), gap = Math.max(1, +$('fGap').value || 3), last = (Ops.data.last || {});
+  const lrd = Ops.lastReportDate(), fd = (Ops.data.dates || [])[0] || '', gap = Math.max(1, +$('fGap').value || 3), last = (Ops.data.last || {});
   cs.forEach(x => {
     x.rem = x.recv - x.ret - x.paid;
     x.unit = x.c ? Ops.unitOf(x.c) : { key: '', label: 'مش متسجل' };
     x.mgr = x.c ? Ops.managerOf(x.c) : '';
     x.lw = last[x.id] || (x.c && x.c.lastWorkDate) || '';
-    x.gapD = x.lw && lrd ? Math.max(0, Ops.daysBetween(x.lw, lrd)) : null;
+    x.gapD = x.lw && lrd ? Math.max(0, Ops.daysBetween(x.lw, lrd)) : (!x.lw && lrd && fd ? Math.max(0, Ops.daysBetween([fd, /^\d{4}-\d\d-\d\d$/.test((x.c && x.c.contractDate) || '') ? x.c.contractDate : ''].sort().pop(), lrd) + 1) : null);
+    x.never = !x.lw && !!lrd;
     x.left = x.c ? Ops.isLeft(x.c) : false;
     x.pcs = Object.values(x.held).reduce((a, b) => a + Math.max(0, b), 0);
     x.heldTxt = Object.entries(x.held).filter(([, q]) => q > 0).map(([k, q]) => itemLbl(k) + (q > 1 ? ' ×' + q : '')).join('، ');
@@ -284,9 +290,11 @@ const remTd = v => Math.abs(v) < 0.005 ? '<td>0.00</td>' : v > 0 ? `<td class="n
 function whRows() {
   const W = Ops.data.wh || {}, keys = new Set(Object.keys(W));
   ITEMS.forEach(it => (it.sizes && it.sizes.length ? it.sizes : ['']).forEach(s => keys.add(it.id + '|' + s)));
+  const sz = k => { const s = k.split('|')[1], it = itemCat(k), i = it && it.sizes ? it.sizes.indexOf(s) : -1; return i < 0 ? 99 : i; };
   return [...keys].map(k => { const w = W[k] || { in: 0, out: 0, back: 0, co: 0, sup: 0, cour: 0 }; const inS = w.in - w.out + w.back - w.co; const it = itemCat(k);
-    return { k, lbl: itemLbl(k), ...w, comp: (it && it.company) || '', inS, val: inS * priceOf(k) }; })
-    .sort((a, b) => { const ia = ITEMS.findIndex(i => i.id === a.k.split('|')[0]), ib = ITEMS.findIndex(i => i.id === b.k.split('|')[0]); return ia - ib || a.k.localeCompare(b.k); });
+    return { k, lbl: itemLbl(k), cond: condOf(k), ...w, comp: (it && it.company) || '', inS }; })
+    .filter(r => r.cond === 'n' || r.in || r.out || r.back || r.co)
+    .sort((a, b) => { const ia = ITEMS.findIndex(i => i.id === a.k.split('|')[0]), ib = ITEMS.findIndex(i => i.id === b.k.split('|')[0]); return ia - ib || sz(a.k) - sz(b.k) || a.cond.localeCompare(b.cond); });
 }
 
 /* ---------- العرض ---------- */
@@ -296,7 +304,7 @@ function render() {
   const list = filtered(), all = [...C.cs.values()], U = unitsTable(list), W = whRows();
   const S = k => list.reduce((a, x) => a + x[k], 0);
   const supVal = U.reduce((a, r) => a + r.sup, 0), recv = S('recv'), ret = S('ret'), paid = S('paid'), rem = S('rem');
-  const whVal = W.reduce((a, r) => a + Math.max(0, r.val), 0), whPcs = W.reduce((a, r) => a + Math.max(0, r.inS), 0);
+  const pcs = f => W.filter(f).reduce((a, r) => a + Math.max(0, r.inS), 0), whPcs = pcs(() => true), whNew = pcs(r => r.cond === 'n'), whUsed = pcs(r => r.cond === 'u'), whBad = pcs(r => r.cond === 'd');
   const G = list.filter(gone), gAmt = G.reduce((a, x) => a + x.rem, 0);
   $('nMoves').textContent = fmt(MOVES.length);
   $('meta').innerHTML = `آخر تحديث: <b>${new Date().toLocaleString('en-GB', { hour12: false }).slice(0, 17)}</b> · حركات مستخدمة <b>${fmt(MOVES.length)}</b> · آخر بيانات تقرير: <b>${Ops.fullDate(C.lrd)}</b>${Ops.data.viewer ? ' · بتشوف مناديب جهتك بس' : ''}`;
@@ -306,13 +314,15 @@ function render() {
     + K('مرتجع من المناديب', money(ret), '')
     + K('مدفوع من المناديب', money(paid), '', 'pos')
     + K('المتبقي على المناديب', money(rem), rem > 0 ? 'عليهم' : 'دافعين أكتر (تأمين)', rem > 0 ? 'neg' : 'pos')
-    + K('📦 في المخزن', money(whVal), fmt(whPcs) + ' قطعة', 'y', "setTab('stock')")
+    + K('📦 في المخزن', fmt(whPcs) + ' قطعة', `جديد ${fmt(whNew)} · مستعمل ${fmt(whUsed)}${whBad ? ' · تالف ' + fmt(whBad) : ''}`, 'y', "setTab('stock')")
     + K('إجمالي العهدة', money(supVal + rem), 'مع المشرف + على المناديب', supVal + rem > 0 ? 'neg' : '')
     + K('🔴 منقطعين وعليهم', fmt(G.length), money(gAmt) + ' ج (انقطاع ' + C.gap + '+ يوم)', G.length ? 'neg' : '', "$('fShow').value='gone';render()");
   const topU = U.filter(r => r.total > 0)[0];
+  const noPrice = [...new Set([...C.us.values()].flatMap(u => Object.entries(u.held).filter(([k, q]) => q > 0 && !(priceOf(k) > 0)).map(([k]) => itemLbl(k))))];
   $('kpiNote').innerHTML = `<i class="fas fa-circle-info"></i>${MOVES.length ? `على المناديب دلوقتي ${money(list.reduce((a, x) => a + Math.max(0, x.rem), 0))} ج (${fmt(list.filter(x => x.rem > 0.009).length)} مندوب)، وليهم تأمين/زيادة ${money(list.reduce((a, x) => a + Math.max(0, -x.rem), 0))} ج، ومع المشرفين قطع بـ ${money(supVal)} ج، وفي المخزن ${fmt(whPcs)} قطعة.` : 'لسه مفيش حركات متسجلة. ابدأ بـ «حركة جديدة» ← «وارد للمخزن»، أو استورد رصيد البداية من شيت العهدة.'}`
     + (G.length ? ` <b style="color:var(--apache-red-light)">${G.length} مندوب منقطع وعليه ${money(gAmt)} ج</b> — دول الأولوية في التحصيل.` : '')
-    + (topU ? ` أكبر عهدة عند <b>${esc(topU.label)}</b> (${money(topU.total)} ج).` : '');
+    + (topU ? ` أكبر عهدة عند <b>${esc(topU.label)}</b> (${money(topU.total)} ج).` : '')
+    + (noPrice.length && Ops.data.editor ? ` <b style="color:#f59e0b">في قطع مع المشرفين من غير سعر (${esc(noPrice.join('، '))}) — حط سعرها من «الأصناف والأسعار» عشان العهدة تتحسب بالفلوس.</b>` : '');
   // المشرفين
   $('uTbl').tHead.innerHTML = '<tr><th>المشرف</th><th>المدير</th><th>عهدة المشرف</th><th>مناديب</th><th>استلام المناديب</th><th>مدفوع</th><th>المتبقي على المناديب</th><th>إجمالي العهدة</th><th>منقطعين وعليهم</th><th>مبلغهم</th></tr>';
   window._U = U;
@@ -322,12 +332,14 @@ function render() {
   // المناديب
   renderCouriers(list.sort((a, b) => b.rem - a.rem || b.recv - a.recv));
   // المخزن
-  $('sTbl').tHead.innerHTML = '<tr><th>الصنف</th><th>الشركة</th><th>وارد</th><th>صرف</th><th>مرتجع للمخزن</th><th>مرتجع للشركة</th><th>في المخزن</th><th>قيمته</th><th>مع المشرفين</th><th>مع المناديب</th></tr>';
+  $('sTbl').tHead.innerHTML = '<tr><th>الصنف</th><th>الحالة</th><th>وارد من طلبات</th><th>صرف</th><th>مرتجع للمخزن</th><th>مرتجع لطلبات</th><th>في المخزن</th><th>طلع مع المشرفين</th><th>طلع مع المناديب</th></tr>';
+  const cchip = c => c === 'u' ? '<span class="chip y">مستعمل</span>' : c === 'd' ? '<span class="chip r">تالف</span>' : '<span class="chip g">جديد</span>';
+  const lblNoC = k => itemLbl(k.split('|').slice(0, 2).join('|'));
   const WS = k => W.reduce((a, r) => a + r[k], 0);
-  $('sTbl').tBodies[0].innerHTML = W.map(r => `<tr><td class="nm">${esc(r.lbl)}</td><td class="mut">${esc(r.comp || '—')}</td><td>${fmt(r.in)}</td><td>${fmt(r.out)}</td><td>${fmt(r.back)}</td><td>${fmt(r.co)}</td><td class="${r.inS < 0 ? 'neg' : r.inS > 0 ? 'pos' : ''}"><b>${fmt(r.inS)}</b></td><td>${money(r.val)}</td><td>${fmt(r.sup)}</td><td>${fmt(r.cour)}</td></tr>`).join('');
-  $('sTbl').tFoot.innerHTML = `<tr><td class="nm">الإجمالي</td><td></td><td>${fmt(WS('in'))}</td><td>${fmt(WS('out'))}</td><td>${fmt(WS('back'))}</td><td>${fmt(WS('co'))}</td><td>${fmt(WS('inS'))}</td><td>${money(WS('val'))}</td><td>${fmt(WS('sup'))}</td><td>${fmt(WS('cour'))}</td></tr>`;
-  const low = W.filter(r => r.in > 0 && r.inS <= 2).map(r => r.lbl);
-  $('stockNote').innerHTML = `<i class="fas fa-circle-info"></i>${WS('in') ? `دخل المخزن ${fmt(WS('in'))} قطعة، اتصرف منهم ${fmt(WS('out'))}، ورجع ${fmt(WS('back'))}. فاضل في المخزن ${fmt(WS('inS'))} قطعة بقيمة ${money(WS('val'))} ج.` : 'لسه مفيش وارد متسجل في المخزن.'}`
+  $('sTbl').tBodies[0].innerHTML = W.map(r => `<tr><td class="nm">${esc(lblNoC(r.k))}</td><td>${cchip(r.cond)}</td><td>${fmt(r.in)}</td><td>${fmt(r.out)}</td><td>${fmt(r.back)}</td><td>${fmt(r.co)}</td><td class="${r.inS < 0 ? 'neg' : r.inS > 0 ? 'pos' : ''}"><b>${fmt(r.inS)}</b></td><td>${fmt(r.sup)}</td><td>${fmt(r.cour)}</td></tr>`).join('');
+  $('sTbl').tFoot.innerHTML = `<tr><td class="nm">الإجمالي</td><td></td><td>${fmt(WS('in'))}</td><td>${fmt(WS('out'))}</td><td>${fmt(WS('back'))}</td><td>${fmt(WS('co'))}</td><td>${fmt(WS('inS'))}</td><td>${fmt(WS('sup'))}</td><td>${fmt(WS('cour'))}</td></tr>`;
+  const low = W.filter(r => r.cond === 'n' && r.in > 0 && r.inS <= 2).map(r => r.lbl);
+  $('stockNote').innerHTML = `<i class="fas fa-circle-info"></i>${WS('in') || WS('back') ? `دخل المخزن من طلبات ${fmt(WS('in'))} قطعة، ورجع من المناديب والمشرفين ${fmt(WS('back'))}، واتصرف ${fmt(WS('out'))}، ورجع لطلبات ${fmt(WS('co'))}. فاضل ${fmt(WS('inS'))} قطعة: ${fmt(whNew)} جديد و${fmt(whUsed)} مستعمل${whBad ? ' و' + fmt(whBad) + ' تالف' : ''}.${whUsed + whBad ? ' المستعمل والتالف تقدر ترجّعهم لطلبات وتاخد بدالهم جديد.' : ''}` : 'لسه مفيش وارد متسجل في المخزن.'}`
     + (low.length ? ` <b style="color:#f59e0b">قرّب يخلص:</b> ${esc(low.join('، '))}.` : '');
   renderMoves();
 }
@@ -336,7 +348,7 @@ function renderCouriers(list) {
   window._L = list;
   $('cTbl').tBodies[0].innerHTML = list.map((x, i) => `<tr class="row" onclick="openCourier('${esc(x.id)}')"><td class="nm">${esc(x.c ? x.c.name : 'مش متسجل في إدارة طلبات')}</td><td class="mut">${esc(x.id)}</td><td class="wrap">${esc(x.unit.label)}</td>
     <td>${x.left ? '<span class="chip r">اقاله</span>' : x.c ? '<span class="chip g">شغال</span>' : '<span class="chip">—</span>'}</td><td class="wrap" style="max-width:180px;font-size:.68rem">${esc(x.heldTxt || '—')}</td>
-    <td>${money(x.recv)}</td><td>${money(x.ret)}</td><td class="pos">${money(x.paid)}</td>${remTd(x.rem)}<td class="mut">${Ops.showDate(x.lw)}</td><td class="${x.gapD >= C.gap ? 'neg' : ''}">${x.gapD == null ? '—' : x.gapD + ' يوم'}</td>
+    <td>${money(x.recv)}</td><td>${money(x.ret)}</td><td class="pos">${money(x.paid)}</td>${remTd(x.rem)}<td class="mut">${Ops.showDate(x.lw)}</td><td class="${x.gapD >= C.gap ? 'neg' : ''}">${x.gapD == null ? '—' : x.gapD + ' يوم' + (x.never ? ' (مشتغلش)' : '')}</td>
     <td>${gone(x) ? '<span class="chip r">منقطع وعليه</span>' : x.rem > 1000 ? '<span class="chip o">مبلغ كبير</span>' : ''}</td></tr>`).join('')
     || '<tr><td colspan="12" class="empty">مفيش مناديب عليهم عهدة بالفلتر ده</td></tr>';
 }
@@ -344,7 +356,7 @@ function moveRow(m, del) {
   const c = m.cid ? Ops.courier(m.cid) : null, u = m.unit ? (Ops.unitByKey(m.unit) || { label: m.unitName || '' }) : null;
   const who = [c ? c.name + ' (' + m.cid + ')' : m.cid ? m.cid : '', u ? u.label || m.unitName : ''].filter(Boolean).join(' ← ');
   const lbl = TLBL[m.type] || m.type, cls = /^(in|retStore|retSup|retCompany|openRet)$/.test(m.type) ? 'b' : /pay/.test(m.type) ? 'g' : m.type === 'refund' ? 'o' : 'y';
-  return `<tr><td class="mut">${Ops.showDate(m.d)}</td><td><span class="chip ${cls}">${lbl}</span></td><td class="nm">${m.item ? esc(itemLbl(m.item)) : '—'}</td><td>${m.item ? fmt(m.qty) : '—'}</td><td>${money(mval(m))}</td>
+  return `<tr><td class="mut">${Ops.showDate(m.d)}</td><td><span class="chip ${cls}">${lbl}</span></td><td class="nm">${m.item ? esc(itemLbl(wk(m.item, m.cond))) : '—'}</td><td>${m.item ? fmt(m.qty) : '—'}</td><td>${money(mval(m))}</td>
     <td class="wrap" style="font-size:.7rem">${esc(who || (m.co ? m.co : 'المخزن'))}${m.src === 'wh' ? ' <span class="chip">من المخزن</span>' : ''}</td><td class="wrap mut" style="font-size:.68rem">${esc(m.note || '')}</td><td class="mut" style="font-size:.66rem">${esc(m.by || '')}</td>
     ${del && Ops.data.editor ? `<td><span class="ic-btn del" title="حذف" onclick="event.stopPropagation();delMove('${esc(m.id)}')"><i class="fas fa-trash"></i></span></td>` : del ? '<td></td>' : ''}</tr>`;
 }
@@ -396,7 +408,8 @@ let MT = 'in';
 function lineHtml() {
   return `<div class="add-row mv-line" style="margin-top:6px"><select class="l-cat" onchange="lineCat(this)">${ITEMS.map(i => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</select>
     <select class="l-size"></select><input class="l-qty n" type="number" min="1" step="1" value="1" style="max-width:90px" title="الكمية">
-    <input class="l-price n" type="number" min="0" step="any" placeholder="سعر القطعة" style="max-width:110px" title="سعر القطعة">
+    <select class="l-cond" title="الحالة" onchange="moveInfo()" style="max-width:100px"><option value="n">جديد</option><option value="u">مستعمل</option><option value="d">تالف</option></select>
+    <input class="l-price n" type="number" min="0" step="any" placeholder="سعرها على المندوب" style="max-width:110px" title="سعرها على المندوب">
     <button type="button" class="ic-btn del" onclick="this.parentElement.remove();moveInfo()" title="شيل"><i class="fas fa-xmark"></i></button></div>`;
 }
 function lineCat(sel) {
@@ -405,6 +418,8 @@ function lineCat(sel) {
   row.querySelector('.l-size').innerHTML = sz.map(s => `<option value="${esc(s)}">${s ? esc(s) : 'مقاس واحد'}</option>`).join('');
   row.querySelector('.l-size').style.display = sz.length > 1 || sz[0] ? '' : 'none';
   row.querySelector('.l-price').value = it.price || '';
+  row.querySelector('.l-price').style.display = MT === 'issueCourier' ? '' : 'none';
+  row.querySelector('.l-cond').value = defCond();
   moveInfo();
 }
 function addLine() { $('m_lines').insertAdjacentHTML('beforeend', lineHtml()); lineCat($('m_lines').lastElementChild.querySelector('.l-cat')); }
@@ -414,7 +429,7 @@ function openMove(type, unitKey, cid) {
   $('mvTypes').innerHTML = Object.entries(TYPES).map(([k, v]) => `<button type="button" data-k="${k}"><i class="fas ${v[1]}"></i>${v[0]}</button>`).join('');
   $('mvTypes').querySelectorAll('button').forEach(b => b.onclick = () => setMT(b.dataset.k));
   $('m_unit').innerHTML = '<option value="">اختار...</option>' + Ops.allUnits().sort((a, b) => a.label.localeCompare(b.label, 'ar')).map(u => `<option value="${esc(u.key)}">${esc(u.label)}</option>`).join('');
-  $('m_d').value = Ops.today(); $('m_note').value = ''; $('m_amt').value = ''; $('m_co').value = ''; $('m_cid').value = cid || ''; $('mErr').textContent = '';
+  $('m_d').value = Ops.today(); $('m_d').max = Ops.today(); $('m_note').value = ''; $('m_amt').value = ''; $('m_co').value = ''; $('m_cid').value = cid || ''; $('mErr').textContent = '';
   $('m_lines').innerHTML = ''; addLine();
   setMT(type || 'in');
   if (unitKey) $('m_unit').value = unitKey;
@@ -427,18 +442,24 @@ function setMT(k) {
   const money_ = k === 'pay' || k === 'refund';
   show('m_amtF', money_); show('m_linesF', !money_); show('m_coF', k === 'in' || k === 'retCompany');
   show('m_cidF', ['issueCourier', 'pay', 'refund', 'ret'].includes(k)); show('m_unitF', k === 'issueSup'); show('m_srcF', k === 'issueCourier' || k === 'ret');
-  $('m_lines').querySelectorAll('.l-price').forEach(p => p.style.display = k === 'in' || k === 'issueCourier' ? '' : 'none');
+  $('m_lines').querySelectorAll('.l-price').forEach(p => p.style.display = k === 'issueCourier' ? '' : 'none');
+  $('m_lines').querySelectorAll('.l-cond').forEach(p => { p.value = defCond(); });
+  $('m_coF').querySelector('label').textContent = k === 'in' ? 'جاي من' : 'راجع لـ'; if (!$('m_co').value) $('m_co').value = 'طلبات';
   if (k === 'issueCourier') { $('m_srcL').textContent = 'بيتسلّم من'; $('m_src').innerHTML = '<option value="sup">عهدة المشرف بتاعه</option><option value="wh">المخزن مباشرة</option>'; }
   if (k === 'ret') { $('m_srcL').textContent = 'المرتجع'; $('m_src').innerHTML = '<option value="c2wh">من المندوب ← للمخزن</option><option value="c2sup">من المندوب ← للمشرف</option><option value="sup2wh">من المشرف ← للمخزن</option>'; }
   srcUi(); moveInfo();
 }
+// الحالة الافتراضية: الوارد من طلبات جديد · المرتجع (من مندوب/مشرف أو لطلبات) مستعمل · الصرف جديد
+function defCond() { return MT === 'ret' || MT === 'retCompany' ? 'u' : 'n'; }
 function srcUi() { if (MT === 'ret') { const s = $('m_src').value === 'sup2wh'; $('m_cidF').style.display = s ? 'none' : ''; $('m_unitF').style.display = s ? '' : 'none'; } }
 function findCourier(v) {
   v = String(v || '').trim(); if (!v) return null;
   const id = Ops.idOf(v); const c = Ops.courier(id); if (c) return c;
   const k = Ops.nkey(v); const m = (Ops.data.couriers || []).filter(c => Ops.nkey(c.name).startsWith(k)); return m.length === 1 ? m[0] : null;
 }
-function lines() { return [...$('m_lines').querySelectorAll('.mv-line')].map(r => ({ item: r.querySelector('.l-cat').value + '|' + (r.querySelector('.l-size').value || ''), qty: Math.round(n0(r.querySelector('.l-qty').value)), price: r.querySelector('.l-price').value === '' ? null : n0(r.querySelector('.l-price').value) })).filter(l => l.qty > 0); }
+function lines() { return [...$('m_lines').querySelectorAll('.mv-line')].map(r => ({ item: r.querySelector('.l-cat').value + '|' + (r.querySelector('.l-size').value || ''), cond: r.querySelector('.l-cond').value || 'n', qty: n0(r.querySelector('.l-qty').value), price: MT === 'issueCourier' && r.querySelector('.l-price').value !== '' ? n0(r.querySelector('.l-price').value) : null })).filter(l => l.qty !== 0); }
+// مفتاح الرصيد: المخزن بالحالة، والمشرف والمندوب بالصنف بس
+const akey = (from, l) => from === 'wh' ? wk(l.item, l.cond) : l.item;
 // الرصيد المتاح لكل صنف في المكان اللي هيطلع منه
 function avail(where, key, item) {
   if (where === 'wh') { const w = (Ops.data.wh || {})[item] || {}; return (w.in || 0) - (w.out || 0) + (w.back || 0) - (w.co || 0); }
@@ -457,7 +478,7 @@ function moveInfo() {
   const from = MT === 'in' ? null : MT === 'issueSup' || MT === 'retCompany' ? 'wh' : MT === 'issueCourier' ? ($('m_src').value === 'wh' ? 'wh' : 'sup') : MT === 'ret' ? ($('m_src').value === 'sup2wh' ? 'sup' : 'c') : null;
   if (from && !(MT === 'pay' || MT === 'refund')) {
     const key = from === 'sup' ? (MT === 'issueCourier' ? (c ? Ops.unitOf(c).key : '') : $('m_unit').value) : from === 'c' ? (c ? c.id : '') : '';
-    const L = lines(); if (L.length) h += 'المتاح: ' + L.map(l => `${esc(itemLbl(l.item))} <b>${fmt(avail(from, key, l.item))}</b>`).join(' · ') + (from === 'wh' ? ' (في المخزن)' : from === 'sup' ? ' (مع المشرف)' : ' (مع المندوب)');
+    const L = lines(); if (L.length) h += 'المتاح: ' + L.map(l => `${esc(itemLbl(akey(from, l)))} <b>${fmt(avail(from, key, akey(from, l)))}</b>`).join(' · ') + (from === 'wh' ? ' (في المخزن)' : from === 'sup' ? ' (مع المشرف)' : ' (مع المندوب)');
   }
   box.innerHTML = h; box.classList.toggle('show', !!h);
 }
@@ -465,6 +486,7 @@ async function saveMove(e) {
   e.preventDefault();
   const err = t => { $('mErr').textContent = t; };
   const d = $('m_d').value || Ops.today(), note = $('m_note').value.trim(), by = Ops.me.fullName || Ops.me.username, at = new Date().toISOString(), g = Ops.newId('g');
+  if (d > Ops.today()) return err('التاريخ لسه مجاش');
   const base = { d, note, by, at, g }, out = [];
   const c = findCourier($('m_cid').value);
   const needC = $('m_cidF').style.display !== 'none';
@@ -474,17 +496,21 @@ async function saveMove(e) {
     out.push({ ...base, id: Ops.newId('m'), type: MT, cid: c.id, amount: Math.round(a * 100) / 100, unit: Ops.unitOf(c).key, unitName: Ops.unitOf(c).label });
   } else {
     const L = lines(); if (!L.length) return err('اختار صنف وكمية');
+    if (L.some(l => !(l.qty >= 1) || Math.floor(l.qty) !== l.qty)) return err('الكمية لازم تبقى رقم صحيح من 1 وطالع');
     let from = null, fkey = '';
     if (MT === 'issueSup') { if (!$('m_unit').value) return err('اختار المشرف أو المكتب'); from = 'wh'; }
     if (MT === 'retCompany') from = 'wh';
     if (MT === 'issueCourier') { from = $('m_src').value === 'wh' ? 'wh' : 'sup'; fkey = Ops.unitOf(c).key; if (from === 'sup' && !fkey) return err('المندوب ده مش تحت مشرف أو مكتب — اختار «المخزن مباشرة»'); }
     if (MT === 'ret') { const s = $('m_src').value; from = s === 'sup2wh' ? 'sup' : 'c'; fkey = s === 'sup2wh' ? $('m_unit').value : c.id; if (s === 'sup2wh' && !fkey) return err('اختار المشرف أو المكتب'); if (s === 'c2sup' && !Ops.unitOf(c).key) return err('المندوب ده مش تحت مشرف'); }
+    if (MT === 'issueCourier') { const np = L.filter(l => !((l.price != null ? l.price : priceOf(l.item)) > 0)); if (np.length) return err('حدد سعر القطعة: ' + np.map(l => itemLbl(l.item)).join('، ') + ' — المندوب لازم يتحسب عليه قيمة اللي استلمه'); }
+    if (L.some(l => l.price != null && l.price < 0)) return err('السعر مينفعش يبقى بالسالب');
     // ميطلعش أكتر من المتاح
-    const need = {}; L.forEach(l => { need[l.item] = (need[l.item] || 0) + l.qty; });
+    const need = {}; L.forEach(l => { const k = akey(from, l); need[k] = (need[k] || 0) + l.qty; });
     if (from) { const short = Object.entries(need).filter(([it, q]) => q > avail(from, fkey, it)); if (short.length) return err('مفيش كفاية: ' + short.map(([it, q]) => `${itemLbl(it)} (المتاح ${fmt(avail(from, fkey, it))} والمطلوب ${fmt(q)})`).join('، ')); }
     L.forEach(l => {
       const m = { ...base, id: Ops.newId('m'), item: l.item, qty: l.qty };
-      if (MT === 'in') { m.type = 'in'; m.price = l.price != null ? l.price : priceOf(l.item); m.co = $('m_co').value.trim(); }
+      if (l.cond === 'u' || l.cond === 'd') m.cond = l.cond;
+      if (MT === 'in') { m.type = 'in'; m.co = $('m_co').value.trim(); }
       if (MT === 'retCompany') { m.type = 'retCompany'; m.co = $('m_co').value.trim(); }
       if (MT === 'issueSup') { const u = Ops.unitByKey($('m_unit').value) || {}; m.type = 'issueSup'; m.unit = $('m_unit').value; m.unitName = u.label || ''; }
       if (MT === 'issueCourier') { const u = Ops.unitOf(c); m.type = 'issueCourier'; m.cid = c.id; m.unit = u.key; m.unitName = u.label; m.src = from; m.price = l.price != null ? l.price : priceOf(l.item); }
@@ -498,7 +524,7 @@ async function saveMove(e) {
   }
   $('mSave').disabled = true;
   try {
-    await saveMoves(list => list.concat(out));
+    await saveMoves({ add: out });
     closeModals(); Ops.toast('اتسجلت ' + (out.length > 1 ? out.length + ' حركات' : 'الحركة'));
     await reload();
   } catch (ex) { err(ex.message); }
@@ -506,15 +532,16 @@ async function saveMove(e) {
 }
 // المرتجع بيتحسب بنفس السعر اللي المندوب استلم بيه
 function lastPrice(cid, item) { const m = MOVES.find(m => m.type === 'issueCourier' && String(m.cid) === String(cid) && m.item === item); return m && m.price != null ? m.price : priceOf(item); }
-async function saveMoves(fn) {
-  const cur = (await Store.request('GET', '/api/data/stockMoves')).value;
-  const list = fn(Array.isArray(cur) ? cur : []);
-  await Store.request('PUT', '/api/data/stockMoves', { value: list.length ? list : null });
+// v35: الحفظ بيتعمل على السيرفر في خطوة واحدة (ومحدش بيمسح حركة حد تاني لو سجّلوا في نفس اللحظة)
+async function saveMoves(body) {
+  const r = await Store.request('POST', '/api/ops/moves', body);
+  if (!r || !r.success) throw new Error('الحفظ ما اكتملش — جرّب تاني');
+  return r;
 }
 async function delMove(id) {
   const m = MOVES.find(x => x.id === id); if (!m) return;
   if (!await Ops.confirmBox('مسح الحركة', `هتمسح «${TLBL[m.type] || m.type}${m.item ? ' — ' + itemLbl(m.item) + ' × ' + m.qty : ' — ' + money(m.amount)}» بتاريخ ${Ops.fullDate(m.d)}. متأكد؟`, 'امسح')) return;
-  try { await saveMoves(list => list.filter(x => x.id !== id)); Ops.toast('اتمسحت'); closeModals(); await reload(); }
+  try { await saveMoves({ del: [id] }); Ops.toast('اتمسحت'); closeModals(); await reload(); }
   catch (e) { Ops.toast(e.message, 'error'); }
 }
 
@@ -535,7 +562,7 @@ async function saveItems() {
   const used = new Set(MOVES.map(m => String(m.item || '').split('|')[0]).filter(Boolean));
   const gone_ = [...used].filter(id => !list.some(i => i.id === id));
   if (gone_.length) return Ops.toast('مينفعش تمسح صنف ليه حركات: ' + gone_.map(id => (ITEMS.find(i => i.id === id) || { name: id }).name).join('، '), 'error');
-  try { await Store.request('PUT', '/api/data/stockItems', { value: list }); Ops.toast('اتحفظت الأصناف'); await reload(); renderItems(); }
+  try { await Store.request('POST', '/api/ops/items', { items: list }); Ops.toast('اتحفظت الأصناف'); await reload(); renderItems(); }
   catch (e) { Ops.toast(e.message, 'error'); }
 }
 
@@ -575,13 +602,14 @@ async function doImport() {
   IMP.forEach(r => {
     const c = Ops.courier(r.id), u = c ? Ops.unitOf(c) : { key: '', label: '' };
     const b = { d, by, at, note, op: 1, cid: r.id, unit: u.key, unitName: u.label };
-    if (r.recv) add.push({ ...b, id: Ops.newId('o'), type: 'openRecv', amount: r.recv });
-    if (r.ret) add.push({ ...b, id: Ops.newId('o'), type: 'openRet', amount: r.ret });
-    if (r.paid > 0) add.push({ ...b, id: Ops.newId('o'), type: 'pay', amount: r.paid });
-    if (r.paid < 0) add.push({ ...b, id: Ops.newId('o'), type: 'refund', amount: -r.paid });
+    const rv = Math.round(r.recv * 100) / 100, rt = Math.round(r.ret * 100) / 100, pd = Math.round(r.paid * 100) / 100;
+    if (rv > 0) add.push({ ...b, id: Ops.newId('o'), type: 'openRecv', amount: rv }); else if (rv < 0) add.push({ ...b, id: Ops.newId('o'), type: 'openRet', amount: -rv });
+    if (rt > 0) add.push({ ...b, id: Ops.newId('o'), type: 'openRet', amount: rt }); else if (rt < 0) add.push({ ...b, id: Ops.newId('o'), type: 'openRecv', amount: -rt });
+    if (pd > 0) add.push({ ...b, id: Ops.newId('o'), type: 'pay', amount: pd });
+    if (pd < 0) add.push({ ...b, id: Ops.newId('o'), type: 'refund', amount: -pd });
   });
   try {
-    await saveMoves(list => list.filter(m => !m.op).concat(add));
+    await saveMoves({ add, replaceOp: true });
     closeModals(); Ops.toast(`اتسجل رصيد البداية لـ ${fmt(IMP.length)} مندوب`); await reload();
   } catch (e) { $('impErr').textContent = e.message; $('impGo').disabled = false; }
 }
@@ -593,8 +621,8 @@ function exportAll() {
   Ops.exportXL('العهدة والمخزن ' + Ops.today(), [
     { name: 'عهدة المشرفين', rows: [[t], ['المشرف', 'المدير', 'عهدة المشرف', 'مناديب', 'استلام المناديب', 'مدفوع', 'المتبقي على المناديب', 'إجمالي العهدة', 'منقطعين وعليهم', 'مبلغهم']].concat(U.map(r => [r.label, r.mgr, +r.sup.toFixed(2), r.n, +r.recv.toFixed(2), +r.paid.toFixed(2), +r.rem.toFixed(2), +r.total.toFixed(2), r.gone, +r.goneAmt.toFixed(2)])) },
     { name: 'المناديب', rows: [[t], ['المندوب', 'الكود', 'المشرف', 'الحالة', 'معاه إيه', 'قيمة المستلم', 'المرتجع', 'دفع', 'عليه', 'آخر يوم عمل', 'الانقطاع (يوم)', 'تنبيه']].concat(list.map(x => [x.c ? x.c.name : '', String(x.id), x.unit.label, x.left ? 'اقاله' : 'شغال', x.heldTxt, +x.recv.toFixed(2), +x.ret.toFixed(2), +x.paid.toFixed(2), +x.rem.toFixed(2), x.lw, x.gapD == null ? '' : x.gapD, gone(x) ? 'منقطع وعليه' : ''])) },
-    { name: 'رصيد المخزن', rows: [[t], ['الصنف', 'الشركة', 'وارد', 'صرف', 'مرتجع للمخزن', 'مرتجع للشركة', 'في المخزن', 'قيمته', 'مع المشرفين', 'مع المناديب']].concat(W.map(r => [r.lbl, r.comp, r.in, r.out, r.back, r.co, r.inS, +r.val.toFixed(2), r.sup, r.cour])) },
-    { name: 'الحركات', rows: [[t], ['التاريخ', 'الحركة', 'الصنف', 'الكمية', 'القيمة', 'المندوب', 'الكود', 'المشرف', 'ملاحظة', 'سجّلها']].concat(MOVES.map(m => [m.d, TLBL[m.type] || m.type, m.item ? itemLbl(m.item) : '', m.qty || '', +mval(m).toFixed(2), m.cid ? (Ops.courier(m.cid) || {}).name || '' : '', m.cid || '', m.unitName || '', m.note || '', m.by || ''])) }]);
+    { name: 'رصيد المخزن', rows: [[t], ['الصنف', 'الحالة', 'وارد من طلبات', 'صرف', 'مرتجع للمخزن', 'مرتجع لطلبات', 'في المخزن', 'طلع مع المشرفين', 'طلع مع المناديب']].concat(W.map(r => [itemLbl(r.k.split('|').slice(0, 2).join('|')), CONDS[r.cond], r.in, r.out, r.back, r.co, r.inS, r.sup, r.cour])) },
+    { name: 'الحركات', rows: [[t], ['التاريخ', 'الحركة', 'الصنف', 'الكمية', 'القيمة', 'المندوب', 'الكود', 'المشرف', 'ملاحظة', 'سجّلها']].concat(MOVES.map(m => [m.d, TLBL[m.type] || m.type, m.item ? itemLbl(wk(m.item, m.cond)) : '', m.qty || '', +mval(m).toFixed(2), m.cid ? (Ops.courier(m.cid) || {}).name || '' : '', m.cid || '', m.unitName || '', m.note || '', m.by || ''])) }]);
 }
 
 </script>

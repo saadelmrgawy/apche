@@ -135,7 +135,7 @@ const Ops = (() => {
         return '';
     }
     const cellDate = v => {
-        if (v instanceof Date) { const p = n => String(n).padStart(2, '0'); return `${v.getFullYear()}-${p(v.getMonth() + 1)}-${p(v.getDate())}`; }
+        if (v instanceof Date) { if (!isFinite(v)) return ''; const x = new Date(v.getTime() + 6 * 3600000), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; }   // +6 ساعات: إكسل ساعات بيدّي التاريخ قبل نص الليل بثواني
         if (typeof v === 'number' && v > 30000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 86400000)); return d.toISOString().slice(0, 10); }
         return dateIn(v);
     };

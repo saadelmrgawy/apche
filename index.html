@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<!-- v21: أبلكيشن على الموبايل (PWA) -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="أباتشي">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/favicon.png">
+<title>إدارة شركة طلبات - شركة أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --apache-yellow: #FFC72C;
+  --apache-yellow-dark: #E0A800;
+  --apache-red: #D22630;
+  --apache-red-light: #FF1A1A; /* تم تعديله ليكون أحمر ناري حقيقي */
+  --apache-black: #000000;
+  --apache-dark: #0f0f0f;
+  --apache-gray: #1a1a1a;
+  --apache-border: #2a2a2a;
+  --text-light: #ffffff;
+  --text-muted: #888888;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;}
+body{
+  background-color: var(--apache-black);
+  color: var(--text-light);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  position: relative;
+}
+a{text-decoration:none;color:inherit;}
+button,input{font-family:inherit;outline:none;border:none;background:none;}
+
+/* ===== MESH ANIMATED BACKGROUND ===== */
+.bg-mesh {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden;
+  background: radial-gradient(circle at center, #111 0%, #000 100%);
+}
+.orb {
+  position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.45;
+  animation: floatOrb 18s infinite alternate ease-in-out;
+}
+.orb-yellow { width: 450px; height: 450px; background: var(--apache-yellow); top: -10%; right: -10%; }
+.orb-red { width: 500px; height: 500px; background: var(--apache-red); bottom: -20%; left: -10%; animation-delay: -5s; }
+.orb-mix { width: 350px; height: 350px; background: #ff5e00; top: 40%; right: 30%; animation-delay: -10s; opacity: 0.3; }
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-40px, 60px) scale(1.1); }
+  100% { transform: translate(50px, -40px) scale(0.9); }
+}
+
+/* ===== NEW HIGH-TECH LOADER ===== */
+.loader-screen{
+  position:fixed;inset:0;z-index:99999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity 0.6s ease, visibility 0.6s ease; overflow: hidden;
+  background: radial-gradient(circle at center, #1a1a1a 0%, #050505 100%);
+}
+.loader-screen.hide{opacity:0;visibility:hidden;}
+
+/* خلفية شبكية خفيفة لشاشة التحميل */
+.loader-bg-grid {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(circle at center, black 20%, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle at center, black 20%, transparent 70%);
+}
+
+.loader-content {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* حلقات الدوران حول الشعار */
+.loader-logo-wrap {
+  position: relative; width: 180px; height: 180px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 30px;
+}
+
+.loader-ring-outer {
+  position: absolute; inset: 0;
+  border: 3px solid transparent;
+  border-top-color: var(--apache-yellow);
+  border-bottom-color: var(--apache-yellow);
+  border-radius: 50%;
+  animation: spinRight 1.5s linear infinite;
+  box-shadow: 0 0 15px rgba(255, 199, 44, 0.2);
+}
+
+.loader-ring-inner {
+  position: absolute; inset: 15px;
+  border: 3px solid transparent;
+  border-left-color: var(--apache-red-light);
+  border-right-color: var(--apache-red-light);
+  border-radius: 50%;
+  animation: spinLeft 2s linear infinite;
+  box-shadow: 0 0 15px rgba(255, 26, 26, 0.2);
+}
+
+@keyframes spinRight { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+@keyframes spinLeft { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
+
+.loader-logo {
+  width: 110px; height: auto; object-fit: contain;
+  animation: pulseLogo 2s infinite alternate ease-in-out;
+  filter: drop-shadow(0 0 20px rgba(255,199,44,0.3));
+}
+
+@keyframes pulseLogo {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  100% { transform: scale(1.05); opacity: 1; }
+}
+
+.loader-text{
+  font-family:'Orbitron',sans-serif;font-size:0.9rem;letter-spacing:5px;
+  color:#fff; margin-bottom: 15px;
+  text-shadow: 0 0 10px rgba(255,255,255,0.3);
+}
+
+/* شريط التحميل المتوهج */
+.loader-progress {
+  width: 220px; height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px; overflow: hidden; position: relative;
+}
+.loader-progress-bar {
+  position: absolute; top: 0; right: 0; height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--apache-red-light), var(--apache-yellow));
+  box-shadow: 0 0 10px var(--apache-yellow);
+  animation: fillBar 1.5s ease-in-out forwards;
+}
+@keyframes fillBar {
+  0% { width: 0%; }
+  50% { width: 70%; }
+  100% { width: 100%; }
+}
+
+/* ===== MAIN LAYOUT ===== */
+.login-wrapper{
+  display: flex;
+  width: 100%;
+  max-width: 1050px;
+  background: rgba(15, 15, 15, 0.85);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 199, 44, 0.15);
+  box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+  overflow: hidden;
+  margin: 20px;
+  min-height: 540px;
+  animation: fadeIn 0.8s ease;
+  z-index: 10;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* Left Side: Logo Area */
+.brand-side{
+  flex: 1;
+  background: linear-gradient(135deg, rgba(20,20,20,0.9), rgba(5,5,5,0.9));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px;
+  border-left: 1px solid var(--apache-border);
+  position: relative;
+}
+.apache-logo {
+  max-width: 250px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  margin-bottom: 25px;
+  filter: drop-shadow(0 10px 20px rgba(0,0,0,0.6));
+}
+.brand-title { text-align: center; }
+.brand-title h1 { font-family:'Orbitron',sans-serif; font-size:1.2rem; letter-spacing:4px; color:#fff; }
+/* لمسة حمراء نارية للنص الفرعي */
+.brand-title p { color:var(--apache-red-light); font-size:0.9rem; font-weight:900; letter-spacing:1px; margin-top:8px; text-shadow: 0 0 8px rgba(255,26,26,0.4); }
+
+/* Right Side: Form Area */
+.form-side{
+  flex: 1.2;
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.form-header{margin-bottom: 40px; text-align: right;}
+.form-header h2{font-family:'Orbitron','Cairo',sans-serif;font-size: 1.8rem;font-weight: 800;color:#fff;margin-bottom: 8px;}
+/* لمسة حمراء نارية للنص التوضيحي */
+.form-header p{color:var(--apache-red-light); font-weight:800; font-size: 0.9rem;}
+
+.input-group{margin-bottom: 25px; position: relative;}
+.input-group label{display:block;font-size:0.85rem;font-weight:700;color:#ddd;margin-bottom:10px;}
+.input-wrap { position: relative; display: flex; align-items: center; }
+.input-field{
+  width:100%;background:rgba(0,0,0,0.6);border:1.5px solid var(--apache-border);
+  padding:15px 45px 15px 45px;border-radius:12px;color:#fff;font-size:0.95rem;
+  transition:all 0.3s;letter-spacing: 0.5px;
+}
+.input-field:focus{border-color:var(--apache-yellow);box-shadow:0 0 15px rgba(255,199,44,0.1);background:rgba(0,0,0,0.9);}
+.input-field.ltr{direction:ltr;text-align:left;font-family:'JetBrains Mono',monospace;}
+
+.input-icon{
+  position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+  color: #666; font-size: 1.1rem; transition: color 0.3s; pointer-events: none;
+}
+.input-field:focus ~ .input-icon { color: var(--apache-yellow); }
+
+.toggle-pass{
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: #666; cursor: pointer; padding: 8px; font-size: 1rem;
+  transition: color 0.3s; display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+}
+.toggle-pass:hover{ color: var(--apache-yellow); background: rgba(255,199,44,0.1); }
+
+.form-actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px;}
+.checkbox{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;color:#bbb;font-weight:600;}
+.checkbox input{display:none;}
+.checkbox .box{width:18px;height:18px;border-radius:4px;border:2px solid var(--apache-border);background:var(--apache-black);display:flex;align-items:center;justify-content:center;transition:all 0.3s;}
+.checkbox .box i{font-size:0.6rem;color:#000;opacity:0;transform:scale(0);transition:all 0.3s;}
+.checkbox input:checked + .box{background:var(--apache-yellow);border-color:var(--apache-yellow);}
+.checkbox input:checked + .box i{opacity:1;transform:scale(1);}
+
+/* لمسة حمراء نارية لرابط نسيت كلمة المرور */
+.forgot-link{font-size:0.85rem;color:var(--apache-red-light);font-weight:900;cursor:pointer;transition:color 0.3s; text-shadow: 0 0 5px rgba(255,26,26,0.3);}
+.forgot-link:hover{color:var(--apache-yellow); text-shadow: none;}
+
+.btn-submit{
+  width:100%;background:var(--apache-yellow);color:var(--apache-black);
+  padding:16px;border-radius:12px;font-size:1rem;font-weight:900;
+  cursor:pointer;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.btn-submit:hover{background:var(--apache-yellow-dark);transform:translateY(-2px);box-shadow:0 10px 25px rgba(255,199,44,0.25);}
+.btn-submit:disabled{opacity:0.7;cursor:not-allowed;transform:none;}
+
+.attempts-msg{text-align:center;font-size:0.85rem;color:var(--apache-red-light);font-weight:800;margin-top:15px;min-height:20px;}
+
+/* ===== MODALS & OVERLAYS ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(10px);z-index:9500;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;animation:fadeIn 0.3s;}
+.modal-card{background:var(--apache-dark);border:1px solid var(--apache-border);border-radius:24px;padding:40px;width:100%;max-width:450px;position:relative;box-shadow: 0 30px 60px rgba(0,0,0,0.8);}
+.modal-close{position:absolute;top:20px;left:20px;width:34px;height:34px;border-radius:10px;background:rgba(210,38,48,0.1);color:var(--apache-red);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.3s;}
+.modal-close:hover{background:var(--apache-red);color:#fff;}
+.modal-card h3{font-size:1.3rem;margin-bottom:10px;color:#fff;text-align:center;}
+.modal-card p{color:var(--text-muted);font-size:0.85rem;text-align:center;margin-bottom:25px;line-height:1.6;}
+
+/* 10s Redirect Screen */
+.redirect-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.95);backdrop-filter:blur(15px);z-index:9000;display:none;align-items:center;justify-content:center;padding:20px;}
+.redirect-overlay.open{display:flex;animation:fadeIn 0.4s;}
+.redirect-card{background:var(--apache-dark);border:1px solid var(--apache-border);border-radius:24px;padding:45px;width:100%;max-width:550px;text-align:center;position:relative;}
+.redirect-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--apache-yellow);border-radius:24px 24px 0 0;}
+.countdown-wrap{position:relative;width:120px;height:120px;margin:0 auto 25px;}
+.countdown-svg{width:100%;height:100%;transform:rotate(-90deg);}
+.cd-track{fill:none;stroke:rgba(255,255,255,0.05);stroke-width:6;}
+.cd-progress{fill:none;stroke:var(--apache-yellow);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s linear;}
+.cd-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:2.8rem;font-weight:900;color:#fff;}
+.redirect-card h2{font-family:'Orbitron','Cairo',sans-serif;font-size:1.5rem;margin-bottom:10px;color:#fff;}
+.redirect-card p{color:var(--apache-red-light);font-size:0.95rem;margin-bottom:30px;font-weight:800;}
+.redirect-options{display:flex;flex-direction:column;gap:15px;}
+.opt-btn{display:flex;align-items:center;padding:16px 20px;border-radius:14px;cursor:pointer;transition:all 0.3s;text-align:right;border:1.5px solid transparent;width:100%;}
+.opt-btn:hover{transform:translateY(-2px);}
+.opt-primary{background:var(--apache-yellow);color:var(--apache-black);box-shadow:0 10px 20px rgba(255,199,44,0.15);}
+.opt-primary:hover{background:var(--apache-yellow-dark);}
+.opt-secondary{background:var(--apache-black);border-color:var(--apache-border);color:#fff;}
+.opt-secondary:hover{border-color:var(--apache-yellow);}
+.opt-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-left:15px;}
+.opt-primary .opt-icon{background:rgba(0,0,0,0.1);}
+.opt-secondary .opt-icon{background:rgba(255,199,44,0.1);color:var(--apache-yellow);}
+.opt-text{flex:1;}
+.opt-text strong{display:block;font-size:0.95rem;font-weight:800;margin-bottom:2px;}
+.opt-text span{display:block;font-size:0.75rem;opacity:0.7;}
+
+/* Toast */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--apache-gray);border:1px solid var(--apache-border);padding:12px 25px;border-radius:50px;display:flex;align-items:center;gap:10px;z-index:9999;opacity:0;transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1);box-shadow:0 10px 30px rgba(0,0,0,0.5);}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.toast i{font-size:1.1rem;}
+.toast.success i{color:#10b981;}
+.toast.error i{color:var(--apache-red-light);}
+.toast span{font-size:0.85rem;font-weight:700;color:#fff;}
+
+@media(max-width: 850px){
+  .login-wrapper{flex-direction:column;max-width:450px;min-height:auto;margin: 15px;}
+  .brand-side{padding:40px 20px;border-left:none;border-bottom:1px solid var(--apache-border);}
+  .form-side{padding:40px 25px;}
+}
+</style>
+<link rel="stylesheet" href="compact.css">
+<script src="compact.js" defer></script>
+</head>
+<body>
+
+<!-- ===== BACKGROUND ===== -->
+<div class="bg-mesh">
+  <div class="orb orb-yellow"></div>
+  <div class="orb orb-red"></div>
+  <div class="orb orb-mix"></div>
+</div>
+
+<!-- ===== NEW POWERFUL LOADER ===== -->
+<div class="loader-screen" id="loader">
+  <div class="loader-bg-grid"></div>
+  
+  <div class="loader-content">
+    <div class="loader-logo-wrap">
+      <div class="loader-ring-outer"></div>
+      <div class="loader-ring-inner"></div>
+      <!-- شعار أباتشي أثناء التحميل -->
+      <img src="./assets/apache - loading.png" alt="Apache" class="loader-logo" onerror="this.style.display='none'">
+    </div>
+    
+    <div class="loader-text">APACHE · TALABAT</div>
+    
+    <div class="loader-progress">
+      <div class="loader-progress-bar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN LOGIN ===== -->
+<div class="login-wrapper">
+  
+  <div class="brand-side">
+    <img src="./assets/apache.png" alt="Apache Logo" class="apache-logo" onerror="this.style.display='none'">
+    <div class="brand-title">
+      <h1 style="font-family:Cairo,sans-serif;letter-spacing:0;font-size:1.5rem;font-weight:900">إدارة شركة طلبات</h1>
+      <p>شركة أباتشي</p>
+    </div>
+  </div>
+
+  <div class="form-side">
+    <div class="form-header">
+      <h2>تسجيل الدخول</h2>
+      <p>أدخل بيانات حسابك للوصول إلى النظام</p>
+    </div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      
+      <div class="input-group">
+        <label>اسم المستخدم</label>
+        <div class="input-wrap">
+          <input type="text" id="username" class="input-field ltr" placeholder="username" autocomplete="off" required>
+          <i class="fas fa-user input-icon"></i>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>كلمة المرور</label>
+        <div class="input-wrap">
+          <input type="password" id="password" class="input-field ltr" placeholder="••••••••" required>
+          <i class="fas fa-lock input-icon"></i>
+          <div class="toggle-pass" onclick="togglePassword()">
+            <i class="fas fa-eye" id="eyeIcon"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <label class="checkbox">
+          <input type="checkbox" id="remember">
+          <span class="box"><i class="fas fa-check"></i></span>
+          <span>تذكرني</span>
+        </label>
+        <a class="forgot-link" onclick="openForgot()">نسيت كلمة المرور؟</a>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <span>دخول آمن</span>
+        <i class="fas fa-arrow-left"></i>
+      </button>
+
+      <div class="attempts-msg" id="attemptsMsg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== 10 SECONDS REDIRECT SCREEN ===== -->
+<div class="redirect-overlay" id="redirectScreen">
+  <div class="redirect-card">
+    <div class="countdown-wrap">
+      <svg class="countdown-svg" viewBox="0 0 120 120">
+        <circle class="cd-track" cx="60" cy="60" r="54"></circle>
+        <circle class="cd-progress" id="cdRing" cx="60" cy="60" r="54"></circle>
+      </svg>
+      <div class="cd-num" id="cdNum">10</div>
+    </div>
+
+    <h2>تم التحقق بنجاح ✓</h2>
+    <p id="redirectText">جاري تحويلك للوحة التحكم خلال 10 ثوانٍ...</p>
+
+    <div class="redirect-options">
+      <button class="opt-btn opt-primary" onclick="goTo('./dashboard.html')">
+        <div class="opt-icon"><i class="fas fa-chart-pie"></i></div>
+        <div class="opt-text">
+          <strong>لوحة التحكم الرئيسية</strong>
+          <span>الانتقال إلى الـ Dashboard</span>
+        </div>
+      </button>
+
+      <button class="opt-btn opt-secondary" onclick="goTo('./settings.html')">
+        <div class="opt-icon"><i class="fas fa-gear"></i></div>
+        <div class="opt-text">
+          <strong>صفحة الإعدادات</strong>
+          <span>إدارة الحساب والأمان</span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FORGOT PASSWORD MODAL ===== -->
+<div class="modal-overlay" id="forgotModal">
+  <div class="modal-card">
+    <div class="modal-close" onclick="closeForgot()"><i class="fas fa-times"></i></div>
+    <h3>استعادة كلمة المرور</h3>
+    
+    <div id="forgotStep1">
+      <p>أدخل اسم المستخدم والرقم القومي المسجل في النظام للتحقق من هويتك.</p>
+      <div class="input-group">
+        <div class="input-wrap">
+          <input type="text" id="forgotUser" class="input-field ltr" placeholder="اسم المستخدم" autocomplete="off">
+          <i class="fas fa-user input-icon"></i>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-wrap">
+          <input type="text" id="nidInput" class="input-field ltr" placeholder="14 رقم" maxlength="14" inputmode="numeric">
+          <i class="fas fa-id-card input-icon"></i>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="verifyNid()">التالي</button>
+    </div>
+
+    <div id="forgotStep2" style="display:none;">
+      <p style="color:var(--apache-yellow); font-weight:700; margin-bottom:15px;">أدخل كلمة المرور الجديدة (سيتم التحقق من بياناتك عند الحفظ).</p>
+      
+      <div class="input-group">
+        <div class="input-wrap">
+          <input type="password" id="newPass" class="input-field ltr" placeholder="كلمة المرور الجديدة (8+ أحرف)">
+          <i class="fas fa-lock input-icon"></i>
+        </div>
+      </div>
+      <div class="input-group">
+        <div class="input-wrap">
+          <input type="password" id="confirmPass" class="input-field ltr" placeholder="تأكيد كلمة المرور">
+          <i class="fas fa-check-double input-icon"></i>
+        </div>
+      </div>
+      
+      <button class="btn-submit" onclick="saveNewPassword()">حفظ وتحويل للداشبورد</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast">
+  <i class="fas fa-check-circle"></i>
+  <span id="toastMsg">رسالة</span>
+</div>
+
+<!-- طبقة التخزين (فولدر data) + سكربت المصادقة -->
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script>
+// إخفاء شاشة التحميل بعد 1.5 ثانية (نفس مدة انتهاء شريط التقدم)
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const loader = document.getElementById('loader');
+    if(loader) {
+      loader.classList.add('hide');
+      setTimeout(() => loader.remove(), 600);
+    }
+  }, /ApacheApp|Electron/.test(navigator.userAgent) ? 50 : 1500); // جوه البرنامج: شاشة الترحيب بتاعة البرنامج كفاية
+});
+
+function togglePassword() {
+  const inp = document.getElementById('password');
+  const icon = document.getElementById('eyeIcon');
+  if(inp.type === 'password') {
+    inp.type = 'text';
+    icon.classList.remove('fa-eye');
+    icon.classList.add('fa-eye-slash');
+  } else {
+    inp.type = 'password';
+    icon.classList.remove('fa-eye-slash');
+    icon.classList.add('fa-eye');
+  }
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  const m = document.getElementById('toastMsg');
+  const i = t.querySelector('i');
+  m.textContent = msg;
+  t.className = 'toast ' + type;
+  i.className = type === 'error' ? 'fas fa-times-circle' : 'fas fa-check-circle';
+  t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const user = document.getElementById('username').value.trim();
+  const pass = document.getElementById('password').value;
+  const btn = document.getElementById('submitBtn');
+  const msg = document.getElementById('attemptsMsg');
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>جاري التحقق...</span>';
+
+  try {
+    const result = await AuthModule.login(user, pass);
+    
+    if (result.success) {
+      msg.textContent = '';
+      btn.style.background = '#10b981';
+      btn.innerHTML = '<i class="fas fa-check"></i><span>تم بنجاح</span>';
+      sessionStorage.setItem('apache_hr_session', JSON.stringify(result));
+      setTimeout(startRedirect, 500);
+    }
+  } catch (error) {
+    msg.textContent = error.message;
+    showToast(error.message, 'error');
+    btn.disabled = false;
+    btn.innerHTML = '<span>دخول آمن</span><i class="fas fa-arrow-left"></i>';
+  }
+}
+
+function openForgot() {
+  document.getElementById('forgotUser').value = '';
+  document.getElementById('nidInput').value = '';
+  document.getElementById('newPass').value = '';
+  document.getElementById('confirmPass').value = '';
+  document.getElementById('forgotStep1').style.display = 'block';
+  document.getElementById('forgotStep2').style.display = 'none';
+  document.getElementById('forgotModal').classList.add('open');
+}
+function closeForgot() { document.getElementById('forgotModal').classList.remove('open'); }
+
+function verifyNid() {
+  const user = document.getElementById('forgotUser').value.trim();
+  const nid = document.getElementById('nidInput').value.trim();
+  if(!user) { showToast('أدخل اسم المستخدم', 'error'); return; }
+  if(!/^\d{14}$/.test(nid)) { showToast('الرقم القومي يجب أن يكون 14 رقماً', 'error'); return; }
+  document.getElementById('forgotStep1').style.display = 'none';
+  document.getElementById('forgotStep2').style.display = 'block';
+}
+
+async function saveNewPassword() {
+  const user = document.getElementById('forgotUser').value.trim();
+  const nid = document.getElementById('nidInput').value.trim();
+  const pass = document.getElementById('newPass').value;
+  const confirm = document.getElementById('confirmPass').value;
+
+  if(pass.length < 8) { showToast('كلمة المرور يجب أن تكون 8 أحرف على الأقل', 'error'); return; }
+  if(pass !== confirm) { showToast('كلمتا المرور غير متطابقتين', 'error'); return; }
+
+  try {
+    await AuthModule.resetPassword(user, nid, pass);
+  } catch (err) {
+    showToast(err.message, 'error');
+    // لو البيانات خاطئة نرجع للخطوة الأولى
+    document.getElementById('forgotStep1').style.display = 'block';
+    document.getElementById('forgotStep2').style.display = 'none';
+    return;
+  }
+
+  showToast('تم تغيير كلمة المرور بنجاح! جاري تحويلك...', 'success');
+  setTimeout(() => {
+    closeForgot();
+    goTo('./dashboard.html');
+  }, 1500);
+}
+
+document.getElementById('forgotModal').addEventListener('click', function(e) {
+  if(e.target === this) closeForgot();
+});
+
+let countdownTimer = null;
+function startRedirect() {
+  const lu = AuthModule.lastUser();
+  if (lu && lu.role === 'viewer') { goTo(AuthModule.homeFor(lu)); return; }
+  const overlay = document.getElementById('redirectScreen');
+  const ring = document.getElementById('cdRing');
+  const num = document.getElementById('cdNum');
+  const text = document.getElementById('redirectText');
+  
+  overlay.classList.add('open');
+  const radius = 54;
+  const circumference = 2 * Math.PI * radius;
+  ring.style.strokeDasharray = circumference;
+  ring.style.strokeDashoffset = 0;
+
+  let timeLeft = 10;
+  num.textContent = timeLeft;
+
+  countdownTimer = setInterval(() => {
+    timeLeft--;
+    if(timeLeft < 0) {
+      clearInterval(countdownTimer);
+      goTo('./dashboard.html');
+      return;
+    }
+    num.textContent = timeLeft;
+    ring.style.strokeDashoffset = circumference * (1 - timeLeft / 10);
+    text.textContent = timeLeft === 0 ? 'جاري التحويل الآن...' : `جاري تحويلك للوحة التحكم خلال ${timeLeft} ثوانٍ...`;
+  }, 1000);
+}
+
+function goTo(url) {
+  if(countdownTimer) clearInterval(countdownTimer);
+  // المشاهد (مشرف/مكتب/مقر/متابعة) بيروح على صفحة التارجت بتاعه بس
+  const u = AuthModule.lastUser();
+  if (u && u.role === 'viewer' && /dashboard\.html$/.test(url)) url = AuthModule.homeFor(u);
+  window.location.href = url;
+}
+</script>
+</body>
+</html>

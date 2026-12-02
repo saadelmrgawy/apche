@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* v24: من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="أباتشي">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/favicon.png">
+<title>المحافظ الإلكترونية — إدارة شركة طلبات - شركة أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="ops.css">
+<link rel="stylesheet" href="compact.css">
+<script src="compact.js" defer></script>
+</head>
+<body>
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark"><img src="./assets/apache.png" alt="APACHE" onerror="this.style.display='none'"></div>
+    <div><h1>APACHE</h1><small>إدارة شركة طلبات - شركة أباتشي</small></div>
+  </div>
+  <div class="nav-label">القائمة الرئيسية</div>
+  <a href="./dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>لوحة التحكم</span></a>
+  <div class="nav-label">طلبات</div>
+  <a href="./couriers.html" class="nav-item"><i class="fas fa-sitemap"></i><span>إدارة طلبات</span></a>
+  <a href="./shifts.html" class="nav-item"><i class="fas fa-file-lines"></i><span>سحبة طلبات</span></a>
+  <div class="nav-label">الأهداف والأداء</div>
+  <a href="./supervisors.html" class="nav-item v-ok"><i class="fas fa-ranking-star"></i><span>الأداء</span></a>
+  <a href="./month-targets.html" class="nav-item"><i class="fas fa-bullseye"></i><span>التارجت الشهري</span></a>
+  <div class="nav-label">الحجوزات والعهدة</div>
+  <a href="./bookings.html" class="nav-item v-ok"><i class="fas fa-calendar-check"></i><span>إدارة الحجوزات</span></a>
+  <a href="./custody.html" class="nav-item v-ok"><i class="fas fa-boxes-stacked"></i><span>العهدة والمخزن</span></a>
+  <a href="./wallets.html" class="nav-item active v-ok"><i class="fas fa-wallet"></i><span>المحافظ الإلكترونية</span></a>
+  <div class="nav-label">النظام</div>
+  <a href="./settings.html" class="nav-item v-ok"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+  <a href="./index.html" class="nav-item v-ok" onclick="logout(event)"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="user-avatar" id="avatarTxt">—</div>
+      <div style="flex:1;min-width:0;"><div class="u-name" id="userName">—</div><div class="u-role" id="userRole">—</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>المحافظ الإلكترونية</h2><p id="subTitle">محافظ المناديب في طلبات: مين عليه ومين ليه، الخطر والأمان، والإجماليات</p></div>
+    <div class="topbar-spacer"></div>
+    <div class="toolbar"><button class="btn btn-primary btn-sm ed-only" onclick="openUp()" data-s="رفع"><i class="fas fa-file-arrow-up"></i> رفع ملف المحافظ</button>
+<button class="btn btn-ghost btn-sm" onclick="exportW()" data-s="إكسيل"><i class="fas fa-file-excel"></i> تصدير إكسيل</button></div>
+  </header>
+
+  <main class="content"><div class="wrap">
+    <div class="card" style="padding:14px 16px">
+      <div class="fbar">
+        <div class="f"><label>رصيد عالي من (ج)</label><input id="fHigh" type="number" min="0" step="50" class="n" value="1000"></div>
+        <div class="f"><label>انقطاع من (أيام)</label><input id="fGap" type="number" min="1" step="1" class="n" value="3"></div>
+        <div class="f"><label>الحالة</label><select id="fSt"><option value="">الكل</option><option value="on">شغال</option><option value="left">اقاله</option></select></div>
+        <div class="f"><label>عرض</label><select id="fShow"><option value="">كل المناديب</option><option value="owe">اللي عليهم</option><option value="cred">اللي ليهم</option><option value="high">رصيد عالي</option><option value="gone">منقطعين وعليهم</option><option value="safe">في الأمان</option></select></div>
+        <div class="f s"><label>بحث</label><input id="fQ" placeholder="اسم / كود / مشرف..." autocomplete="off"></div>
+      </div>
+      <div class="meta-line" id="meta"></div>
+    </div>
+    <div class="kpis k4" id="kpis"></div>
+    <div class="explain" id="kpiNote"><i class="fas fa-circle-info"></i></div>
+    <nav class="tabs" id="tabs">
+      <div class="tab on" data-t="sum"><i class="fas fa-user-tie"></i> ملخص المشرفين</div>
+      <div class="tab" data-t="all"><i class="fas fa-users"></i> المناديب</div>
+      <div class="tab alert" data-t="urg"><i class="fas fa-bell"></i> يلحقوا فوراً <span class="n" id="nUrg">0</span></div>
+      <div class="tab" data-t="ana"><i class="fas fa-chart-column"></i> التحليلات</div>
+    </nav>
+    <section id="t-sum" class="card" style="padding:12px">
+      <div class="sec-h"><h3><span class="bar"></span>المحافظ لكل مشرف (اضغط على المشرف لمناديبه)</h3></div>
+      <div class="tbl-wrap"><table class="t" id="uTbl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <div class="explain"><i class="fas fa-circle-info"></i><b>الموجب = على المندوب</b> (فلوس كاش معاه لازم يوردها) · <b>السالب = ليه</b> عند طلبات · <b>الصافي</b> = عليهم − ليهم.</div>
+    </section>
+    <section id="t-all" class="card" style="padding:12px;display:none">
+      <div class="sec-h"><h3><span class="bar"></span>كل المناديب</h3></div>
+      <div class="tbl-wrap"><table class="t" id="cTbl"><thead></thead><tbody></tbody></table></div>
+    </section>
+    <section id="t-urg" class="card" style="padding:12px;display:none">
+      <div class="sec-h"><h3><span class="bar"></span>يلحقوا فوراً (منقطعين وعليهم فلوس، أو رصيدهم عالي)</h3></div>
+      <div class="tbl-wrap"><table class="t" id="gTbl"><thead></thead><tbody></tbody></table></div>
+      <div class="explain"><i class="fas fa-circle-info"></i>الترتيب من الأخطر: المنقطع اللي عليه فلوس الأول، وبعدين الأرصدة العالية. المشرف لازم يكلّم دول النهارده.</div>
+    </section>
+    <section id="t-ana" style="display:none">
+      <div class="grid2c">
+        <div class="card" style="padding:14px"><div class="sec-h"><h3><span class="bar"></span>الخطر والأمان</h3></div><div id="aRisk"></div></div>
+        <div class="card" style="padding:14px"><div class="sec-h"><h3><span class="bar"></span>توزيع الأرصدة</h3></div><div id="aDist"></div></div>
+        <div class="card" style="padding:14px"><div class="sec-h"><h3><span class="bar"></span>أكتر المشرفين اللي على مناديبهم فلوس</h3></div><div id="aTop"></div></div>
+        <div class="card" style="padding:14px"><div class="sec-h"><h3><span class="bar"></span>الأرصدة من ملف للتاني</h3></div><div id="aHist"></div></div>
+      </div>
+    </section>
+    <div class="card empty" id="loading"><i class="fas fa-spinner fa-spin"></i>جاري التحميل...</div>
+
+<div class="modal" id="detModal" onclick="if(event.target===this)closeModals()"><div class="modal-box wide" id="detBox"></div></div>
+<div class="modal" id="upModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box">
+    <h4><i class="fas fa-file-arrow-up" style="color:var(--apache-yellow)"></i> رفع ملف المحافظ</h4>
+    <div style="font-size:.76rem;color:#aaa;line-height:1.9">ارفع ملف <b>Rider details</b> زي ما بينزل من طلبات (فيه rider_id و Last wallet balance). السيستم بيجيب المشرف والحالة وآخر يوم شغل من «إدارة طلبات» والسحبة. الملف الجديد بيحل مكان القديم، والإجماليات بتتحفظ عشان تشوف الفرق بين كل ملف والتاني.</div>
+    <label class="up-box" style="margin-top:12px"><i class="fas fa-file-excel"></i> <span id="upPick">اختيار الملف</span><input type="file" id="upFile" accept=".xlsx,.xls,.csv" style="display:none"></label>
+    <div class="f" id="upDateF" style="margin-top:10px;display:none"><label>تاريخ المحافظ</label><input id="upDate" type="date" class="n"></div>
+    <div class="prevbox" id="upPrev"></div>
+    <div class="err-line" id="upErr"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button class="btn btn-primary" id="upGo" disabled onclick="doUpload()"><i class="fas fa-cloud-arrow-up"></i> حفظ</button></div>
+  </div>
+</div>
+
+  </div></main>
+</div>
+
+<div class="modal" id="confirmModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box" style="max-width:420px;text-align:center;border-top-color:var(--apache-red)">
+    <h4 style="justify-content:center"><i class="fas fa-triangle-exclamation" style="color:var(--apache-red-light)"></i> <span id="cTitle">تأكيد</span></h4>
+    <p id="cText" style="color:#aaa;font-size:.85rem;line-height:1.8"></p>
+    <div class="modal-actions" style="justify-content:center"><button class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button class="btn btn-danger" id="cBtn">تأكيد</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="chat.js" defer></script>
+<script src="ops.js"></script>
+<script>
+const { $, esc, fmt, money, pct, n0 } = Ops;
+let SNAP = null, ALL = [], TAB = 'sum', HIST = [];
+const LSg = k => { try { return localStorage.getItem('apache_w_' + k); } catch (e) { return null; } };
+const LSs = (k, v) => { try { localStorage.setItem('apache_w_' + k, v); } catch (e) { } };
+
+(async function init() {
+  if (!await Ops.boot()) return;
+  ['fHigh', 'fGap'].forEach(id => { const v = LSg(id); if (v) $(id).value = v; $(id).addEventListener('change', () => LSs(id, $(id).value)); });
+  ['fHigh', 'fGap', 'fSt', 'fShow', 'fQ'].forEach(id => $(id).addEventListener('input', render));
+  document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => setTab(t.dataset.t));
+  $('upFile').addEventListener('change', e => pickUp(e.target.files[0]));
+  $('upDate').addEventListener('change', () => { if (UP) UP.date = $('upDate').value; });
+  await reload();
+})();
+function setTab(t) {
+  TAB = t; document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('on', x.dataset.t === t));
+  ['sum', 'all', 'urg', 'ana'].forEach(k => { $('t-' + k).style.display = k === t ? '' : 'none'; });
+}
+async function reload() {
+  try {
+    const D = await Ops.load(['wallets', 'last']);
+    SNAP = D.wallet; HIST = D.walletHist || [];
+    $('loading').style.display = 'none';
+    build(); render();
+  } catch (e) { $('loading').style.display = ''; $('loading').innerHTML = '<i class="fas fa-triangle-exclamation"></i>' + esc(e.message); }
+}
+// كل صف في الملف + بيانات المندوب من إدارة طلبات
+function build() {
+  ALL = [];
+  if (!SNAP || !Array.isArray(SNAP.rows)) return;
+  const cols = SNAP.cols || ['id', 'bal', 'cod', 'pap', 'act'], ix = k => cols.indexOf(k);
+  const lrd = Ops.lastReportDate(), last = Ops.data.last || {};
+  SNAP.rows.forEach(r => {
+    const id = String(r[ix('id')]), c = Ops.courier(id);
+    const lw = last[id] || (c && c.lastWorkDate) || '';
+    ALL.push({ id, c, bal: n0(r[ix('bal')]), cod: n0(r[ix('cod')]), pap: n0(r[ix('pap')]), act: n0(r[ix('act')]),
+      unit: c ? Ops.unitOf(c) : { key: '', label: 'مش متسجل في إدارة طلبات' }, mgr: c ? Ops.managerOf(c) : '', left: c ? Ops.isLeft(c) : false,
+      lw, gapD: lw && lrd ? Math.max(0, Ops.daysBetween(lw, lrd)) : null });
+  });
+}
+function risk(x) {
+  const H = +$('fHigh').value || 1000, G = Math.max(1, +$('fGap').value || 3);
+  const gone = x.bal > 0 && (x.left || (x.gapD != null && x.gapD >= G)), high = x.bal >= H;
+  return { gone, high, safe: !gone && !high, lvl: gone && high ? 3 : gone ? 2 : high ? 1 : 0,
+    chip: gone && high ? '<span class="chip r">منقطع وعليه رصيد عالي</span>' : gone ? '<span class="chip r">منقطع وعليه فلوس</span>' : high ? '<span class="chip o">رصيد عالي</span>' : x.bal > 0 ? '<span class="chip g">آمن</span>' : '<span class="chip b">ليه</span>' };
+}
+function filtered() {
+  const st = $('fSt').value, sh = $('fShow').value, q = Ops.nkey($('fQ').value);
+  return ALL.filter(x => {
+    const r = x.r = risk(x);
+    if (st === 'on' && x.left) return false; if (st === 'left' && !x.left) return false;
+    if (sh === 'owe' && !(x.bal > 0)) return false; if (sh === 'cred' && !(x.bal < 0)) return false;
+    if (sh === 'high' && !r.high) return false; if (sh === 'gone' && !r.gone) return false; if (sh === 'safe' && !r.safe) return false;
+    if (q && !Ops.nkey([x.id, x.c && x.c.name, x.unit.label, x.mgr, x.c && x.c.zone].join(' ')).includes(q)) return false;
+    return true;
+  });
+}
+function units(list) {
+  const m = new Map();
+  list.forEach(x => {
+    const k = x.unit.key || '-', u = m.get(k) || m.set(k, { key: k, label: x.unit.label, mgr: x.mgr, n: 0, owe: 0, cred: 0, high: 0, gone: 0, goneAmt: 0, max: 0, cs: [] }).get(k);
+    u.n++; u.cs.push(x); if (x.bal > 0) u.owe += x.bal; else u.cred += x.bal;
+    if (x.r.high) u.high++; if (x.r.gone) { u.gone++; u.goneAmt += x.bal; } u.max = Math.max(u.max, x.bal); if (!u.mgr) u.mgr = x.mgr;
+  });
+  return [...m.values()].map(u => ({ ...u, net: u.owe + u.cred })).sort((a, b) => b.owe - a.owe);
+}
+const balTd = v => Math.abs(v) < 0.005 ? '<td>0.00</td>' : v > 0 ? `<td class="neg">${money(v)}</td>` : `<td class="pos">(${money(-v)})</td>`;
+function render() {
+  if (!SNAP) {
+    $('kpis').innerHTML = ''; $('meta').innerHTML = '';
+    $('kpiNote').innerHTML = '<i class="fas fa-circle-info"></i>' + (Ops.data.editor ? 'لسه مفيش ملف محافظ مرفوع. دوس «رفع ملف المحافظ» وارفع ملف Rider details من طلبات.' : 'لسه مفيش ملف محافظ مرفوع.');
+    ['uTbl', 'cTbl', 'gTbl'].forEach(t => { $(t).tHead.innerHTML = ''; $(t).tBodies[0].innerHTML = ''; }); $('uTbl').tFoot.innerHTML = '';
+    return;
+  }
+  const list = filtered(), U = units(list);
+  const S = f => list.reduce((a, x) => a + f(x), 0);
+  const owe = S(x => Math.max(0, x.bal)), cred = S(x => Math.min(0, x.bal)), net = owe + cred;
+  const hi = list.filter(x => x.r.high), go = list.filter(x => x.r.gone), safe = list.filter(x => x.r.safe);
+  const mx = list.reduce((a, x) => x.bal > (a ? a.bal : -Infinity) ? x : a, null);
+  const unk = ALL.filter(x => !x.c).length;
+  $('meta').innerHTML = `تاريخ المحافظ <b>${Ops.fullDate(SNAP.date)}</b> · آخر بيانات تقرير <b>${Ops.fullDate(Ops.lastReportDate())}</b> · <b>الموجب = على المندوب</b>${SNAP.by ? ' · رفعه ' + esc(SNAP.by) : ''}`
+    + (unk && Ops.data.editor ? ` · <span style="color:#f59e0b">${unk} كود مش متسجل في إدارة طلبات</span>` : '') + (Ops.data.viewer ? ' · بتشوف مناديب جهتك بس' : '');
+  const K = (l, v, s, cls, on) => `<div class="kpi${on ? ' click' : ''}" ${on ? `onclick="${on}"` : ''}><div class="l">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s || ''}</div></div>`;
+  $('kpis').innerHTML = K('عليهم (موجب)', money(owe), fmt(list.filter(x => x.bal > 0).length) + ' مندوب', 'neg', "$('fShow').value='owe';setTab('all');render()")
+    + K('ليهم (سالب)', money(cred), fmt(list.filter(x => x.bal < 0).length) + ' مندوب', 'pos', "$('fShow').value='cred';setTab('all');render()")
+    + K('الصافي', money(net), net > 0 ? 'على المناديب' : 'للمناديب', net > 0 ? 'neg' : 'pos')
+    + K('🟠 رصيد عالي', fmt(hi.length), money(S(x => x.r.high ? x.bal : 0)) + ' ج (من ' + fmt(+$('fHigh').value || 1000) + ' ج)', 'y', "$('fShow').value='high';setTab('all');render()")
+    + K('🔴 منقطعين وعليهم', fmt(go.length), money(S(x => x.r.gone ? x.bal : 0)) + ' ج (انقطاع ' + (+$('fGap').value || 3) + '+ يوم)', go.length ? 'neg' : '', "setTab('urg')")
+    + K('🟢 في الأمان', fmt(safe.length), pct(list.length ? safe.length / list.length : null) + ' من المناديب', 'pos', "$('fShow').value='safe';setTab('all');render()")
+    + K('أعلى رصيد', mx ? money(mx.bal) : '—', mx ? esc(mx.c ? mx.c.name : mx.id) : '', 'neg', mx ? `openC('${esc(mx.id)}')` : '')
+    + K('عدد المناديب في الملف', fmt(list.length), U.length + ' مشرف / مكتب');
+  const topU = U[0];
+  $('kpiNote').innerHTML = `<i class="fas fa-circle-info"></i>على المناديب ${money(owe)} ج كاش في محافظهم، وليهم ${money(-cred)} ج. `
+    + (go.length ? `<b style="color:var(--apache-red-light)">${go.length} مندوب منقطع وعليه ${money(S(x => x.r.gone ? x.bal : 0))} ج</b> — دول أخطر ناس ولازم يتلحقوا النهارده. ` : 'مفيش حد منقطع وعليه فلوس، تمام. ')
+    + (topU ? `أكبر مبلغ عند مناديب <b>${esc(topU.label)}</b> (${money(topU.owe)} ج).` : '');
+  // المشرفين
+  window._U = U;
+  $('uTbl').tHead.innerHTML = '<tr><th>المشرف</th><th>المدير</th><th>مناديب</th><th>عليهم</th><th>ليهم</th><th>الصافي</th><th>رصيد عالي (عدد)</th><th>منقطعين وعليهم (عدد)</th><th>مبلغهم</th><th>أعلى رصيد</th></tr>';
+  $('uTbl').tBodies[0].innerHTML = U.map((u, i) => `<tr class="row" onclick="openU(${i})"><td class="nm">${esc(u.label)}<span class="mpct ${u.gone ? 'r' : u.high ? 'y' : 'g'}">${money(u.owe)}</span></td><td class="mut wrap">${esc(u.mgr || '—')}</td><td>${fmt(u.n)}</td><td class="neg">${money(u.owe)}</td><td class="pos">${money(u.cred)}</td>${balTd(u.net)}<td class="${u.high ? 'neg' : ''}">${fmt(u.high)}</td><td class="${u.gone ? 'neg' : ''}">${fmt(u.gone)}</td><td class="${u.gone ? 'neg' : ''}">${money(u.goneAmt)}</td><td>${money(u.max)}</td></tr>`).join('') || '<tr><td colspan="10" class="empty">مفيش نتايج</td></tr>';
+  $('uTbl').tFoot.innerHTML = `<tr><td class="nm">الإجمالي</td><td></td><td>${fmt(list.length)}</td><td>${money(owe)}</td><td>${money(cred)}</td>${balTd(net)}<td>${fmt(hi.length)}</td><td>${fmt(go.length)}</td><td>${money(S(x => x.r.gone ? x.bal : 0))}</td><td>${mx ? money(mx.bal) : ''}</td></tr>`;
+  // المناديب + يلحقوا
+  const sorted = list.slice().sort((a, b) => b.bal - a.bal);
+  courierTable('cTbl', sorted);
+  const urg = list.filter(x => x.r.gone || x.r.high).sort((a, b) => b.r.lvl - a.r.lvl || b.bal - a.bal);
+  $('nUrg').textContent = urg.length;
+  courierTable('gTbl', urg);
+  analytics(list, U);
+}
+function courierTable(id, list) {
+  $(id).tHead.innerHTML = '<tr><th>المندوب</th><th>الكود</th><th>المشرف</th><th>الزون</th><th>الحالة</th><th>رصيد المحفظة</th><th>COD محصّل</th><th>مدفوع عند الاستلام</th><th>الفعلي</th><th>آخر يوم عمل</th><th>الانقطاع</th><th>تنبيه</th></tr>';
+  $(id).tBodies[0].innerHTML = list.map(x => `<tr class="row" onclick="openC('${esc(x.id)}')"><td class="nm">${esc(x.c ? x.c.name : 'مش متسجل')}</td><td class="mut">${esc(x.id)}</td><td class="wrap">${esc(x.unit.label)}</td><td class="mut wrap">${esc((x.c && x.c.zone) || '—')}</td>
+    <td>${x.left ? '<span class="chip r">اقاله</span>' : x.c ? '<span class="chip g">شغال</span>' : '—'}</td>${balTd(x.bal)}<td>${money(x.cod)}</td><td>${money(x.pap)}</td><td>${money(x.act)}</td>
+    <td class="mut">${Ops.showDate(x.lw)}</td><td class="${x.r.gone ? 'neg' : ''}">${x.gapD == null ? '—' : x.gapD + ' يوم'}</td><td>${x.r.chip}</td></tr>`).join('') || '<tr><td colspan="12" class="empty">مفيش نتايج</td></tr>';
+}
+function hbars(rows, max, col) {
+  return '<div class="hbars">' + rows.map(r => `<div class="r"><span class="l" title="${esc(r[0])}">${esc(r[0])}</span><span class="b"><i style="width:${max ? Math.max(1, Math.round(Math.abs(r[1]) / max * 100)) : 0}%;background:${r[3] || col}"></i></span><span class="v">${r[2]}</span></div>`).join('') + '</div>';
+}
+function analytics(list, U) {
+  const amt = f => list.filter(f).reduce((a, x) => a + x.bal, 0);
+  const g = amt(x => x.r.gone), h = amt(x => !x.r.gone && x.r.high), s = amt(x => x.r.safe && x.bal > 0), T = g + h + s;
+  const w = v => T ? (v / T * 100).toFixed(1) + '%' : '0';
+  $('aRisk').innerHTML = `<div class="split"><i style="width:${w(g)};background:var(--apache-red-light)"></i><i style="width:${w(h)};background:#fb923c"></i><i style="width:${w(s)};background:var(--green)"></i></div>
+    <div class="legend2"><span><b style="background:var(--apache-red-light)"></b>خطر (منقطع وعليه): ${money(g)} ج</span><span><b style="background:#fb923c"></b>رصيد عالي: ${money(h)} ج</span><span><b style="background:var(--green)"></b>آمن: ${money(s)} ج</span></div>
+    <div class="explain"><i class="fas fa-circle-info"></i>${T ? `${w(g)} من الفلوس اللي على المناديب في إيد ناس منقطعين — دي الفلوس اللي ممكن تضيع لو متلحقتش.` : 'مفيش فلوس على المناديب.'}</div>`;
+  const B = [['ليه (سالب)', x => x.bal < 0], ['صفر لـ 500', x => x.bal >= 0 && x.bal < 500], ['500 لـ 1000', x => x.bal >= 500 && x.bal < 1000], ['1000 لـ 2000', x => x.bal >= 1000 && x.bal < 2000], ['2000 لـ 5000', x => x.bal >= 2000 && x.bal < 5000], ['5000 وأكتر', x => x.bal >= 5000]]
+    .map(([l, f]) => { const a = list.filter(f); return [l, a.length, fmt(a.length) + ' مندوب', a.length && l.includes('5000') ? 'var(--apache-red-light)' : null]; });
+  $('aDist').innerHTML = hbars(B, Math.max(...B.map(b => b[1]), 1), 'var(--apache-yellow)') + `<div class="explain"><i class="fas fa-circle-info"></i>كل ما العدد يبقى في الأول (أرصدة صغيرة) يبقى أحسن — الأرصدة الكبيرة معناها المندوب شايل كاش كتير.</div>`;
+  const top = U.filter(u => u.owe > 0).slice(0, 10);
+  $('aTop').innerHTML = hbars(top.map(u => [u.label, u.owe, money(u.owe), u.gone ? 'var(--apache-red-light)' : null]), top.length ? top[0].owe : 1, '#fb923c') + `<div class="explain"><i class="fas fa-circle-info"></i>الأحمر = عنده مناديب منقطعين وعليهم فلوس.</div>`;
+  if (Ops.data.viewer) { $('aHist').innerHTML = '<div class="explain"><i class="fas fa-circle-info"></i>المقارنة بين الملفات بتظهر للإدارة بس.</div>'; return; }
+  const hs = (HIST || []).slice().sort((a, b) => String(a.date).localeCompare(b.date)).slice(-12);
+  if (hs.length < 2) { $('aHist').innerHTML = '<div class="explain"><i class="fas fa-circle-info"></i>محتاج ملفين على الأقل عشان تشوف الأرصدة طالعة ولا نازلة.</div>'; return; }
+  const mxh = Math.max(...hs.map(x => x.owe), 1), d = hs[hs.length - 1].owe - hs[hs.length - 2].owe;
+  $('aHist').innerHTML = hbars(hs.map(x => [Ops.fullDate(x.date), x.owe, money(x.owe)]), mxh, 'var(--apache-yellow)')
+    + `<div class="explain"><i class="fas fa-circle-info"></i>اللي على المناديب ${d > 0 ? `<b style="color:var(--apache-red-light)">زاد ${money(d)} ج</b>` : `<b style="color:var(--green)">قلّ ${money(-d)} ج</b>`} عن الملف اللي قبله.</div>`;
+}
+function openU(i) {
+  const u = window._U[i]; if (!u) return;
+  const cs = u.cs.slice().sort((a, b) => b.r.lvl - a.r.lvl || b.bal - a.bal);
+  $('detBox').innerHTML = `<h4><i class="fas fa-user-tie" style="color:var(--apache-yellow)"></i> ${esc(u.label)} <small style="color:#888;font-size:.72rem">${esc(u.mgr || '')}</small></h4>
+    <div class="kpis k4" style="margin-bottom:12px">
+      <div class="kpi"><div class="l">عليهم</div><div class="v neg">${money(u.owe)}</div><div class="s">${fmt(u.n)} مندوب</div></div>
+      <div class="kpi"><div class="l">ليهم</div><div class="v pos">${money(u.cred)}</div><div class="s">الصافي ${money(u.net)}</div></div>
+      <div class="kpi"><div class="l">رصيد عالي</div><div class="v y">${fmt(u.high)}</div><div class="s">أعلى رصيد ${money(u.max)}</div></div>
+      <div class="kpi"><div class="l">منقطعين وعليهم</div><div class="v ${u.gone ? 'neg' : ''}">${fmt(u.gone)}</div><div class="s">${money(u.goneAmt)} ج</div></div>
+    </div>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>المندوب</th><th>الكود</th><th>الحالة</th><th>رصيد المحفظة</th><th>الفعلي</th><th>آخر يوم عمل</th><th>الانقطاع</th><th>تنبيه</th></tr></thead><tbody>
+    ${cs.map(x => `<tr><td class="nm">${esc(x.c ? x.c.name : x.id)}</td><td class="mut">${esc(x.id)}</td><td>${x.left ? '<span class="chip r">اقاله</span>' : '<span class="chip g">شغال</span>'}</td>${balTd(x.bal)}<td>${money(x.act)}</td><td class="mut">${Ops.showDate(x.lw)}</td><td>${x.gapD == null ? '—' : x.gapD + ' يوم'}</td><td>${x.r.chip}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="explain"><i class="fas fa-circle-info"></i>${u.gone ? `عنده ${u.gone} مندوب منقطع وعليه ${money(u.goneAmt)} ج — يتكلموا النهارده.` : u.high ? `عنده ${u.high} مندوب رصيدهم عالي — خلّيهم يوردوا.` : 'محافظ مناديبه في الأمان.'}</div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="closeModals()">تمام</button></div>`;
+  Ops.openModal('detModal');
+}
+function openC(id) {
+  const x = ALL.find(a => a.id === String(id)); if (!x) return; x.r = risk(x);
+  $('detBox').innerHTML = `<h4><i class="fas fa-wallet" style="color:var(--apache-yellow)"></i> ${esc(x.c ? x.c.name : 'مش متسجل')} <small style="color:#888;font-size:.72rem">${esc(x.id)} · ${esc(x.unit.label)}</small></h4>
+    <div class="kpis k4"><div class="kpi"><div class="l">رصيد المحفظة</div><div class="v ${x.bal > 0 ? 'neg' : 'pos'}">${money(x.bal)}</div><div class="s">${x.bal > 0 ? 'عليه' : 'ليه'}</div></div>
+    <div class="kpi"><div class="l">COD محصّل</div><div class="v">${money(x.cod)}</div></div><div class="kpi"><div class="l">مدفوع عند الاستلام</div><div class="v">${money(x.pap)}</div></div>
+    <div class="kpi"><div class="l">الفعلي</div><div class="v">${money(x.act)}</div><div class="s">${x.left ? 'اقاله' : 'شغال'} · آخر يوم ${Ops.showDate(x.lw)}${x.gapD != null ? ' (' + x.gapD + ' يوم)' : ''}</div></div></div>
+    <div style="margin-top:10px">${x.r.chip}</div>
+    <div class="explain"><i class="fas fa-circle-info"></i>${x.r.gone ? 'منقطع ومعاه فلوس — المشرف يكلمه فوراً يورّد.' : x.r.high ? 'رصيده عالي — لازم يورّد قبل ما يكمل شغل.' : x.bal > 0 ? 'رصيده في الأمان.' : 'ليه فلوس عند طلبات.'}</div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="closeModals()">تمام</button></div>`;
+  Ops.openModal('detModal');
+}
+
+/* ---------- رفع الملف ---------- */
+let UP = null;
+function openUp() { UP = null; $('upPick').textContent = 'اختيار الملف'; $('upPrev').classList.remove('show'); $('upErr').textContent = ''; $('upGo').disabled = true; $('upFile').value = ''; $('upDateF').style.display = 'none'; Ops.openModal('upModal'); }
+const NEED = { id: ['rider_id', 'rider id', 'riderid', 'الكود', 'كود', 'كود المندوب', 'الايدي', 'الايدى', 'الإيدي', 'id'],
+  bal: ['Last wallet balance', 'wallet balance', 'balance', 'رصيد المحفظة', 'الرصيد', 'رصيد'],
+  cod: ['cod_collected_amount_lc', 'cod collected', 'COD محصّل', 'COD محصل'], pap: ['paid_at_pickup_amount_lc', 'paid at pickup', 'مدفوع عند الاستلام'],
+  act: ['actual_amount', 'actual', 'الفعلي'], date: ['Date', 'التاريخ'] };
+async function pickUp(f) {
+  if (!f) return; $('upPick').textContent = f.name; $('upErr').textContent = ''; UP = null; $('upGo').disabled = true;
+  try {
+    const book = await Ops.readBook(f);
+    let best = null;
+    book.forEach(s => { const h = Ops.findHeader(s.rows, NEED, ['id', 'bal']); if (h && (!best || s.rows.length > best.s.rows.length)) best = { s, h }; });
+    if (!best) throw new Error('مش لاقي عمود الكود (rider_id) ورصيد المحفظة (Last wallet balance) — اتأكد إنه ملف Rider details.');
+    const { s, h } = best, M = h.map, seen = new Map();
+    let date = '';
+    s.rows.slice(h.hdr + 1).forEach(r => {
+      if (!date && 'date' in M && r[M.date] !== '' && r[M.date] != null) date = Ops.cellDate(r[M.date]);
+      const id = Ops.idOf(r[M.id]); if (!/^\d{3,}$/.test(id)) return;
+      const row = [id, n0(r[M.bal]), 'cod' in M ? n0(r[M.cod]) : 0, 'pap' in M ? n0(r[M.pap]) : 0, 'act' in M ? n0(r[M.act]) : 0].map((v, i) => i ? Math.round(v * 100) / 100 : v);
+      seen.set(id, row);   // لو المندوب مكرر بناخد آخر صف
+    });
+    if (!seen.size) throw new Error('مفيش صفوف في الملف');
+    if (!date) s.rows.slice(0, h.hdr).forEach(r => (r || []).forEach(c => { if (!date) date = Ops.dateIn(c); }));
+    if (!date) date = Ops.dateIn(f.name);
+    $('upDateF').style.display = date ? 'none' : ''; if (!date) $('upDate').value = Ops.today();
+    const rows = [...seen.values()], unk = rows.filter(r => !Ops.courier(r[0])).length;
+    UP = { date: date || Ops.today(), rows, file: f.name };
+    const owe = rows.reduce((a, r) => a + Math.max(0, r[1]), 0), cred = rows.reduce((a, r) => a + Math.min(0, r[1]), 0);
+    $('upPrev').innerHTML = `تاريخ المحافظ: <b>${date ? Ops.fullDate(date) : 'مش مكتوب — اختاره من فوق'}</b><br><b>${fmt(rows.length)}</b> مندوب · عليهم <b style="color:var(--apache-red-light)">${money(owe)}</b> · ليهم <b style="color:var(--green)">${money(cred)}</b>`
+      + (unk ? `<br><span style="color:#f59e0b">${unk} كود مش متسجل في إدارة طلبات — هيظهروا «مش متسجل».</span>` : '')
+      + (SNAP ? `<br>الملف ده هيحل مكان ملف ${Ops.fullDate(SNAP.date)}.` : '');
+    $('upPrev').classList.add('show'); $('upGo').disabled = false;
+  } catch (e) { $('upErr').textContent = e.message; }
+}
+async function doUpload() {
+  if (!UP) return; $('upGo').disabled = true;
+  if ($('upDateF').style.display !== 'none') UP.date = $('upDate').value || Ops.today();
+  try {
+    const snap = { date: UP.date, at: new Date().toISOString(), by: Ops.me.fullName || Ops.me.username, file: UP.file, cols: ['id', 'bal', 'cod', 'pap', 'act'], rows: UP.rows };
+    await Store.request('PUT', '/api/data/walletSnap', { value: snap });
+    // إجماليات الملف للمقارنة (ملف واحد لكل تاريخ، آخر 90)
+    const owe = UP.rows.reduce((a, r) => a + Math.max(0, r[1]), 0), cred = UP.rows.reduce((a, r) => a + Math.min(0, r[1]), 0);
+    const cur = (await Store.request('GET', '/api/data/walletHist')).value;
+    const hist = (Array.isArray(cur) ? cur : []).filter(h => h.date !== UP.date).concat([{ id: UP.date, date: UP.date, n: UP.rows.length, owe: Math.round(owe * 100) / 100, cred: Math.round(cred * 100) / 100 }])
+      .sort((a, b) => String(a.date).localeCompare(b.date)).slice(-90);
+    await Store.request('PUT', '/api/data/walletHist', { value: hist });
+    closeModals(); Ops.toast('اتحفظ ملف المحافظ (' + fmt(UP.rows.length) + ' مندوب)'); await reload();
+  } catch (e) { $('upErr').textContent = e.message; $('upGo').disabled = false; }
+}
+function exportW() {
+  if (!SNAP) return Ops.toast('مفيش ملف محافظ', 'error');
+  const list = filtered(), U = units(list), t = `محافظ المناديب — ${Ops.fullDate(SNAP.date)} · الموجب = على المندوب`;
+  const CH = x => x.r.gone && x.r.high ? 'منقطع وعليه رصيد عالي' : x.r.gone ? 'منقطع وعليه فلوس' : x.r.high ? 'رصيد عالي' : '';
+  const crow = x => [x.c ? x.c.name : '', String(x.id), x.unit.label, (x.c && x.c.zone) || '', x.left ? 'اقاله' : x.c ? 'شغال' : '', x.bal, x.cod, x.pap, x.act, x.lw, x.gapD == null ? '' : x.gapD, CH(x)];
+  const CH_H = ['المندوب', 'الكود', 'المشرف', 'الزون', 'الحالة', 'رصيد المحفظة', 'COD محصّل', 'مدفوع عند الاستلام', 'الفعلي', 'آخر يوم عمل', 'الانقطاع (يوم)', 'تنبيه'];
+  Ops.exportXL('محافظ المناديب ' + SNAP.date, [
+    { name: 'ملخص المشرفين', rows: [[t], ['المشرف', 'المدير', 'مناديب', 'عليهم', 'ليهم', 'الصافي', 'رصيد عالي (عدد)', 'منقطعين وعليهم (عدد)', 'مبلغهم', 'أعلى رصيد']].concat(U.map(u => [u.label, u.mgr, u.n, +u.owe.toFixed(2), +u.cred.toFixed(2), +u.net.toFixed(2), u.high, u.gone, +u.goneAmt.toFixed(2), u.max])) },
+    { name: 'المناديب', rows: [[t], CH_H].concat(list.slice().sort((a, b) => b.bal - a.bal).map(crow)) },
+    { name: 'يلحقوا فوراً', rows: [[t], CH_H].concat(list.filter(x => x.r.gone || x.r.high).sort((a, b) => b.r.lvl - a.r.lvl || b.bal - a.bal).map(crow)) }]);
+}
+
+</script>
+</body>
+</html>

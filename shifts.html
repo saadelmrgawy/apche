@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* v24: من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<!-- v21: أبلكيشن على الموبايل (PWA) -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="أباتشي">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/favicon.png">
+<title>سحبة طلبات — إدارة شركة طلبات - شركة أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+
+:root{
+  --apache-yellow:#FFC72C;--apache-yellow-dark:#E0A800;--apache-red:#D22630;--apache-red-light:#FF1A1A;
+  --apache-gray:#141414;--apache-border:#262626;--text-light:#fff;--text-muted:#8a8a8a;
+  --green:#10b981;--blue:#3b82f6;--purple:#a855f7;--sidebar-w:262px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+html{scroll-behavior:smooth}
+body{background:#000;color:var(--text-light);min-height:100vh;overflow-x:hidden;position:relative}
+a{text-decoration:none;color:inherit}
+button,input,select,textarea{font-family:inherit;outline:none;border:none;background:none;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#0a0a0a}
+::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--apache-yellow-dark)}
+
+/* BACKGROUND */
+.bg-mesh{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at center,#0d0d0d 0%,#000 100%)}
+.orb{position:absolute;border-radius:50%;filter:blur(110px);opacity:.22;animation:floatOrb 22s infinite alternate ease-in-out}
+.orb-yellow{width:520px;height:520px;background:var(--apache-yellow);top:-15%;right:-8%}
+.orb-red{width:560px;height:560px;background:var(--apache-red);bottom:-25%;left:-12%;animation-delay:-7s}
+.orb-mix{width:400px;height:400px;background:#ff5e00;top:45%;right:35%;animation-delay:-13s;opacity:.15}
+@keyframes floatOrb{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-50px,70px) scale(1.12)}100%{transform:translate(60px,-50px) scale(.9)}}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;right:0;bottom:0;width:var(--sidebar-w);z-index:200;background:linear-gradient(180deg,rgba(14,14,14,.98),rgba(4,4,4,.99));border-left:1px solid var(--apache-border);display:flex;flex-direction:column;padding:20px 14px;overflow-y:auto;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 6px 20px;border-bottom:1px solid var(--apache-border);margin-bottom:16px}
+.brand-mark{width:46px;height:46px;border-radius:12px;flex-shrink:0;background:linear-gradient(135deg,rgba(255,199,44,.18),rgba(210,38,48,.12));border:1px solid rgba(255,199,44,.35);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.brand-mark img{width:36px;height:36px;object-fit:contain}
+.brand-mark span{font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:900;color:var(--apache-yellow);display:none;align-items:center;justify-content:center}
+.sidebar-brand h1{font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:2.5px;color:#fff;line-height:1.3}
+.sidebar-brand small{display:block;font-size:.62rem;letter-spacing:0;color:var(--apache-red-light);font-weight:800;margin-top:2px}
+.nav-label{font-size:.62rem;font-weight:900;letter-spacing:1.5px;color:#555;padding:12px 12px 6px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;color:#b5b5b5;font-size:.87rem;font-weight:700;cursor:pointer;transition:all .25s;margin-bottom:3px;position:relative}
+.nav-item i{width:20px;text-align:center;font-size:.95rem;color:#6b6b6b;transition:all .25s}
+.nav-item:hover{background:rgba(255,255,255,.045);color:#fff}
+.nav-item:hover i{color:var(--apache-yellow)}
+.nav-item.active{background:linear-gradient(270deg,rgba(255,199,44,.16),rgba(255,199,44,.02));color:var(--apache-yellow)}
+.nav-item.active i{color:var(--apache-yellow)}
+.nav-item.active::before{content:'';position:absolute;right:0;top:18%;bottom:18%;width:3px;border-radius:3px;background:var(--apache-yellow);box-shadow:0 0 10px var(--apache-yellow)}
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--apache-border)}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border)}
+.user-avatar{width:38px;height:38px;border-radius:11px;flex-shrink:0;background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:.85rem}
+.user-chip .u-name{font-size:.78rem;font-weight:800;color:#fff;line-height:1.2}
+.user-chip .u-role{font-size:.65rem;color:var(--text-muted)}
+
+/* MAIN */
+.main{margin-right:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;min-width:0}
+.topbar{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:16px;padding:14px 26px;background:rgba(0,0,0,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--apache-border)}
+.burger{display:none;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--apache-border);color:#fff;font-size:1rem;cursor:pointer;align-items:center;justify-content:center}
+.page-title h2{font-family:'Orbitron','Cairo',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:.5px}
+.page-title p{font-size:.72rem;color:var(--text-muted);margin-top:1px}
+.topbar-spacer{flex:1}
+.icon-btn{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--apache-border);color:#bdbdbd;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.25s}
+.icon-btn:hover{color:var(--apache-yellow);border-color:rgba(255,199,44,.4)}
+.content{padding:26px;flex:1;min-width:0}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{position:relative;overflow:hidden;border-radius:18px;padding:16px 18px;background:linear-gradient(160deg,rgba(20,20,20,.95),rgba(8,8,8,.95));border:1px solid var(--apache-border);display:flex;align-items:center;gap:14px;transition:.3s}
+.kpi:hover{border-color:rgba(255,199,44,.35)}
+.kpi::after{content:'';position:absolute;top:-40px;left:-40px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,var(--accent),transparent 70%);opacity:.14;pointer-events:none}
+.kpi-icon{width:42px;height:42px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.95rem;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.kpi-value{font-family:'Orbitron','Cairo',sans-serif;font-size:1.4rem;font-weight:900;line-height:1}
+.kpi-label{font-size:.75rem;color:var(--text-muted);font-weight:700;margin-top:6px}
+
+/* PANEL */
+.panel{background:linear-gradient(160deg,rgba(18,18,18,.95),rgba(7,7,7,.95));border:1px solid var(--apache-border);border-radius:18px;min-width:0}
+.toolbar{padding:16px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--apache-border)}
+.tb-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{position:relative;flex:1;min-width:230px}
+.search i{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#666;font-size:.85rem;pointer-events:none}
+.search input{width:100%;background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);border-radius:12px;padding:11px 40px 11px 14px;font-size:.88rem;transition:.25s}
+.search input:focus,.sel:focus{border-color:var(--apache-yellow);box-shadow:0 0 0 3px rgba(255,199,44,.1)}
+.sel{background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);border-radius:12px;padding:10px 12px;font-size:.8rem;font-weight:700;color:#ddd;cursor:pointer;max-width:190px;transition:.25s}
+.sel option{background:#111;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-size:.84rem;font-weight:900;cursor:pointer;transition:.25s;border:1.5px solid transparent;white-space:nowrap}
+.btn-primary{background:var(--apache-yellow);color:#000}
+.btn-primary:hover{background:var(--apache-yellow-dark);transform:translateY(-2px);box-shadow:0 10px 25px rgba(255,199,44,.2)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{border-color:var(--apache-border);color:#ddd;background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:#444;color:var(--apache-yellow)}
+.btn-danger{background:var(--apache-red);color:#fff}
+.btn-danger:hover{background:var(--apache-red-light)}
+.btn-sm{padding:8px 12px;font-size:.76rem}
+.result-line{font-size:.75rem;color:var(--text-muted);font-weight:700}
+.result-line b{color:var(--apache-yellow)}
+
+/* TABLE */
+.tbl-wrap{min-height:240px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:.82rem;table-layout:auto}
+.tbl-wrap thead th{position:sticky;top:69px;z-index:2;background:#0d0d0d;text-align:right;padding:12px 12px;font-size:.72rem;font-weight:900;color:#9a9a9a;border-bottom:1px solid var(--apache-border);white-space:nowrap;cursor:pointer;user-select:none;transition:.2s}
+.tbl-wrap thead th:hover{color:var(--apache-yellow)}
+.tbl-wrap thead th.sorted{color:var(--apache-yellow)}
+.tbl-wrap thead th i{font-size:.6rem;margin-right:5px;opacity:.9}
+.tbl-wrap thead th.nosort{cursor:default}
+.tbl-wrap thead th.nosort:hover{color:#9a9a9a}
+.tbl-wrap tbody td{padding:11px 12px;border-bottom:1px solid #1a1a1a;color:#d6d6d6;font-weight:600;word-break:break-word;vertical-align:middle}
+.tbl-wrap tbody tr{transition:background .2s}
+.tbl-wrap tbody tr:hover{background:rgba(255,199,44,.04)}
+td.mono{font-family:'JetBrains Mono',monospace;font-size:.74rem;direction:ltr;text-align:right;color:#bdbdbd}
+td.nm{font-weight:800;color:#fff;direction:ltr;text-align:right}
+td.dim{color:#555}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:20px;font-size:.7rem;font-weight:900;border:1px solid}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.on{color:var(--green);border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.08)}
+.badge.off{color:var(--apache-red-light);border-color:rgba(255,26,26,.35);background:rgba(255,26,26,.08)}
+.badge.other{color:#aaa;border-color:#333;background:rgba(255,255,255,.04)}
+.act{display:flex;gap:2px;justify-content:flex-start}
+.act button{width:32px;height:32px;border-radius:9px;color:#8a8a8a;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;font-size:.8rem}
+.act .v:hover{background:rgba(59,130,246,.14);color:#6ea8ff}
+.act .e:hover{background:rgba(255,199,44,.12);color:var(--apache-yellow)}
+.act .d:hover{background:rgba(255,26,26,.12);color:var(--apache-red-light)}
+.state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:60px 20px;text-align:center;color:#555}
+.state i{font-size:2.2rem;color:#333}
+.state span{font-size:.82rem;font-weight:700;line-height:1.7}
+.state.err i,.state.err span{color:var(--apache-red-light)}
+
+/* SHOW MORE */
+.more-box{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;border-top:1px solid var(--apache-border)}
+.more-box .cnt{font-size:.76rem;color:var(--text-muted);font-weight:700}
+.more-box .cnt b{color:var(--apache-yellow)}
+
+.fleet-box{max-width:1180px;width:100%;padding:24px}
+.f-sum{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+.f-card{border:1px solid var(--apache-border);border-radius:16px;padding:14px 16px;background:linear-gradient(160deg,rgba(22,22,22,.95),rgba(8,8,8,.95))}
+.f-card h5{font-size:.85rem;font-weight:900;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.f-card.bk h5 i{color:var(--apache-yellow)}.f-card.bc h5 i{color:var(--blue)}
+.f-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.f-nums div{background:rgba(0,0,0,.4);border-radius:10px;padding:9px 4px}
+.f-nums b{display:block;font-family:'Orbitron',sans-serif;font-size:1.25rem;line-height:1}
+.f-nums span{display:block;font-size:.68rem;color:var(--text-muted);font-weight:800;margin-top:6px}
+.f-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.f-tools .search{min-width:220px}
+.f-scroll{max-height:52vh;overflow:auto;border:1px solid var(--apache-border);border-radius:14px}
+.ft{width:100%;border-collapse:separate;border-spacing:0;font-size:.85rem}
+.ft thead th{position:sticky;z-index:3;background:#121212;padding:0 10px;height:38px;font-size:.72rem;font-weight:900;color:#9a9a9a;border-bottom:1px solid var(--apache-border);white-space:nowrap;text-align:center;cursor:default}
+.ft thead tr:first-child th{top:0}
+.ft thead tr:nth-child(2) th{top:38px;background:#0d0d0d}
+.ft thead th.g-bk{color:var(--apache-yellow);border-bottom:2px solid var(--apache-yellow)}
+.ft thead th.g-bc{color:#6ea8ff;border-bottom:2px solid var(--blue)}
+.ft thead th.sup{text-align:right;min-width:230px}
+.ft thead th.sortable{cursor:pointer}.ft thead th.sortable:hover{color:var(--apache-yellow)}
+.ft tbody td{padding:11px 10px;border-bottom:1px solid #1a1a1a;font-weight:700;text-align:center;vertical-align:middle;white-space:nowrap}
+.ft tbody td.sup{text-align:right;font-weight:800;white-space:normal;min-width:230px}
+.ft tbody tr:hover{background:rgba(255,199,44,.04)}
+.ft td.sep,.ft th.sep{border-right:1px solid var(--apache-border)}
+.ft td.n{font-family:'JetBrains Mono',monospace}
+.ft td.mut{color:#9a9a9a}
+.pill{display:inline-block;min-width:54px;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:900;border:1px solid;font-family:'Cairo',sans-serif}
+.pill.over{color:var(--apache-red-light);border-color:rgba(255,26,26,.4);background:rgba(255,26,26,.1)}
+.pill.free{color:var(--green);border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.1)}
+.pill.eq{color:#bbb;border-color:#333;background:rgba(255,255,255,.04)}
+.pill.na{color:#555;border-color:#262626}
+.meter{width:90px;height:7px;border-radius:7px;background:rgba(255,255,255,.07);overflow:hidden;margin:0 auto}
+.meter i{display:block;height:100%;border-radius:7px}
+.ft tr.tot td{position:sticky;bottom:0;background:#101010;border-top:2px solid var(--apache-border);font-weight:900;color:var(--apache-yellow);z-index:2}
+@media(max-width:700px){.f-sum{grid-template-columns:1fr}.meter{display:none}.ft thead th.sup,.ft tbody td.sup{min-width:150px}}
+/* DETAILS */
+.d-head{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--apache-border)}
+.d-av{width:52px;height:52px;border-radius:14px;flex-shrink:0;background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:1rem}
+.d-name{font-weight:900;font-size:1rem;direction:ltr;text-align:right;word-break:break-word}
+.d-sub{margin-top:6px}
+.d-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.d-it{padding:12px 14px;border:1px solid var(--apache-border);border-radius:12px;background:rgba(255,255,255,.025);min-width:0}
+.d-it span{display:block;font-size:.68rem;color:var(--text-muted);font-weight:800;margin-bottom:5px}
+.d-it b{display:block;font-size:.86rem;font-weight:800;word-break:break-word}
+.d-it b.mono{font-family:'JetBrains Mono',monospace;font-size:.8rem;direction:ltr;text-align:right}
+.d-it b.dim{color:#555}
+
+/* MODAL */
+.modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:640px;max-height:92vh;overflow-y:auto;background:#0f0f0f;border:1px solid var(--apache-border);border-top:3px solid var(--apache-yellow);border-radius:20px;padding:26px;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-box h4{font-size:1.05rem;font-weight:900;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.modal-box h4 i{color:var(--apache-yellow)}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.field label{display:block;font-size:.76rem;font-weight:800;color:#ddd;margin-bottom:6px}
+.field.full{grid-column:1/-1}
+.inp{width:100%;background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);padding:11px 13px;border-radius:12px;font-size:.88rem;transition:.25s}
+.inp:focus{border-color:var(--apache-yellow);box-shadow:0 0 0 3px rgba(255,199,44,.1);background:#000}
+.inp.ltr{direction:ltr;text-align:left}
+.inp:read-only{opacity:.55}
+select.inp option{background:#111}
+.modal-actions{display:flex;gap:10px;margin-top:22px}
+.modal-actions .btn{flex:1}
+.err-line{color:var(--apache-red-light);font-size:.78rem;font-weight:800;margin-top:12px;min-height:18px}
+textarea.inp{min-height:150px;resize:vertical;direction:ltr;text-align:left;font-family:'JetBrains Mono',monospace;font-size:.72rem;line-height:1.6;white-space:pre}
+.hint-box{font-size:.76rem;color:var(--text-muted);line-height:1.9;margin-bottom:14px}
+.hint-box code{font-family:'JetBrains Mono',monospace;color:var(--apache-yellow);font-size:.7rem}
+.file-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border:1.5px dashed #333;border-radius:12px;color:#aaa;font-weight:800;font-size:.82rem;cursor:pointer;transition:.25s;margin-bottom:12px}
+.file-btn:hover{border-color:var(--apache-yellow);color:var(--apache-yellow)}
+.prev{margin-top:14px;padding:14px;border:1px solid var(--apache-border);border-radius:14px;background:rgba(255,255,255,.025);display:none}
+.prev.show{display:block}
+.prev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.prev-grid div{padding:10px 4px;border-radius:10px;background:rgba(0,0,0,.4)}
+.prev-grid b{display:block;font-family:'Orbitron',sans-serif;font-size:1.15rem;margin-bottom:4px}
+.prev-grid span{font-size:.68rem;color:var(--text-muted);font-weight:700}
+.prev-note{font-size:.72rem;color:var(--text-muted);margin-top:10px;line-height:1.8}
+.check{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:.8rem;font-weight:800;color:#ddd;cursor:pointer}
+.check input{width:17px;height:17px;accent-color:var(--apache-red-light);cursor:pointer}
+.check.warn{color:#ff8a8a}
+
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--apache-gray);border:1px solid var(--apache-border);padding:12px 25px;border-radius:50px;display:flex;align-items:center;gap:10px;z-index:9999;opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success i{color:var(--green)}.toast.info i{color:var(--apache-yellow)}.toast.error i{color:var(--apache-red-light)}
+.toast span{font-size:.85rem;font-weight:700}
+
+.footer{padding:20px 26px;border-top:1px solid var(--apache-border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:.72rem;color:#5c5c5c}
+.footer strong{color:var(--apache-yellow);font-family:'Orbitron',sans-serif;letter-spacing:1px}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:190;display:none}
+.sidebar-overlay.show{display:block}
+
+.an-panel{margin-bottom:22px}
+.an-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--apache-border)}
+.an-head h3{font-size:.9rem;font-weight:900;display:flex;align-items:center;gap:9px}.an-head h3 i{color:var(--apache-yellow);font-size:.85rem}
+.an-head small{font-size:.7rem;color:var(--text-muted);font-weight:700}
+.an-scroll{max-height:360px;overflow:auto}
+.ft td.hubn{text-align:right;font-weight:800;color:#fff;white-space:normal;min-width:140px}
+.ft td.zero{color:#555}
+.q-box{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--apache-border);align-items:center}
+.q-box .lbl{font-size:.72rem;color:var(--text-muted);font-weight:800;margin-left:6px}
+.q-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:.72rem;font-weight:800;border:1px solid rgba(245,158,11,.4);background:rgba(245,158,11,.08);color:#f59e0b;cursor:pointer;transition:.2s}
+.q-chip:hover{background:rgba(245,158,11,.16)}.q-chip b{font-family:'JetBrains Mono',monospace}
+.q-ok{color:var(--green);font-size:.78rem;font-weight:800}
+.warn-i{color:#f59e0b;margin-right:7px;font-size:.72rem;cursor:help}
+td.dim.ph{font-size:.72rem}
+@media(max-width:900px){.hm2{display:none}}
+@media(max-width:1024px){
+  .sidebar{transform:translateX(100%)}.sidebar.open{transform:translateX(0)}
+  .main{margin-right:0}.burger{display:flex}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+  .content{padding:14px}.topbar{padding:12px 16px;gap:10px}.page-title p{display:none}
+  .form-grid{grid-template-columns:1fr}
+  .kpi{padding:12px}.kpi-value{font-size:1.1rem}.kpi-icon{width:36px;height:36px}
+  .sel{max-width:none;flex:1;min-width:130px}
+  .tb-row .btn{flex:1}
+  .hm{display:none}
+  .d-grid{grid-template-columns:1fr}
+  .tbl-wrap thead th{top:61px}
+  .tbl-wrap thead th,.tbl-wrap tbody td{padding:10px 8px}
+}
+
+/* ---- شريط جانبي مصغّر: بيتعرض كله من غير سحب ---- */
+:root{--sidebar-w:200px}
+.sidebar{padding:10px 8px;overflow-y:auto;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar-brand{gap:9px;padding:0 4px 8px;margin-bottom:4px}
+.brand-mark{width:34px;height:34px;border-radius:10px}
+.brand-mark img{width:26px;height:26px}
+.brand-mark span{font-size:1rem}
+.sidebar-brand h1{font-size:.68rem;letter-spacing:2px}
+.sidebar-brand small{font-size:.56rem;margin-top:1px}
+.nav-label{font-size:.55rem;letter-spacing:1px;padding:8px 10px 3px}
+.nav-item{gap:9px;padding:6px 10px;border-radius:9px;font-size:.78rem;margin-bottom:1px}
+.nav-item i{width:16px;font-size:.82rem}
+.nav-item.active::before{top:22%;bottom:22%}
+.sidebar-foot{padding-top:8px}
+.user-chip{gap:8px;padding:6px 8px;border-radius:11px}
+.user-avatar{width:28px;height:28px;border-radius:8px;font-size:.7rem}
+.user-chip .u-name{font-size:.7rem}
+.user-chip .u-role{font-size:.58rem}
+@media(max-height:560px){.nav-label{display:none}.nav-item{padding:4px 10px}.sidebar-brand{padding-bottom:5px}}
+
+/* ---- صفحة سحبة طلبات ---- */
+.kpi-grid{grid-template-columns:repeat(4,1fr)}
+.kpi{align-items:flex-start}
+.kpi-sub{font-size:.68rem;color:#6f6f6f;font-weight:600;line-height:1.7;margin-top:6px}
+.kpi-delta{font-size:.68rem;font-weight:800;margin-top:4px;font-family:'Cairo',sans-serif}
+.kpi-delta.up{color:var(--green)}.kpi-delta.down{color:var(--apache-red-light)}.kpi-delta.flat{color:#777}
+.explain{font-size:.74rem;color:#8d8d8d;line-height:1.9;padding:10px 16px 14px;border-top:1px dashed #222}
+.explain b{color:#cfcfcf}
+.explain i.fa-circle-info{color:var(--apache-yellow);margin-left:5px}
+.gbar{padding:14px 16px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gbar .sel{max-width:210px}
+.gbar input[type=date]{background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);border-radius:12px;padding:8px 10px;font-size:.8rem;color:#ddd;direction:ltr}
+.period-line{font-size:.76rem;color:var(--text-muted);font-weight:700;width:100%}
+.period-line b{color:var(--apache-yellow)}
+.cov{display:flex;flex-wrap:wrap;gap:6px;padding:14px 16px}
+.cov span{font-size:.68rem;font-weight:800;padding:4px 9px;border-radius:9px;border:1px solid #2a2a2a;background:rgba(255,255,255,.03);color:#bbb;font-family:'JetBrains Mono',monospace}
+.cov span.miss{color:var(--apache-red-light);border-color:rgba(255,26,26,.35);background:rgba(255,26,26,.07)}
+.cov span.in{border-color:rgba(255,199,44,.45);color:var(--apache-yellow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:18px}
+.chart{padding:10px 12px 0;position:relative}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .ax{font-size:10px;fill:#6b6b6b;font-family:'JetBrains Mono',monospace}
+.chart .gl{stroke:#1f1f1f;stroke-width:1}
+.chart .hit{fill:transparent;cursor:crosshair}
+.chart .hit:hover{fill:rgba(255,255,255,.04)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:6px 16px 0;font-size:.72rem;color:#bbb;font-weight:700}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:6px;vertical-align:-2px}
+.tip{position:fixed;z-index:9000;pointer-events:none;background:#111;border:1px solid #333;border-radius:10px;padding:8px 11px;font-size:.74rem;line-height:1.8;color:#eee;display:none;box-shadow:0 10px 30px rgba(0,0,0,.6);max-width:260px}
+.tip b{color:var(--apache-yellow)}
+.panel-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.panel-tabs button{padding:7px 14px;border-radius:10px;border:1px solid var(--apache-border);font-size:.76rem;font-weight:800;color:#aaa;cursor:pointer;background:rgba(255,255,255,.03)}
+.panel-tabs button.on{border-color:var(--apache-yellow);color:#000;background:var(--apache-yellow)}
+.ft thead th{top:0}
+.ft td.l{text-align:right;white-space:normal;font-weight:800;color:#fff;min-width:150px}
+.ft td.nm{direction:ltr;text-align:right}
+.pct{display:inline-block;min-width:52px;padding:2px 9px;border-radius:20px;font-size:.72rem;font-weight:900;border:1px solid #333}
+.pct.g{color:var(--green);border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08)}
+.pct.y{color:#f59e0b;border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.08)}
+.pct.r{color:var(--apache-red-light);border-color:rgba(255,26,26,.4);background:rgba(255,26,26,.08)}
+.pct.n{color:#555}
+.al-list{padding:6px 16px 12px}
+.al-it{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #191919;font-size:.78rem;cursor:pointer}
+.al-it:last-child{border-bottom:none}
+.al-it .nm{flex:1;min-width:0;font-weight:800;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.al-it .v{font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--apache-yellow)}
+.al-it .s{font-size:.66rem;color:#777}
+.al-empty{padding:18px 16px;font-size:.76rem;color:#666}
+.unreg{display:inline-block;margin-right:6px;font-size:.62rem;font-weight:900;color:#f59e0b;border:1px solid rgba(245,158,11,.45);border-radius:8px;padding:1px 7px;background:rgba(245,158,11,.08);direction:rtl}
+.empty-big{padding:70px 20px;text-align:center;color:#777}
+.empty-big i{font-size:2.6rem;color:#333;display:block;margin-bottom:14px}
+.empty-big p{font-size:.86rem;line-height:2;margin-bottom:16px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin:8px 2px 12px;flex-wrap:wrap}
+.sec-head h3{font-size:1rem;font-weight:900;display:flex;align-items:center;gap:9px}
+.sec-head h3 i{color:var(--apache-yellow)}
+.sec-head span{font-size:.72rem;color:var(--text-muted);font-weight:700}
+.loading{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#ddd;font-weight:800;font-size:.85rem}
+.loading.show{display:flex}
+.loading i{font-size:2rem;color:var(--apache-yellow)}
+.day-tbl{max-height:50vh;overflow:auto;border:1px solid var(--apache-border);border-radius:14px;margin-top:14px}
+@media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.kpi-grid{grid-template-columns:1fr}.gbar .sel{max-width:none;flex:1}}
+</style>
+<link rel="stylesheet" href="compact.css">
+<script src="compact.js" defer></script>
+</head>
+<body>
+
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div><div class="orb orb-mix"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark">
+      <img src="./assets/apache.png" alt="APACHE" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <span>A</span>
+    </div>
+    <div><h1>APACHE</h1><small>إدارة شركة طلبات - شركة أباتشي</small></div>
+  </div>
+
+  <div class="nav-label">القائمة الرئيسية</div>
+  <a href="./dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>لوحة التحكم</span></a>
+
+  <div class="nav-label">طلبات</div>
+  <a href="./couriers.html" class="nav-item"><i class="fas fa-sitemap"></i><span>إدارة طلبات</span></a>
+  <a href="./shifts.html" class="nav-item active"><i class="fas fa-file-lines"></i><span>سحبة طلبات</span></a>
+
+  <div class="nav-label">الأهداف والأداء</div>
+  <a href="./supervisors.html" class="nav-item"><i class="fas fa-ranking-star"></i><span>الأداء</span></a>
+  <a href="./month-targets.html" class="nav-item"><i class="fas fa-bullseye"></i><span>التارجت الشهري</span></a>
+
+  <div class="nav-label">الحجوزات والعهدة</div>
+  <a href="./bookings.html" class="nav-item v-ok"><i class="fas fa-calendar-check"></i><span>إدارة الحجوزات</span></a>
+  <a href="./custody.html" class="nav-item v-ok"><i class="fas fa-boxes-stacked"></i><span>العهدة والمخزن</span></a>
+  <a href="./wallets.html" class="nav-item v-ok"><i class="fas fa-wallet"></i><span>المحافظ الإلكترونية</span></a>
+  <div class="nav-label">النظام</div>
+  <a href="./settings.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+  <a href="./index.html" class="nav-item" onclick="logout(event)"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="user-avatar" id="avatarTxt">—</div>
+      <div style="flex:1;min-width:0"><div class="u-name" id="userName">—</div><div class="u-role" id="userRole">—</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>سحبة طلبات</h2><p>تقرير أداء المناديب من برنامج طلبات (Rider Performance) — الإيدي بيظهر باسمه من إدارة طلبات</p></div>
+    <div class="topbar-spacer"></div>
+    <button class="btn btn-primary btn-sm" onclick="ReportUI.open({ onDone: uploaded })"><i class="fas fa-file-arrow-up"></i> إضافة سحبة</button>
+    <button class="icon-btn" title="تحديث" onclick="loadAll(true)"><i class="fas fa-rotate"></i></button>
+  </header>
+
+  <main class="content" id="content">
+    <div id="emptyBox" style="display:none" class="panel empty-big">
+      <i class="fas fa-file-circle-plus"></i>
+      <p>لسه مفيش سحبة.<br>ضيف سحبة طلبات (Rider Performance) برفع الملف أو كوبي وبيست، وكل التحليلات هتظهر هنا تلقائياً.<br>
+      بعد كده ارفع كل سحبة جديدة أول بأول (كل يوم أو كل يومين).</p>
+      <button class="btn btn-primary" onclick="ReportUI.open({ onDone: uploaded })"><i class="fas fa-file-arrow-up"></i> إضافة أول سحبة</button>
+    </div>
+
+    <div id="page" style="display:none">
+    <!-- الفلاتر -->
+    <div class="panel gbar">
+      <select class="sel" id="fRange">
+        <option value="1">آخر يوم مرفوع</option><option value="7" selected>آخر 7 أيام</option><option value="14">آخر 14 يوم</option>
+        <option value="30">آخر 30 يوم</option><option value="month">الشهر الحالي (آخر شهر مرفوع)</option><option value="all">كل الفترة</option><option value="custom">فترة مخصصة</option>
+      </select>
+      <span id="customBox" style="display:none;gap:6px;align-items:center"><input type="date" id="fFrom"> <span style="color:#666">إلى</span> <input type="date" id="fTo"></span>
+      <select class="sel" id="fHub"><option value="">كل المقرات</option></select>
+      <select class="sel" id="fSup"><option value="">كل المشرفين</option></select>
+      <select class="sel" id="fVeh"><option value="">كل المركبات</option></select>
+      <select class="sel" id="fReg"><option value="">كل المناديب</option><option value="reg">المسجلين في السجل بس</option><option value="unreg">اللي مش في السجل بس</option></select>
+      <button class="btn btn-ghost btn-sm" id="clearF" style="display:none" onclick="clearFilters()"><i class="fas fa-xmark"></i> مسح الفلاتر</button>
+      <div class="period-line" id="periodLine"></div>
+      <div class="period-line"><i class="fas fa-calendar-days" style="color:var(--apache-yellow)"></i> <span id="covInfo"></span>
+        <button class="btn btn-ghost btn-sm" id="delDayBtn" style="display:none;padding:3px 10px" onclick="openDelDays()"><i class="fas fa-trash"></i> مسح أيام</button></div>
+    </div>
+
+    <!-- المؤشرات -->
+    <div class="sec-head"><h3><i class="fas fa-gauge-high"></i> المؤشرات الأساسية</h3><span id="kpiNote"></span></div>
+    <div class="kpi-grid" id="kpis" style="margin-bottom:6px"></div>
+    <div class="explain" style="margin-bottom:18px"><i class="fas fa-circle-info"></i>أهم الأرقام في الفترة اللي اخترتها فوق. السهم الأخضر/الأحمر = أحسن/أوحش من نفس عدد الأيام اللي قبلها. وقف بالماوس على أي مربع تشوف معناه.</div>
+
+    <!-- الرسوم -->
+    <div class="sec-head"><h3><i class="fas fa-chart-column"></i> الحركة يوم بيوم</h3></div>
+    <section class="panel" style="margin-bottom:18px">
+      <div class="an-head"><h3><i class="fas fa-clock"></i> الساعات الفعلية مقابل المخططة</h3></div>
+      <div class="legend"><span><i style="background:#FFC72C"></i>ساعات فعلية</span><span><i style="background:#60a5fa;height:3px;vertical-align:3px"></i>ساعات مخططة</span></div>
+      <div class="chart" id="chHours"></div>
+      <div class="explain"><i class="fas fa-circle-info"></i>الأصفر = اللي اشتغلوه فعلاً، والأزرق = اللي حجزوه. كل ما الأصفر يقرب من الأزرق يبقى أحسن.</div>
+    </section>
+    <div class="grid3">
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-users"></i> المناديب النشطين كل يوم (عملوا أوردر)</h3></div><div class="chart" id="chRiders"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>كام مندوب نزل اشتغل كل يوم. لو نزل فجأة يبقى فيه غياب كبير أو السحبة ناقصة.</div></section>
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-percent"></i> نسبة الالتزام اليومية</h3></div><div class="chart" id="chCommit"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>من كل 100 ساعة محجوزة، كام ساعة اتشغلت فعلاً. الخط المتقطع = 90% (المطلوب).</div></section>
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-box"></i> التوصيلات في الساعة</h3></div><div class="chart" id="chUtr"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>المندوب بيوصّل كام أوردر في الساعة (التوصيلات المكتملة ÷ ساعات الشغل). أعلى = أحسن.</div></section>
+    </div>
+    <div class="grid2">
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-chart-simple"></i> توزيع المناديب حسب متوسط ساعاتهم في اليوم</h3></div><div class="chart" id="chDist"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>كل مندوب بيشتغل كام ساعة في اليوم في المتوسط. اللي تحت 6 ساعات محتاجين متابعة.</div></section>
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-motorcycle"></i> حسب نوع المركبة</h3></div><div class="chart" id="chVeh"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>الساعات وعدد المناديب لكل نوع (مكن / عجل — الـ Walker بيتحسب عجل).</div></section>
+    </div>
+
+    <!-- التفصيل -->
+    <div class="sec-head"><h3><i class="fas fa-table"></i> المقارنة بين المقرات والمشرفين</h3><span>اضغط على أي عنوان عمود للترتيب</span></div>
+    <section class="panel" style="margin-bottom:18px">
+      <div class="an-head"><div class="panel-tabs" id="grpTabs"><button class="on" data-g="hub">المقرات</button><button data-g="sup">المشرفين</button><button data-g="zone">الزونات</button><button data-g="veh">المركبات</button></div><small id="grpNote"></small></div>
+      <div class="f-scroll" style="border:none;border-radius:0;max-height:460px"><table class="ft"><thead><tr id="grpHead"></tr></thead><tbody id="grpBody"></tbody></table></div>
+      <div class="explain"><i class="fas fa-circle-info"></i>مقارنة سريعة: مين ساعاته أكتر ومين ملتزم. <b>النشطين</b> = عملوا أوردر واحد على الأقل (زي Avg Active في طلبات)، وتحته عدد اللي اشتغلوا ساعات · <b>الالتزام</b> = اشتغل كام من اللي حجزه · <b>UTR</b> = أوردرات في الساعة · <b>الغياب</b> = شيفتات محجوزة ومنزلش · <b>القبول</b> = قبل كام أوردر من اللي اتبعتله (من غير الملغي).</div>
+    </section>
+
+    <!-- v33: قوائم مسؤولة الأداء -->
+    <div class="sec-head"><h3><i class="fas fa-clipboard-user"></i> محتاجين متابعة — قوائم مسؤولة الأداء</h3><button class="btn btn-ghost btn-sm" onclick="exportFollow()"><i class="fas fa-file-excel"></i> تنزيل القوائم Excel</button></div>
+    <div class="grid3">
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-seedling" style="color:#10b981"></i> أول أسبوع شغل <span class="cnt" id="cNew"></span></h3></div><div class="al-list" id="alNew"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>مناديب جداد لسه مكملوش أسبوع من أول يوم شغل (حسب «مدة العمل بالأسابيع» في السحبة، أو تاريخ العقد). مسؤولة الأداء تتابعهم بنفسها.</div></section>
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-box-open" style="color:#f59e0b"></i> أقل من 10 أوردر في اليوم <span class="cnt" id="cOrd"></span></h3></div><div class="al-list" id="alOrd"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>متوسط أوردراته المكتملة في اليوم اللي اشتغله أقل من 10.</div></section>
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-hourglass-start" style="color:#ef4444"></i> أقل من 6 ساعات في اليوم <span class="cnt" id="cHrs"></span></h3></div><div class="al-list" id="alHrs"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>متوسط ساعاته الفعلية في اليوم اللي اشتغله أقل من 6 ساعات.</div></section>
+    </div>
+
+    <!-- التنبيهات -->
+    <div class="sec-head"><h3><i class="fas fa-bell"></i> تنبيهات تانية</h3><span>أول 8 في كل قائمة — اضغط على المندوب لتفاصيله يوم بيوم</span></div>
+    <div class="grid2" style="grid-template-columns:repeat(2,1fr)">
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-user-slash"></i> أكتر غياب عن الشيفتات</h3></div><div class="al-list" id="alNoShow"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>حجز شيفت ومنزلش ومعتذرش.</div></section>
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-hourglass-half"></i> أقل التزام بالساعات</h3></div><div class="al-list" id="alCommit"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>بيحجز ساعات ومبيشتغلهاش (أقل من 80% من اللي حجزه).</div></section>
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-gauge-simple-low"></i> أقل توصيلات في الساعة</h3></div><div class="al-list" id="alUtr"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>قاعد ساعات كتير وبيوصّل قليل.</div></section>
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-triangle-exclamation" style="color:#f59e0b"></i> في السحبة ومش في إدارة طلبات</h3><a class="btn btn-ghost btn-sm" href="./couriers.html#alerts">إدخال بياناتهم</a></div><div class="al-list" id="alUnreg"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>إيدي اشتغل فعلاً في السحبة (ساعات أكتر من صفر) ومالوش بيانات. سجّله عشان ساعاته تتحسب على مشرفه ومقره.</div></section>
+      <section class="panel"><div class="an-head"><h3><i class="fas fa-user-xmark" style="color:#ef4444"></i> متسجلين إقالة واشتغلوا</h3><a class="btn btn-ghost btn-sm" href="./couriers.html#alerts">راجع بياناتهم</a></div><div class="al-list" id="alLeft"></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>من سحبة اترفعت قبل التحديث. أي سحبة جديدة بترجّع المقال اللي اشتغل لـ «شغال» تلقائي. ولو ظهر حد هنا، دوس «راجع بياناتهم» وبعدين «رجّعهم شغالين».</div></section>
+    </div>
+
+    <!-- جدول المناديب -->
+    <div class="sec-head"><h3><i class="fas fa-list"></i> أداء كل مندوب في الفترة</h3></div>
+    <section class="panel">
+      <div class="toolbar"><div class="tb-row">
+        <div class="search"><i class="fas fa-magnifying-glass"></i><input id="q" type="search" placeholder="بحث بالاسم أو الإيدي..." autocomplete="off"></div>
+        <button class="btn btn-ghost" onclick="exportCsv()"><i class="fas fa-file-export"></i> تصدير</button>
+        <span class="result-line" id="resultLine"></span>
+      </div></div>
+      <div class="f-scroll" style="border:none;border-radius:0;max-height:640px"><table class="ft" data-pg="own"><thead><tr id="cHead"></tr></thead><tbody id="cBody"></tbody></table></div>
+      <div class="more-box" id="moreBox"><div class="cnt" id="moreCnt"></div><button class="btn btn-primary" id="moreBtn"><i class="fas fa-chevron-down"></i> إظهار المزيد</button></div>
+      <div class="explain"><i class="fas fa-circle-info"></i>كل سطر = مندوب ومجموع أرقامه في الفترة. دوس عليه تشوفه يوم بيوم.</div>
+    </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>© <strong>APACHE</strong> — إدارة شركة طلبات - شركة أباتشي · جميع الحقوق محفوظة</span>
+    <span>الإصدار 3.0</span>
+  </footer>
+</div>
+
+<!-- تفاصيل مندوب -->
+<div class="modal" id="cModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box" style="max-width:860px">
+    <div class="d-head"><div class="d-av" id="mAv">—</div><div style="flex:1;min-width:0"><div class="d-name" id="mName"></div><div class="d-sub" id="mSub" style="font-size:.74rem;color:#888"></div></div></div>
+    <div class="d-grid" id="mGrid" style="grid-template-columns:repeat(4,1fr)"></div>
+    <div class="day-tbl"><table class="ft"><thead><tr><th>اليوم</th><th>مخططة</th><th>فعلية</th><th>التزام</th><th>شيفتات</th><th>غياب</th><th>متأخر</th><th>طلبات مكتملة</th><th>توصيلات</th><th>UTR</th><th>قبول</th></tr></thead><tbody id="mDays"></tbody></table></div>
+    <div class="modal-actions"><a class="btn btn-ghost" id="mReg" href="./couriers.html"><i class="fas fa-id-card"></i> سجل المندوب</a><button class="btn btn-ghost" onclick="closeModals()">إغلاق</button></div>
+  </div>
+</div>
+
+<!-- مسح أيام -->
+<div class="modal" id="delModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box" style="max-width:460px;border-top-color:var(--apache-red)">
+    <h4><i class="fas fa-trash" style="color:var(--apache-red-light)"></i> مسح أيام من السحبة</h4>
+    <div class="hint-box">اختار من يوم لحد يوم. كل صفوف الأيام دي هتتمسح من السيستم، والساعات اليومية هتتحسب من جديد. (للمدير فقط)</div>
+    <div class="form-grid"><div class="field"><label>من</label><input class="inp ltr" type="date" id="dFrom"></div><div class="field"><label>إلى</label><input class="inp ltr" type="date" id="dTo"></div></div>
+    <button type="button" class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="$('dFrom').value=DATES[0];$('dTo').value=DATES[DATES.length-1]"><i class="fas fa-calendar-xmark"></i> اختار كل الأيام</button>
+    <div class="err-line" id="delErr"></div>
+    <div class="modal-actions"><button class="btn btn-danger" id="delGo"><i class="fas fa-trash"></i> مسح</button><button class="btn btn-ghost" onclick="closeModals()">إلغاء</button></div>
+  </div>
+</div>
+
+<div class="loading" id="loading"><i class="fas fa-spinner fa-spin"></i><span id="loadingTxt">جاري تحميل السحبة...</span></div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="chat.js" defer></script>
+<script src="db.js"></script>
+<script src="report.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+const clean = v => DB.clean(v);
+const fmt = n => n == null || !isFinite(n) ? '—' : Math.round(n).toLocaleString('en-US');
+const fh = n => n == null || !isFinite(n) ? '—' : (Math.round(n * 10) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 });
+const f2 = n => n == null || !isFinite(n) ? '—' : n.toFixed(2);
+const pc = n => n == null || !isFinite(n) ? '—' : (Math.round(n * 1000) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '%';
+const sd = v => DB.showDate(v);
+const UNREG = 'غير مسجل';
+
+let ME = null, IDX = null, DATES = [], ROWS = [], PREV = [], CS = new Map(), RC = new Map(), PERIOD = null, VIEW = [], shown = 10;
+let grp = 'hub', gSort = { k: 'worked', d: -1 }, cSort = { k: 'worked', d: -1 };
+
+/* ---------- ربط المندوب بالمقر/المشرف/المركبة: السجل أولاً، وبعدين السحبة ---------- */
+function info(id){
+  const c = CS.get(id), r = RC.get(id) || {};
+  const veh = DB.vehKind(c) || DB.vehKind(r);
+  return {
+    reg: !!c,
+    left: !!c && DB.isLeft(c), lwd: clean(c && c.lastWorkDate),
+    name: clean(c && c.name) || clean(r.name) || id,
+    hub: clean(c && c.hub) || UNREG,
+    sup: c && clean(c.supervisor) ? DB.canonSup(c.supervisor) : UNREG,
+    zone: clean(c && c.zone) || clean(r.zone) || 'غير محدد',
+    veh: veh === 'bike' ? 'Bike (مكنة)' : veh === 'bicycle' ? 'Bicycle (عجلة)' : 'غير محدد'
+  };
+}
+
+/* ---------- التحميل ---------- */
+function loading(on, t){ $('loading').classList.toggle('show', !!on); if (t) $('loadingTxt').textContent = t; }
+async function loadAll(manual){
+  loading(true, 'جاري تحميل البيانات...');
+  try {
+    const [idx, cs, rc] = await Promise.all([DB.reportIndex(), DB.getList('couriers'), DB.getList('reportCouriers')]);
+    IDX = idx; DATES = (idx.dates || []).map(d => d.date);
+    CS = new Map(cs.map(c => [String(c.id).trim(), c]));
+    RC = new Map(rc.map(c => [String(c.id).trim(), c]));
+    $('delDayBtn').style.display = ME && ME.role === 'admin' && DATES.length ? '' : 'none';
+    if (!DATES.length) { $('emptyBox').style.display = ''; $('page').style.display = 'none'; loading(false); return; }
+    $('emptyBox').style.display = 'none'; $('page').style.display = '';
+    await loadPeriod();
+    if (manual) toast('تم تحديث البيانات');
+  } catch (e) { console.error(e); toast('تعذر قراءة البيانات: ' + e.message, 'error'); }
+  loading(false);
+}
+const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000) + 1;
+function period(){
+  const first = DATES[0], last = DATES[DATES.length - 1], r = $('fRange').value;
+  let from = first, to = last;
+  if (r === 'custom') { from = $('fFrom').value || first; to = $('fTo').value || last; if (from > to) [from, to] = [to, from]; }
+  else if (r === 'month') from = last.slice(0, 8) + '01';
+  else if (r !== 'all') from = addDays(last, -(+r - 1));
+  if (from < first && r !== 'custom') from = first;
+  const n = daysBetween(from, to);
+  const prev = r === 'all' ? null : { from: addDays(from, -n), to: addDays(from, -1) };
+  return { from, to, n, prev, list: DATES.filter(d => d >= from && d <= to) };
+}
+async function loadPeriod(){
+  PERIOD = period();
+  loading(true, 'جاري تحميل صفوف السحبة للفترة...');
+  try {
+    const hasPrev = PERIOD.prev && PERIOD.prev.to >= DATES[0];
+    const [rows, prev] = await Promise.all([
+      DB.reportRows(PERIOD.from, PERIOD.to),
+      hasPrev ? DB.reportRows(PERIOD.prev.from, PERIOD.prev.to) : Promise.resolve([])
+    ]);
+    ROWS = rows.map(r => ({ ...r, id: String(r.id), I: info(String(r.id)) }));
+    PREV = prev.map(r => ({ ...r, id: String(r.id), I: info(String(r.id)) }));
+    fillFilters(); render();
+  } finally { loading(false); }
+}
+function fillFilters(){
+  const set = (id, first, vals) => { const el = $(id), cur = el.value; el.innerHTML = `<option value="">${first}</option>` + vals.map(v => `<option>${esc(v)}</option>`).join(''); if (vals.includes(cur)) el.value = cur; };
+  const u = k => [...new Set(ROWS.map(r => r.I[k]))].sort((a, b) => a.localeCompare(b, 'ar'));
+  set('fHub', 'كل المقرات', u('hub')); set('fSup', 'كل المشرفين', u('sup')); set('fVeh', 'كل المركبات', u('veh'));
+}
+function filt(rows){
+  const h = $('fHub').value, s = $('fSup').value, v = $('fVeh').value, g = $('fReg').value;
+  return rows.filter(r => (!h || r.I.hub === h) && (!s || r.I.sup === s) && (!v || r.I.veh === v) && (!g || (g === 'reg') === r.I.reg));
+}
+function clearFilters(){ ['fHub','fSup','fVeh','fReg'].forEach(i => $(i).value = ''); render(); }
+
+/* ---------- العرض ---------- */
+function render(){
+  const R = filt(ROWS), P = filt(PREV);
+  const any = $('fHub').value || $('fSup').value || $('fVeh').value || $('fReg').value;
+  $('clearF').style.display = any ? '' : 'none';
+  const miss = PERIOD.n - PERIOD.list.length;
+  $('periodLine').innerHTML = `الفترة: <b>${sd(PERIOD.from)}</b> إلى <b>${sd(PERIOD.to)}</b> — ${fmt(PERIOD.list.length)} يوم مرفوع${miss > 0 ? ` <span style="color:var(--apache-red-light)">(${fmt(miss)} يوم ناقص في الفترة دي)</span>` : ''} · ${fmt(R.length)} صف${any ? ' بعد الفلاتر' : ''}`;
+  renderCoverage(); renderKpis(R, P); renderCharts(R); renderGroups(R); renderAlerts(R); buildCouriers(R);
+}
+function renderCoverage(){
+  const first = DATES[0], last = DATES[DATES.length - 1], all = daysBetween(first, last), have = new Set(DATES), miss = [];
+  for (let d = first; d <= last; d = addDays(d, 1)) if (!have.has(d)) miss.push(d);
+  $('covInfo').innerHTML = `السحبة فيها <b>${fmt(DATES.length)}</b> يوم (من ${sd(first)} لـ ${sd(last)})` + (miss.length
+    ? ` · <span style="color:var(--apache-red-light)" title="${miss.map(sd).join('، ')}">ناقص ${fmt(miss.length)} يوم${miss.length <= 5 ? ': ' + miss.map(sd).join('، ') : ''}</span>` : ' · <span style="color:var(--green)">مفيش أيام ناقصة</span>');
+}
+
+function delta(cur, prev, good){   // good: 1 = الأعلى أحسن، -1 = الأقل أحسن
+  if (cur == null || prev == null || !isFinite(cur) || !isFinite(prev) || prev === 0) return '';
+  const ch = (cur - prev) / Math.abs(prev);
+  if (Math.abs(ch) < 0.005) return '<div class="kpi-delta flat">— نفس الفترة اللي قبلها تقريباً</div>';
+  const cls = ch * good > 0 ? 'up' : 'down';
+  return `<div class="kpi-delta ${cls}">${ch > 0 ? '▲' : '▼'} ${pc(Math.abs(ch))} عن الفترة اللي قبلها</div>`;
+}
+function renderKpis(R, P){
+  const s = DB.rsum(R), p = P.length ? DB.rsum(P) : null, g = k => p ? p[k] : null;
+  const workers = s.nWorkers, pw = p ? p.nWorkers : null, one = s.nDays === 1;
+  // v33: نفس أرقام داشبورد طلبات (Target · Avg WH · Avg Active · Avg H/R) — كل مندوب بيتحسب مرة واحدة حتى لو حاجز كذا شيفت
+  const K = [
+    ['#10b981', 'fa-users', fmt(workers), 'مناديب اشتغلوا فعلاً', `عدد المناديب المختلفين اللي سجّلوا ساعات فعلية في الفترة — كل مندوب بيتحسب مرة واحدة حتى لو حاجز كذا شيفت (من ${fmt(s.nRiders)} ظهروا في السحبة).`, delta(workers, pw, 1)],
+    ['#14b8a6', 'fa-user-check', s.avgActive == null ? '—' : (Math.round(s.avgActive * 10) / 10).toLocaleString('en-US'), one ? 'المناديب النشطين (Active)' : 'متوسط النشطين في اليوم (Avg Active)', 'زي طلبات: المندوب النشط = اللي عمل أوردر واحد على الأقل في اليوم.' + (one ? '' : ' الرقم ده متوسط الأيام.'), delta(s.avgActive, g('avgActive'), 1)],
+    ['#FFC72C', 'fa-clock', fh(one ? s.worked : s.avgWH), one ? 'الساعات الفعلية (WH)' : 'متوسط الساعات في اليوم (Avg WH)', one ? 'مجموع «عدد ساعات العمل الفعلية» لكل المناديب في اليوم.' : `مجموع الساعات الفعلية في الفترة ${fh(s.worked)} ÷ ${fmt(s.nDays)} يوم.`, delta(one ? s.worked : s.avgWH, g(one ? 'worked' : 'avgWH'), 1)],
+    ['#60a5fa', 'fa-calendar-check', fh(s.planned), 'الساعات المخططة', 'مجموع الساعات اللي المناديب حجزوها (الشيفتات المحجوزة).', delta(s.planned, g('planned'), 1)],
+    ['#a855f7', 'fa-percent', pc(s.commit), 'نسبة الالتزام', 'الساعات الفعلية ÷ المخططة. بتقول اتشغل كام في المية من الوقت المحجوز.', delta(s.commit, g('commit'), 1)],
+    ['#f59e0b', 'fa-user-clock', s.avgH == null ? '—' : (Math.round(s.avgH * 10) / 10).toFixed(1), 'متوسط ساعات المندوب في اليوم (H/R)', 'زي طلبات: الساعات الفعلية ÷ المناديب النشطين (كل مندوب مرة واحدة في اليوم).', delta(s.avgH, g('avgH'), 1)],
+    ['#06b6d4', 'fa-box', f2(s.utr), 'توصيلات في الساعة (UTR)', 'إجمالي التوصيلات ÷ الساعات الفعلية.', delta(s.utr, g('utr'), 1)],
+    ['#10b981', 'fa-circle-check', fmt(s.ordersDone), 'طلبات مكتملة', `من ${fmt(s.orders)} طلب — نسبة الإكمال ${pc(s.doneRate)}.`, delta(s.ordersDone, g('ordersDone'), 1)],
+    ['#FF1A1A', 'fa-user-slash', pc(s.noShowRate), 'نسبة الغياب عن الشيفتات', `${fmt(s.noShow)} شيفت محجوز محضروش من ${fmt(s.shifts + s.noShow + s.excused)} شيفت محجوز (والمعتذر عنه ${fmt(s.excused)}).`, delta(s.noShowRate, g('noShowRate'), -1)],
+    ['#ff8a3d', 'fa-stopwatch', pc(s.lateRate), 'نسبة الدخول المتأخر', `${fmt(s.late)} شيفت بدأ متأخر من ${fmt(s.shifts)} شيفت اتقيّم.`, delta(s.lateRate, g('lateRate'), -1)],
+    ['#22c55e', 'fa-hand-pointer', pc(s.accRate), 'نسبة قبول الطلبات', `${fmt(Math.max(0, s.accepted - s.cancelled))} طلب اتقبل ومااتلغاش من ${fmt(s.notif)} طلب اتبعت للمناديب.`, delta(s.accRate, g('accRate'), 1)],
+    ['#ef4444', 'fa-hourglass-end', fh(s.lostH), 'الساعات الضائعة', 'الساعات اللي طلبات حسبتها ضايعة على المناديب (من عمود «عدد الساعات الضائعة»).', delta(s.lostH, g('lostH'), -1)],
+    ['#9ca3af', 'fa-mug-hot', fh(s.breakH), 'ساعات الراحة', `${pc(s.breakShare)} من وقت الدخول راح راحة (راحة ÷ (فعلية + راحة)).`, delta(s.breakShare, g('breakShare'), -1)]
+  ];
+  $('kpis').innerHTML = K.map(([c, i, v, l, sub, d]) => `<div class="kpi" style="--accent:${c}" title="${String(sub).replace(/<[^>]+>/g, '').replace(/"/g, '')}"><div class="kpi-icon"><i class="fas ${i}"></i></div><div style="min-width:0"><div class="kpi-value">${v}</div><div class="kpi-label">${l}</div>${d}<div class="kpi-sub">${sub}</div></div></div>`).join('');
+  $('kpiNote').textContent = p ? `المقارنة مع ${sd(PERIOD.prev.from)} – ${sd(PERIOD.prev.to)} (نفس عدد الأيام قبلها)` : '';
+}
+
+/* ---------- الرسوم (SVG) ---------- */
+const TIP = $('tip');
+function tipOn(e, html){ TIP.innerHTML = html; TIP.style.display = 'block'; const x = Math.min(e.clientX + 14, innerWidth - TIP.offsetWidth - 10); TIP.style.left = x + 'px'; TIP.style.top = (e.clientY + 14) + 'px'; }
+function tipOff(){ TIP.style.display = 'none'; }
+document.addEventListener('mousemove', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) tipOn(e, t.dataset.tip); else tipOff(); });
+const nice = m => { if (m <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+// series: [{ type:'bar'|'line', key, color, dash }] ، pts: [{ label, tip, <keys> }]
+function chart(id, pts, series, o = {}){
+  const W = o.w || 640, H = o.h || 220, L = 44, Rm = 8, T = 12, B = 26, iw = W - L - Rm, ih = H - T - B;
+  if (!pts.length) { $(id).innerHTML = '<div class="al-empty">مفيش بيانات في الفترة</div>'; return; }
+  let max = o.max || Math.max(...pts.flatMap(p => series.map(s => +p[s.key] || 0)), o.ref || 0);
+  const step = o.pct ? (max <= 1 ? 0.25 : 0.5) : nice(max / 4); max = Math.max(step * 4, step);
+  const n = pts.length, bw = iw / n, X = i => L + bw * i + bw / 2, Y = v => T + ih - (Math.max(0, v) / max) * ih;
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const v = step * k, y = Y(v); g += `<line class="gl" x1="${L}" x2="${W - Rm}" y1="${y}" y2="${y}"/><text class="ax" x="${L - 6}" y="${y + 3}" text-anchor="end">${o.pct ? Math.round(v * 100) + '%' : v >= 1000 ? (v / 1000) + 'k' : v}</text>`; }
+  const every = Math.ceil(n / 12);
+  pts.forEach((p, i) => { if (i % every === 0 || i === n - 1) g += `<text class="ax" x="${X(i)}" y="${H - 8}" text-anchor="middle">${p.label}</text>`; });
+  if (o.ref) g += `<line x1="${L}" x2="${W - Rm}" y1="${Y(o.ref)}" y2="${Y(o.ref)}" stroke="#666" stroke-dasharray="4 4"/>`;
+  series.forEach(s => {
+    if (s.type === 'bar') {
+      const w = Math.max(2, Math.min(28, bw - 4));
+      pts.forEach((p, i) => { const v = +p[s.key] || 0, y = Y(v), h = T + ih - y; if (h > 0) g += `<path d="M${X(i) - w / 2},${T + ih} V${y + Math.min(4, h)} q0,-${Math.min(4, h)} ${Math.min(4, w / 2)},-${Math.min(4, h)} H${X(i) + w / 2 - Math.min(4, w / 2)} q${Math.min(4, w / 2)},0 ${Math.min(4, w / 2)},${Math.min(4, h)} V${T + ih} Z" fill="${s.color}"/>`; });
+    } else {
+      const d = pts.map((p, i) => p[s.key] == null ? null : `${X(i)},${Y(+p[s.key])}`).filter(Boolean);
+      if (d.length > 1) g += `<polyline points="${d.join(' ')}" fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? 'stroke-dasharray="5 4"' : ''} stroke-linejoin="round"/>`;
+      if (n <= 40) pts.forEach((p, i) => { if (p[s.key] != null) g += `<circle cx="${X(i)}" cy="${Y(+p[s.key])}" r="3.5" fill="#0b0b0b" stroke="${s.color}" stroke-width="2"/>`; });
+    }
+  });
+  pts.forEach((p, i) => { g += `<rect class="hit" x="${L + bw * i}" y="${T}" width="${bw}" height="${ih}" data-tip="${esc(p.tip)}"/>`; });
+  $(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+function renderCharts(R){
+  const byDay = new Map(DB.rgroup(R, r => r.date).map(x => [x.key, x]));
+  const pts = PERIOD.list.map(d => {
+    const s = byDay.get(d) || DB.rsum([]);
+    return { label: d.slice(8) + '/' + d.slice(5, 7), worked: s.worked, planned: s.planned, riders: s.activeDays || s.riderDays, commit: s.commit, utr: s.utr,
+      tip: `<b>${sd(d)}</b><br>فعلية: ${fh(s.worked)} س<br>مخططة: ${fh(s.planned)} س<br>التزام: ${pc(s.commit)}<br>نشطين (عملوا أوردر): ${fmt(s.activeDays)}<br>سجّلوا ساعات: ${fmt(s.riderDays)}<br>ساعات/مندوب: ${f2(s.avgH)}<br>UTR: ${f2(s.utr)}` };
+  });
+  chart('chHours', pts, [{ type: 'bar', key: 'worked', color: '#FFC72C' }, { type: 'line', key: 'planned', color: '#60a5fa' }], { w: 1200, h: 260 });
+  chart('chRiders', pts, [{ type: 'bar', key: 'riders', color: '#10b981' }], { w: 420, h: 220 });
+  chart('chCommit', pts, [{ type: 'line', key: 'commit', color: '#a855f7' }], { w: 420, h: 220, pct: true, max: Math.max(1, ...pts.map(p => p.commit || 0)), ref: 0.9 });
+  chart('chUtr', pts, [{ type: 'line', key: 'utr', color: '#06b6d4' }], { w: 420, h: 220 });
+  // توزيع متوسط الساعات
+  const per = DB.rgroup(R.filter(r => r.worked > 0), r => r.id);
+  const B = [['<4', 0, 4], ['4-6', 4, 6], ['6-8', 6, 8], ['8-10', 8, 10], ['10-12', 10, 12], ['12+', 12, 99]];
+  const dist = B.map(([l, a, b]) => { const c = per.filter(p => p.avgH >= a && p.avgH < b).length; return { label: l, v: c, tip: `<b>${l} ساعة في اليوم</b><br>${fmt(c)} مندوب (${pc(per.length ? c / per.length : null)})` }; });
+  chart('chDist', dist, [{ type: 'bar', key: 'v', color: '#f59e0b' }], { w: 560, h: 220 });
+  const vg = DB.rgroup(R, r => r.I.veh).sort((a, b) => b.worked - a.worked);
+  chart('chVeh', vg.map(v => ({ label: /^(Bike|Bicycle)/.test(v.key) ? v.key.split(' ')[0] : 'N/A', w: v.worked, tip: `<b>${esc(v.key)}</b><br>مناديب: ${fmt(v.nRiders)}<br>ساعات فعلية: ${fh(v.worked)}<br>التزام: ${pc(v.commit)}<br>متوسط/يوم: ${fh(v.avgH)}<br>UTR: ${f2(v.utr)}` })), [{ type: 'bar', key: 'w', color: '#FFC72C' }], { w: 560, h: 220 });
+}
+
+/* ---------- جداول التجميع ---------- */
+const pctCls = (v, good, warn, lowBetter) => v == null ? 'n' : lowBetter ? (v <= good ? 'g' : v <= warn ? 'y' : 'r') : (v >= good ? 'g' : v >= warn ? 'y' : 'r');
+const pcell = (v, good, warn, low) => `<td><span class="pct ${pctCls(v, good, warn, low)}">${pc(v)}</span></td>`;
+const GCOLS = [
+  { k: 'key', l: 'الاسم' }, { k: 'nRiders', l: 'المناديب' }, { k: 'avgActive', l: 'النشطين (Active)' }, { k: 'worked', l: 'ساعات فعلية' }, { k: 'planned', l: 'ساعات مخططة' },
+  { k: 'commit', l: 'الالتزام' }, { k: 'avgHW', l: 'متوسط ساعات المندوب/يوم' }, { k: 'ordersDone', l: 'طلبات مكتملة' }, { k: 'utr', l: 'UTR' },
+  { k: 'noShowRate', l: 'الغياب' }, { k: 'lateRate', l: 'التأخير' }, { k: 'accRate', l: 'القبول' }
+];
+const sortBy = (arr, s) => arr.sort((a, b) => { const x = a[s.k], y = b[s.k]; if (typeof x === 'string' || typeof y === 'string') return String(x).localeCompare(String(y), 'ar') * s.d; return ((x == null ? -1e9 : x) - (y == null ? -1e9 : y)) * s.d; });
+function head(id, cols, s){ $(id).innerHTML = cols.map(c => `<th class="sortable ${c.k === 'key' || c.k === 'name' ? 'sup' : ''}" data-k="${c.k}" style="${s.k === c.k ? 'color:var(--apache-yellow)' : ''}">${c.l}${s.k === c.k ? (s.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join(''); }
+function rowCells(x){
+  return `<td class="n">${fmt(x.nRiders)}</td><td class="n" title="زي طلبات: النشط = عمل أوردر واحد على الأقل (متوسط اليوم لو فترة). اشتغلوا ساعات: ${fmt(x.nWorkers)}">${x.avgActive == null ? '—' : (Math.round(x.avgActive * 10) / 10).toLocaleString('en-US')}${x.nWorkers > Math.round(x.avgActive || 0) ? `<small style="display:block;color:#888;font-size:.68rem">اشتغلوا ${fmt(x.nWorkers)}</small>` : ''}</td><td class="n">${fh(x.worked)}</td><td class="n mut">${fh(x.planned)}</td>${pcell(x.commit, .9, .8)}<td class="n" title="الساعات الفعلية ÷ كل المناديب اللي اشتغلوا (لكل يوم)">${fh(x.avgHW)}${x.avgH != null ? `<small style="display:block;color:#888;font-size:.68rem" title="H/R زي طلبات = الساعات ÷ النشطين">H/R ${fh(x.avgH)}</small>` : ''}</td><td class="n">${fmt(x.ordersDone)}</td><td class="n">${f2(x.utr)}</td>${pcell(x.noShowRate, .03, .08, true)}${pcell(x.lateRate, .1, .2, true)}${pcell(x.accRate, .95, .9)}`;
+}
+let GR = [];
+function renderGroups(R){
+  const kf = { hub: r => r.I.hub, sup: r => r.I.sup, zone: r => r.I.zone, veh: r => r.I.veh }[grp];
+  GR = sortBy(DB.rgroup(R, kf), gSort);
+  head('grpHead', GCOLS, gSort);
+  const T = DB.rsum(R);
+  $('grpBody').innerHTML = GR.map(x => `<tr><td class="l">${esc(x.key)}${x.key === UNREG ? ' <span class="unreg">محتاج تسجيل</span>' : ''}</td>${rowCells(x)}</tr>`).join('')
+    + `<tr class="tot"><td class="l" style="color:var(--apache-yellow)">الإجمالي</td>${rowCells(T)}</tr>`;
+  $('grpNote').textContent = `${fmt(GR.length)} ${{ hub: 'مقر', sup: 'مشرف', zone: 'زون', veh: 'نوع' }[grp]}`;
+}
+$('grpTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; grp = b.dataset.g; [...$('grpTabs').children].forEach(x => x.classList.toggle('on', x === b)); renderGroups(filt(ROWS)); });
+$('grpHead').addEventListener('click', e => { const th = e.target.closest('th[data-k]'); if (!th) return; const k = th.dataset.k; gSort = gSort.k === k ? { k, d: -gSort.d } : { k, d: k === 'key' ? 1 : -1 }; renderGroups(filt(ROWS)); });
+
+/* ---------- التنبيهات ---------- */
+const OPEN_L = new Set();
+function alist(id, items, val, sub){
+  const cap = OPEN_L.has(id) ? items.length : 8;
+  $(id).innerHTML = items.length ? items.slice(0, cap).map(x => `<div class="al-it" data-id="${esc(x.key)}"><span class="nm">${esc(x.I.name)}</span><span class="s">${esc(x.key)}</span><span class="v">${val(x)}</span></div>`).join('')
+    + (items.length > 8 ? `<div class="al-empty" style="padding:8px 0"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();OPEN_L[OPEN_L.has('${id}') ? 'delete' : 'add']('${id}');renderAlerts(LAST_R)">${OPEN_L.has(id) ? 'إظهار أقل' : 'عرض الكل (' + fmt(items.length) + ')'}</button></div>` : '')
+    : '<div class="al-empty"><i class="fas fa-circle-check" style="color:var(--green)"></i> مفيش حد هنا في الفترة دي</div>';
+}
+let PER = [], LAST_R = [], FOLLOW = { nw: [], ord: [], hrs: [] };
+// v33: أول يوم شغل للمندوب: من «مدة العمل بالأسابيع» في آخر سحبة ظهر فيها، أو تاريخ العقد، أو أول ظهور في السحبة (لو بعد أول يوم مرفوع)
+const dAdd = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+function startOf(id){
+  const r = RC.get(id) || {}, c = CS.get(id) || {};
+  const w = parseFloat(r.weeks);
+  if (isFinite(w) && w >= 0 && r.lastDate) return dAdd(r.lastDate, -Math.round(w * 7));
+  const cd = DB.isoDate(c.contractDate).v; if (cd) return cd;
+  if (r.firstDate && DATES.length && r.firstDate > DATES[0]) return r.firstDate;
+  return '';
+}
+const daysBetweenIso = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000);
+function renderAlerts(R){
+  LAST_R = R;
+  PER = DB.rgroup(R, r => r.id).map(x => ({ ...x, I: info(x.key) }));
+  const end = PERIOD.to, wk = PER.filter(x => x.worked > 0 && x.riderDays > 0);
+  FOLLOW.nw = wk.map(x => { const st = startOf(x.key); return st ? { ...x, start: st, age: daysBetweenIso(st, end) } : null; })
+    .filter(x => x && x.age >= 0 && x.age < 7).sort((a, b) => a.age - b.age);
+  FOLLOW.ord = wk.map(x => ({ ...x, oPerDay: x.ordersDone / x.riderDays, hPerDay: x.worked / x.riderDays })).filter(x => x.oPerDay < 10).sort((a, b) => a.oPerDay - b.oPerDay);
+  FOLLOW.hrs = wk.map(x => ({ ...x, oPerDay: x.ordersDone / x.riderDays, hPerDay: x.worked / x.riderDays })).filter(x => x.hPerDay < 6).sort((a, b) => a.hPerDay - b.hPerDay);
+  $('cNew').textContent = '(' + fmt(FOLLOW.nw.length) + ')'; $('cOrd').textContent = '(' + fmt(FOLLOW.ord.length) + ')'; $('cHrs').textContent = '(' + fmt(FOLLOW.hrs.length) + ')';
+  alist('alNew', FOLLOW.nw, x => `${x.age === 0 ? 'أول يوم' : 'اليوم ' + (x.age + 1)} · ${fh(x.worked / x.riderDays)}س/يوم`);
+  alist('alOrd', FOLLOW.ord, x => `${fh(x.oPerDay)} أوردر/يوم · ${fmt(x.riderDays)} يوم`);
+  alist('alHrs', FOLLOW.hrs, x => `${fh(x.hPerDay)} س/يوم · ${fmt(x.riderDays)} يوم`);
+  alist('alNoShow', PER.filter(x => x.noShow > 0).sort((a, b) => b.noShow - a.noShow || (b.noShowRate - a.noShowRate)), x => `${fmt(x.noShow)} شيفت · ${pc(x.noShowRate)}`);
+  alist('alCommit', PER.filter(x => x.planned >= 8 && x.commit != null && x.commit < .8).sort((a, b) => a.commit - b.commit), x => `${pc(x.commit)} · ${fh(x.worked)}/${fh(x.planned)}س`);
+  alist('alUtr', PER.filter(x => x.worked >= 10 && x.utr != null).sort((a, b) => a.utr - b.utr), x => `${f2(x.utr)} توصيلة/س`);
+  alist('alUnreg', PER.filter(x => !x.I.reg && x.worked > 0).sort((a, b) => b.worked - a.worked), x => `${fh(x.worked)} س`);
+  // v31: متسجّل «إقالة» واشتغل في السحبة بعد آخر يوم عمل مسجّل له
+  const LW = PER.filter(x => x.I.left).map(x => { const rs = R.filter(r => r.id === x.key && r.worked > 0 && (!x.I.lwd || r.date > x.I.lwd)); return rs.length ? { ...x, lwH: rs.reduce((a, r) => a + r.worked, 0), lwD: rs.length } : null; }).filter(Boolean).sort((a, b) => b.lwH - a.lwH);
+  alist('alLeft', LW, x => `${fmt(x.lwD)} يوم · ${fh(x.lwH)} س`);
+}
+document.addEventListener('click', e => { const it = e.target.closest('.al-it, tr[data-id]'); if (it && it.dataset.id) openCourier(it.dataset.id); });
+
+/* ---------- جدول المناديب ---------- */
+const CCOLS = [{ k: 'key', l: 'الإيدي' }, { k: 'name', l: 'الاسم' }, { k: 'hub', l: 'المقر' }, { k: 'sup', l: 'المشرف' }, { k: 'riderDays', l: 'أيام الشغل' }, ...GCOLS.slice(3)];
+function buildCouriers(){
+  const q = DB.nz($('q').value);
+  VIEW = PER.map(x => ({ ...x, name: x.I.name, hub: x.I.hub, sup: x.I.sup }))
+    .filter(x => !q || DB.nz(`${x.key} ${x.name} ${x.sup} ${x.hub}`).includes(q));
+  sortBy(VIEW, cSort); shown = 10; renderCouriers();
+}
+function renderCouriers(){
+  head('cHead', CCOLS, cSort);
+  const rows = VIEW.slice(0, shown);
+  $('cBody').innerHTML = rows.map(x => `<tr data-id="${esc(x.key)}" style="cursor:pointer"><td class="n">${esc(x.key)}</td><td class="l nm">${x.I.reg || x.I.name !== x.key ? esc(x.name) : '<span style="color:#666">بدون بيانات</span>'}${x.I.reg ? '' : `<a class="unreg" href="./couriers.html#add=${encodeURIComponent(x.key)}" onclick="event.stopPropagation()" title="سجّل بياناته في إدارة طلبات">مش في إدارة طلبات — سجّل بياناته</a>`}</td><td class="mut">${esc(x.hub)}</td><td class="mut" style="white-space:normal">${esc(x.sup)}</td>
+    <td class="n">${fmt(x.riderDays)}</td><td class="n">${fh(x.worked)}</td><td class="n mut">${fh(x.planned)}</td>${pcell(x.commit, .9, .8)}<td class="n" title="الساعات الفعلية ÷ كل المناديب اللي اشتغلوا (لكل يوم)">${fh(x.avgHW)}${x.avgH != null ? `<small style="display:block;color:#888;font-size:.68rem" title="H/R زي طلبات = الساعات ÷ النشطين">H/R ${fh(x.avgH)}</small>` : ''}</td><td class="n">${fmt(x.ordersDone)}</td><td class="n">${f2(x.utr)}</td>${pcell(x.noShowRate, .03, .08, true)}${pcell(x.lateRate, .1, .2, true)}${pcell(x.accRate, .95, .9)}</tr>`).join('')
+    || `<tr><td colspan="${CCOLS.length}" class="al-empty">مفيش نتائج</td></tr>`;
+  $('resultLine').innerHTML = `<b>${fmt(VIEW.length)}</b> مندوب`;
+  $('moreCnt').innerHTML = `معروض <b>${fmt(rows.length)}</b> من ${fmt(VIEW.length)}`;
+  $('moreBtn').style.display = VIEW.length > shown ? '' : 'none';
+}
+$('moreBtn').onclick = () => { shown += 10; renderCouriers(); };
+$('cHead').addEventListener('click', e => { const th = e.target.closest('th[data-k]'); if (!th) return; const k = th.dataset.k; cSort = cSort.k === k ? { k, d: -cSort.d } : { k, d: ['key','name','hub','sup'].includes(k) ? 1 : -1 }; sortBy(VIEW, cSort); renderCouriers(); });
+let qt; $('q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(buildCouriers, 200); });
+
+function exportFollow(){
+  const H = ['الإيدي', 'الاسم', 'التليفون', 'المقر', 'المشرف', 'الزون', 'أول يوم شغل', 'أيام اشتغلها', 'ساعات/يوم', 'أوردرات/يوم', 'إجمالي الساعات', 'إجمالي الأوردرات'];
+  const r1 = v => v == null || !isFinite(v) ? '' : Math.round(v * 10) / 10;
+  const rowsOf = l => [H].concat(l.map(x => { const c = CS.get(x.key) || {}; return [String(x.key), x.I.name, clean(c.phone), x.I.hub, x.I.sup, x.I.zone, startOf(x.key), x.riderDays, r1(x.worked / x.riderDays), r1(x.ordersDone / x.riderDays), r1(x.worked), x.ordersDone]; }));
+  ApacheXL.save(`قوائم المتابعة ${PERIOD.from} - ${PERIOD.to}`, [
+    { name: 'أول أسبوع', rows: [[`مناديب في أول أسبوع شغل (لحد ${PERIOD.to})`]].concat(rowsOf(FOLLOW.nw)) },
+    { name: 'أقل من 10 أوردر', rows: [[`أقل من 10 أوردر في اليوم (${PERIOD.from} - ${PERIOD.to})`]].concat(rowsOf(FOLLOW.ord)) },
+    { name: 'أقل من 6 ساعات', rows: [[`أقل من 6 ساعات في اليوم (${PERIOD.from} - ${PERIOD.to})`]].concat(rowsOf(FOLLOW.hrs)) }
+  ]).catch(e => toast(e.message, 'error'));
+}
+function exportCsv(){
+  if (!VIEW.length) return toast('مفيش بيانات', 'error');
+  const H = ['الإيدي','الاسم','في السجل','المقر','المشرف','أيام عمل','ساعات فعلية','ساعات مخططة','الالتزام','متوسط/يوم','طلبات مكتملة','توصيلات','UTR','شيفتات غياب','نسبة الغياب','نسبة التأخير','نسبة القبول','ساعات ضائعة'];
+  const r1 = v => v == null ? '' : Math.round(v * 100) / 100;
+  const rows = [[`أداء المناديب من ${PERIOD.from} لـ ${PERIOD.to} (${VIEW.length} مندوب)`], H].concat(VIEW.map(x => [String(x.key), x.name, x.I.reg ? 'نعم' : 'لا', x.hub, x.sup, x.riderDays, r1(x.worked), r1(x.planned), pc(x.commit), r1(x.avgH), x.ordersDone, x.delivDone, r1(x.utr), x.noShow, pc(x.noShowRate), pc(x.lateRate), pc(x.accRate), r1(x.lostH)]));
+  ApacheXL.save(`أداء المناديب ${PERIOD.from} - ${PERIOD.to}`, [{ name: 'أداء المناديب', rows }]).catch(e => toast(e.message, 'error'));
+}
+
+/* ---------- تفاصيل مندوب ---------- */
+function openCourier(id){
+  const I = info(id), rs = ROWS.filter(r => r.id === id).sort((a, b) => a.date < b.date ? 1 : -1), s = DB.rsum(rs);
+  const p = I.name.split(/\s+/);
+  $('mAv').textContent = ((p[0] || '')[0] || '') + ((p[1] || '')[0] || '');
+  $('mName').textContent = I.name;
+  $('mSub').innerHTML = `${esc(id)} · ${esc(I.hub)} · ${esc(I.sup)} · ${esc(I.veh)}${I.reg ? '' : ` <a class="unreg" href="./couriers.html#add=${encodeURIComponent(id)}">مش في إدارة طلبات — سجّل بياناته</a>`}`;
+  const it = (l, v) => `<div class="d-it"><span>${l}</span><b class="mono">${v}</b></div>`;
+  $('mGrid').innerHTML = it('أيام عمل', fmt(s.riderDays)) + it('ساعات فعلية', fh(s.worked)) + it('ساعات مخططة', fh(s.planned)) + it('الالتزام', pc(s.commit))
+    + it('متوسط/يوم', fh(s.avgH)) + it('طلبات مكتملة', fmt(s.ordersDone)) + it('UTR', f2(s.utr)) + it('القبول', pc(s.accRate))
+    + it('غياب', `${fmt(s.noShow)} (${pc(s.noShowRate)})`) + it('تأخير', `${fmt(s.late)} (${pc(s.lateRate)})`) + it('ساعات ضائعة', fh(s.lostH)) + it('راحة', fh(s.breakH));
+  $('mDays').innerHTML = rs.map(r => { const c = r.planned > 0 ? r.worked / r.planned : null; return `<tr><td class="n">${sd(r.date)}</td><td class="n mut">${fh(r.planned)}</td><td class="n">${fh(r.worked)}</td>${pcell(c, .9, .8)}<td class="n">${fmt(r.shifts)}</td><td class="n">${fmt(r.noShow)}</td><td class="n">${fmt(r.late)}</td><td class="n">${fmt(r.ordersDone)}</td><td class="n">${fmt(r.delivDone)}</td><td class="n">${f2(r.worked > 0 ? r.delivDone / r.worked : null)}</td>${pcell(r.notif > 0 ? Math.max(0, r.accepted - r.cancelled) / r.notif : null, .95, .9)}</tr>`; }).join('');
+  $('mReg').href = './couriers.html#' + (I.reg ? 'id=' : 'add=') + encodeURIComponent(id);
+  $('mReg').innerHTML = I.reg ? '<i class="fas fa-id-card"></i> سجل المندوب' : '<i class="fas fa-user-plus"></i> إضافة للسجل';
+  $('cModal').classList.add('show');
+}
+
+/* ---------- مسح أيام ---------- */
+function openDelDays(){ $('dFrom').value = DATES[DATES.length - 1]; $('dTo').value = DATES[DATES.length - 1]; $('delErr').textContent = ''; $('delModal').classList.add('show'); }
+$('delGo').onclick = async () => {
+  let a = $('dFrom').value, b = $('dTo').value; if (!a || !b) return $('delErr').textContent = 'اختار الأيام';
+  if (a > b) [a, b] = [b, a];
+  const ds = DATES.filter(d => d >= a && d <= b);
+  if (!ds.length) return $('delErr').textContent = 'مفيش أيام مرفوعة في الفترة دي';
+  if (!confirm(`هيتم مسح ${ds.length} يوم من السحبة نهائياً. متأكد؟`)) return;
+  $('delGo').disabled = true;
+  try { await DB.deleteReportDates(ds); closeModals(); toast(`اتمسح ${ds.length} يوم`); await loadAll(); }
+  catch (e) { $('delErr').textContent = e.message; }
+  $('delGo').disabled = false;
+};
+
+/* ---------- أحداث ---------- */
+$('fRange').addEventListener('change', () => { $('customBox').style.display = $('fRange').value === 'custom' ? 'inline-flex' : 'none'; if ($('fRange').value === 'custom') { $('fFrom').value = PERIOD.from; $('fTo').value = PERIOD.to; } else loadPeriod(); });
+['fFrom','fTo'].forEach(i => $(i).addEventListener('change', () => { if ($('fFrom').value && $('fTo').value) loadPeriod(); }));
+['fHub','fSup','fVeh','fReg'].forEach(i => $(i).addEventListener('change', render));
+async function uploaded(r){
+  const a = r.auto || {}, nb = (a.reactivated || []).length;
+  toast(`اتحفظت السحبة: ${fmt(r.rows)} صف في ${fmt(r.days)} يوم` + (nb ? ` — ورجّعنا ${fmt(nb)} مندوب متسجلين إقالة لـ «شغال» لأنهم اشتغلوا (تفاصيلهم في تنبيهات إدارة طلبات)` : '') + (a.contractEnd ? ` — واتحدّث تاريخ نهاية العقد لـ ${fmt(a.contractEnd)} مندوب` : ''));
+  if (nb) setTimeout(() => clearTimeout(window._tt), 50), setTimeout(() => $('toast').classList.remove('show'), 9000);
+  $('fRange').value = r.days > 1 ? (r.days <= 7 ? '7' : r.days <= 14 ? '14' : '30') : '1';
+  await loadAll();
+}
+
+function toast(msg, type = 'success'){
+  const t = $('toast'); $('toastMsg').textContent = msg; t.className = 'toast ' + type;
+  t.querySelector('i').className = type === 'error' ? 'fas fa-times-circle' : type === 'info' ? 'fas fa-rotate' : 'fas fa-check-circle';
+  t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function closeModals(){ document.querySelectorAll('.modal').forEach(m => m.classList.remove('show')); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
+function toggleSidebar(){ $('sidebar').classList.toggle('open'); $('sidebarOverlay').classList.toggle('show'); }
+async function logout(e){ e.preventDefault(); await AuthModule.logout(); window.location.href = './index.html'; }
+
+(async function(){
+  ME = await AuthModule.requireLogin();
+  if (!ME) return;
+  const name = ME.name || ME.username;
+  $('userName').textContent = name;
+  const p = name.trim().split(/\s+/);
+  $('avatarTxt').textContent = (p[0]?.[0] || '') + (p[1]?.[0] || '');
+  $('userRole').textContent = AuthModule.roleLabel(ME.role);
+  loadAll();
+})();
+DB.onChange(['dailyHours', 'couriers', 'reportCouriers'], async () => { if (!ME || document.querySelector('.modal.show')) return; await loadAll(); toast('اتحدّثت البيانات من صفحة/جهاز تاني', 'info'); }, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* v24: من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="أباتشي">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/favicon.png">
+<title>العهدة والمخزن — إدارة شركة طلبات - شركة أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="ops.css">
+<link rel="stylesheet" href="compact.css">
+<script src="compact.js" defer></script>
+</head>
+<body>
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark"><img src="./assets/apache.png" alt="APACHE" onerror="this.style.display='none'"></div>
+    <div><h1>APACHE</h1><small>إدارة شركة طلبات - شركة أباتشي</small></div>
+  </div>
+  <div class="nav-label">القائمة الرئيسية</div>
+  <a href="./dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>لوحة التحكم</span></a>
+  <div class="nav-label">طلبات</div>
+  <a href="./couriers.html" class="nav-item"><i class="fas fa-sitemap"></i><span>إدارة طلبات</span></a>
+  <a href="./shifts.html" class="nav-item"><i class="fas fa-file-lines"></i><span>سحبة طلبات</span></a>
+  <div class="nav-label">الأهداف والأداء</div>
+  <a href="./supervisors.html" class="nav-item v-ok"><i class="fas fa-ranking-star"></i><span>الأداء</span></a>
+  <a href="./month-targets.html" class="nav-item"><i class="fas fa-bullseye"></i><span>التارجت الشهري</span></a>
+  <div class="nav-label">الحجوزات والعهدة</div>
+  <a href="./bookings.html" class="nav-item v-ok"><i class="fas fa-calendar-check"></i><span>إدارة الحجوزات</span></a>
+  <a href="./custody.html" class="nav-item active v-ok"><i class="fas fa-boxes-stacked"></i><span>العهدة والمخزن</span></a>
+  <a href="./wallets.html" class="nav-item v-ok"><i class="fas fa-wallet"></i><span>المحافظ الإلكترونية</span></a>
+  <div class="nav-label">النظام</div>
+  <a href="./settings.html" class="nav-item v-ok"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+  <a href="./index.html" class="nav-item v-ok" onclick="logout(event)"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="user-avatar" id="avatarTxt">—</div>
+      <div style="flex:1;min-width:0;"><div class="u-name" id="userName">—</div><div class="u-role" id="userRole">—</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>العهدة والمخزن</h2><p id="subTitle">عهدة المشرفين والمناديب بالقطعة والفلوس + رصيد المخزن وحركته</p></div>
+    <div class="topbar-spacer"></div>
+    <div class="toolbar"><button class="btn btn-primary btn-sm ed-only" onclick="openMove()" data-s="حركة"><i class="fas fa-plus"></i> حركة جديدة</button>
+<button class="btn btn-ghost btn-sm ed-only" onclick="openImport()" data-s="استيراد"><i class="fas fa-file-import"></i> استيراد من إكسيل</button>
+<button class="btn btn-ghost btn-sm" onclick="exportAll()" data-s="إكسيل"><i class="fas fa-file-excel"></i> تصدير إكسيل</button></div>
+  </header>
+
+  <main class="content"><div class="wrap">
+    <div class="card" style="padding:14px 16px">
+      <div class="fbar">
+        <div class="f"><label>انقطاع من (أيام)</label><input id="fGap" type="number" min="1" step="1" class="n" value="3"></div>
+        <div class="f"><label>الحالة</label><select id="fSt"><option value="">الكل</option><option value="on">شغال</option><option value="left">اقاله</option></select></div>
+        <div class="f w2"><label>عرض</label><select id="fShow"><option value="">كل المناديب</option><option value="owe">اللي عليهم فلوس</option><option value="cred">اللي ليهم فلوس</option><option value="gone">منقطعين وعليهم</option><option value="hold">معاهم عهدة (قطع)</option></select></div>
+        <div class="f s"><label>بحث</label><input id="fQ" placeholder="اسم / كود / مشرف..." autocomplete="off"></div>
+      </div>
+      <div class="meta-line" id="meta"></div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <div class="tab on" data-t="dash"><i class="fas fa-hand-holding-dollar"></i> لوحة العهدة</div>
+      <div class="tab" data-t="stock"><i class="fas fa-warehouse"></i> المخزن</div>
+      <div class="tab" data-t="moves"><i class="fas fa-right-left"></i> الحركات <span class="n" id="nMoves">0</span></div>
+      <div class="tab ed-only" data-t="items"><i class="fas fa-tags"></i> الأصناف والأسعار</div>
+    </nav>
+
+    <section id="t-dash">
+      <div class="kpis k4" id="kpis"></div>
+      <div class="explain" id="kpiNote" style="margin-top:10px"><i class="fas fa-circle-info"></i></div>
+      <div class="card" style="padding:12px;margin-top:16px">
+        <div class="sec-h"><h3><span class="bar"></span>العهدة لكل مشرف (اضغط على المشرف لتفاصيل مناديبه)</h3></div>
+        <div class="tbl-wrap"><table class="t" id="uTbl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      </div>
+      <div class="card" style="padding:12px;margin-top:16px">
+        <div class="sec-h"><h3><span class="bar"></span>كل المناديب (اضغط على المندوب لتفاصيل استلامه ودفعاته)</h3></div>
+        <div class="tbl-wrap"><table class="t" id="cTbl"><thead></thead><tbody></tbody></table></div>
+        <div class="explain"><i class="fas fa-circle-info"></i><b>المتبقي (عليه)</b> = قيمة اللي استلمه − اللي رجّعه − اللي دفعه. لو الرقم بين قوسين وأخضر يبقى دافع أكتر من اللي معاه (له فلوس / تأمين).</div>
+      </div>
+    </section>
+
+    <section id="t-stock" style="display:none">
+      <div class="card" style="padding:12px">
+        <div class="sec-h"><h3><span class="bar"></span>📦 رصيد المخزن (اللي في المخزن نفسه — غير اللي مع المشرفين والمناديب)</h3></div>
+        <div class="tbl-wrap"><table class="t" id="sTbl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+        <div class="explain" id="stockNote"><i class="fas fa-circle-info"></i></div>
+      </div>
+    </section>
+
+    <section id="t-moves" style="display:none">
+      <div class="card" style="padding:12px">
+        <div class="sec-h"><h3><span class="bar"></span>حركة المخزن والعهدة</h3>
+          <select id="fType" class="month-sel" style="direction:rtl;font-size:.75rem;padding:6px 10px"><option value="">كل الحركات</option></select></div>
+        <div class="tbl-wrap"><table class="t" id="mTbl"><thead></thead><tbody></tbody></table></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>كل حركة متسجلة بتاريخها ومين اللي سجّلها. لو في حركة غلط امسحها وسجّلها تاني صح.</div>
+      </div>
+    </section>
+
+    <section id="t-items" style="display:none" class="ed-only">
+      <div class="card" style="padding:12px">
+        <div class="sec-h"><h3><span class="bar"></span>الأصناف والمقاسات والأسعار</h3><button class="btn btn-ghost btn-sm" onclick="addCat()"><i class="fas fa-plus"></i> صنف جديد</button></div>
+        <div class="tbl-wrap"><table class="t no-cards" id="iTbl"><thead><tr><th>الصنف</th><th>المقاسات (افصل بفاصلة)</th><th>سعر القطعة (ج)</th><th>الشركة</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="modal-actions"><button class="btn btn-primary" onclick="saveItems()"><i class="fas fa-floppy-disk"></i> حفظ الأصناف</button></div>
+        <div class="explain"><i class="fas fa-circle-info"></i>السعر ده اللي بتتحسب بيه قيمة العهدة. لما تسجّل حركة بيتحفظ معاها سعر يومها، فلو غيّرت السعر بعدين الحركات القديمة مش بتتغير.</div>
+      </div>
+    </section>
+    <div class="card empty" id="loading"><i class="fas fa-spinner fa-spin"></i>جاري التحميل...</div>
+
+<div class="modal" id="detModal" onclick="if(event.target===this)closeModals()"><div class="modal-box wide" id="detBox"></div></div>
+
+<div class="modal" id="moveModal" onclick="if(event.target===this)closeModals()">
+  <form class="modal-box wide" onsubmit="saveMove(event)">
+    <h4><i class="fas fa-right-left" style="color:var(--apache-yellow)"></i> حركة جديدة</h4>
+    <div class="mv-type" id="mvTypes"></div>
+    <div class="fgrid">
+      <div class="f"><label>التاريخ</label><input id="m_d" type="date" class="n" required></div>
+      <div class="f" id="m_srcF"><label id="m_srcL">من</label><select id="m_src"></select></div>
+      <div class="f" id="m_unitF"><label>المشرف / المكتب</label><select id="m_unit"></select></div>
+      <div class="f two" id="m_cidF"><label>المندوب (الكود أو الاسم)</label><input id="m_cid" list="dlC" autocomplete="off" placeholder="اكتب الكود أو أول الاسم"><div class="h" id="m_cidH"></div></div>
+      <div class="f" id="m_amtF"><label>المبلغ (ج)</label><input id="m_amt" type="number" min="0" step="any" class="n"></div>
+      <div class="f" id="m_coF"><label>الشركة</label><input id="m_co" autocomplete="off" list="dlCo"></div>
+      <div class="full" id="m_linesF">
+        <label style="font-size:.74rem;font-weight:800;color:#cfcfcf">القطع</label>
+        <div id="m_lines"></div>
+        <button type="button" class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="addLine()"><i class="fas fa-plus"></i> صنف تاني</button>
+      </div>
+      <div class="f full"><label>ملاحظة</label><input id="m_note" autocomplete="off"></div>
+    </div>
+    <div class="prevbox show" id="m_info"></div>
+    <div class="err-line" id="mErr"></div>
+    <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button type="submit" class="btn btn-primary" id="mSave"><i class="fas fa-floppy-disk"></i> حفظ الحركة</button></div>
+  </form>
+</div>
+
+<div class="modal" id="impModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box">
+    <h4><i class="fas fa-file-import" style="color:var(--apache-yellow)"></i> استيراد رصيد البداية من إكسيل</h4>
+    <div style="font-size:.76rem;color:#aaa;line-height:1.9">
+      ارفع شيت العهدة القديم (تاب «المناديب»). السيستم بيقرا <b>الكود</b> و<b>دفع</b> (وكمان «قيمة المستلم» و«المرتجع» لو فيهم أرقام) ويسجّلهم كرصيد بداية لكل مندوب.
+      لو رفعت الملف تاني، رصيد البداية القديم بيتمسح ويتبدّل بالجديد (من غير تكرار).
+    </div>
+    <label class="up-box" style="margin-top:12px"><i class="fas fa-file-excel"></i> <span id="impPick">اختيار الملف</span><input type="file" id="impFile" accept=".xlsx,.xls,.csv" style="display:none"></label>
+    <div class="prevbox" id="impPrev"></div>
+    <div class="err-line" id="impErr"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button class="btn btn-primary" id="impGo" disabled onclick="doImport()"><i class="fas fa-cloud-arrow-up"></i> حفظ</button></div>
+  </div>
+</div>
+<datalist id="dlC"></datalist><datalist id="dlCo"></datalist>
+
+  </div></main>
+</div>
+
+<div class="modal" id="confirmModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box" style="max-width:420px;text-align:center;border-top-color:var(--apache-red)">
+    <h4 style="justify-content:center"><i class="fas fa-triangle-exclamation" style="color:var(--apache-red-light)"></i> <span id="cTitle">تأكيد</span></h4>
+    <p id="cText" style="color:#aaa;font-size:.85rem;line-height:1.8"></p>
+    <div class="modal-actions" style="justify-content:center"><button class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button class="btn btn-danger" id="cBtn">تأكيد</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="chat.js" defer></script>
+<script src="ops.js"></script>
+<script>
+const { $, esc, fmt, money, pct, n0 } = Ops;
+// الأصناف الافتراضية (لحد ما المحرر يعدّلها من تاب «الأصناف والأسعار»)
+const DEF_ITEMS = [
+  { id: 'bagBicycle', name: 'بوتش عجل', sizes: [], price: 0, company: '' },
+  { id: 'bagBike', name: 'بوتش مكن', sizes: [], price: 0, company: '' },
+  { id: 'tshirt', name: 'تيشيرت', sizes: ['M', 'L', 'XL', '2XL', '3XL', '4XL'], price: 0, company: '' },
+  { id: 'jacket', name: 'جاكيت', sizes: ['L', 'XL', '2XL', '3XL'], price: 0, company: '' },
+  { id: 'helmet', name: 'خوذة', sizes: ['L', 'XL', '2XL', '3XL'], price: 0, company: '' }];
+const TYPES = {
+  in: ['وارد للمخزن', 'fa-truck-ramp-box'], issueSup: ['صرف لمشرف / مكتب', 'fa-user-tie'], issueCourier: ['تسليم لمندوب', 'fa-motorcycle'],
+  ret: ['مرتجع', 'fa-rotate-left'], retCompany: ['مرتجع للشركة', 'fa-building-circle-arrow-right'], pay: ['دفع من مندوب', 'fa-money-bill-wave'], refund: ['رجّعنا فلوس لمندوب', 'fa-hand-holding-dollar']
+};
+const TLBL = { in: 'وارد للمخزن', issueSup: 'صرف لمشرف', issueCourier: 'تسليم لمندوب', retStore: 'مرتجع للمخزن', retSup: 'مرتجع للمشرف', retCompany: 'مرتجع للشركة', pay: 'دفع', refund: 'رجوع فلوس', openRecv: 'رصيد بداية (استلام)', openRet: 'رصيد بداية (مرتجع)' };
+let ITEMS = DEF_ITEMS, MOVES = [], C = null, TAB = 'dash';
+
+(async function init() {
+  if (!await Ops.boot()) return;
+  ['fGap', 'fSt', 'fShow', 'fQ'].forEach(id => $(id).addEventListener('input', render));
+  try { const g = localStorage.getItem('apache_cu_gap'); if (g) $('fGap').value = g; } catch (e) { }
+  $('fGap').addEventListener('change', () => { try { localStorage.setItem('apache_cu_gap', $('fGap').value); } catch (e) { } });
+  document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => setTab(t.dataset.t));
+  $('fType').innerHTML += Object.entries(TLBL).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  $('fType').onchange = renderMoves;
+  $('impFile').addEventListener('change', e => pickImport(e.target.files[0]));
+  await reload();
+})();
+function setTab(t) {
+  TAB = t; document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('on', x.dataset.t === t));
+  ['dash', 'stock', 'moves', 'items'].forEach(k => { $('t-' + k).style.display = k === t ? '' : 'none'; });
+  if (t === 'items') renderItems();
+}
+async function reload() {
+  try {
+    const D = await Ops.load(['custody', 'last']);
+    ITEMS = Array.isArray(D.items) && D.items.length ? D.items : DEF_ITEMS;
+    MOVES = (D.moves || []).slice().sort((a, b) => String(b.d).localeCompare(String(a.d)) || String(b.at || '').localeCompare(String(a.at || '')));
+    $('dlC').innerHTML = (D.couriers || []).filter(c => !Ops.isLeft(c)).map(c => `<option value="${esc(c.id)}">${esc(c.name || '')}</option>`).join('');
+    $('dlCo').innerHTML = [...new Set(ITEMS.map(i => i.company).concat(MOVES.map(m => m.co)).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
+    $('loading').style.display = 'none';
+    compute(); render();
+  } catch (e) { $('loading').style.display = ''; $('loading').innerHTML = '<i class="fas fa-triangle-exclamation"></i>' + esc(e.message); }
+}
+
+/* ---------- الحسابات ---------- */
+const itemCat = k => ITEMS.find(i => i.id === String(k).split('|')[0]);
+const itemLbl = k => { const [c, s] = String(k).split('|'); const it = ITEMS.find(i => i.id === c); return (it ? it.name : c) + (s ? ' ' + s : ''); };
+// سعر القطعة: من «الأصناف والأسعار»، ولو مش متحدد = آخر سعر وارد للمخزن
+const priceOf = k => { const it = itemCat(k); if (it && n0(it.price) > 0) return n0(it.price); const w = (Ops.data.wh || {})[k]; return w && w.p ? n0(w.p) : 0; };
+const mval = m => m.amount != null && !m.item ? n0(m.amount) : n0(m.qty) * (m.price != null ? n0(m.price) : priceOf(m.item));
+function compute() {
+  const cs = new Map(), us = new Map();
+  const cr = id => { id = String(id); return cs.get(id) || cs.set(id, { id, c: Ops.courier(id) || null, held: {}, recv: 0, ret: 0, paid: 0, moves: [], recvItems: {} }).get(id); };
+  const ur = k => us.get(k) || us.set(k, { key: k, held: {} }).get(k);
+  const add = (o, k, q) => { o[k] = (o[k] || 0) + q; };
+  MOVES.slice().reverse().forEach(m => {
+    const q = n0(m.qty), v = mval(m);
+    if (m.type === 'issueSup') add(ur(m.unit).held, m.item, q);
+    else if (m.type === 'issueCourier') { const x = cr(m.cid); add(x.held, m.item, q); add(x.recvItems, m.item, q); x.recv += v; if (m.src !== 'wh' && m.unit) add(ur(m.unit).held, m.item, -q); }
+    else if (m.type === 'retStore') { if (m.from === 'sup') add(ur(m.unit).held, m.item, -q); else { const x = cr(m.cid); add(x.held, m.item, -q); x.ret += v; } }
+    else if (m.type === 'retSup') { const x = cr(m.cid); add(x.held, m.item, -q); x.ret += v; if (m.unit) add(ur(m.unit).held, m.item, q); }
+    else if (m.type === 'pay') cr(m.cid).paid += n0(m.amount);
+    else if (m.type === 'refund') cr(m.cid).paid -= n0(m.amount);
+    else if (m.type === 'openRecv') cr(m.cid).recv += n0(m.amount);
+    else if (m.type === 'openRet') cr(m.cid).ret += n0(m.amount);
+    if (m.cid) cr(m.cid).moves.push(m);
+  });
+  const lrd = Ops.lastReportDate(), gap = Math.max(1, +$('fGap').value || 3), last = (Ops.data.last || {});
+  cs.forEach(x => {
+    x.rem = x.recv - x.ret - x.paid;
+    x.unit = x.c ? Ops.unitOf(x.c) : { key: '', label: 'مش متسجل' };
+    x.mgr = x.c ? Ops.managerOf(x.c) : '';
+    x.lw = last[x.id] || (x.c && x.c.lastWorkDate) || '';
+    x.gapD = x.lw && lrd ? Math.max(0, Ops.daysBetween(x.lw, lrd)) : null;
+    x.left = x.c ? Ops.isLeft(x.c) : false;
+    x.pcs = Object.values(x.held).reduce((a, b) => a + Math.max(0, b), 0);
+    x.heldTxt = Object.entries(x.held).filter(([, q]) => q > 0).map(([k, q]) => itemLbl(k) + (q > 1 ? ' ×' + q : '')).join('، ');
+  });
+  us.forEach(u => { u.val = Object.entries(u.held).reduce((a, [k, q]) => a + Math.max(0, q) * priceOf(k), 0); u.pcs = Object.values(u.held).reduce((a, b) => a + Math.max(0, b), 0); });
+  C = { cs, us, gap, lrd };
+}
+const gone = x => x.rem > 0.009 && (x.left || (x.gapD != null && x.gapD >= C.gap));
+function unitsTable(list) {
+  const m = new Map();
+  const ur = (k, lbl, mgr) => m.get(k || '-') || m.set(k || '-', { key: k || '-', label: lbl, mgr: mgr || '', sup: 0, supPcs: 0, n: 0, recv: 0, ret: 0, paid: 0, rem: 0, gone: 0, goneAmt: 0, cs: [] }).get(k || '-');
+  list.forEach(x => {
+    const r = ur(x.unit.key, x.unit.label, x.mgr); r.n++; r.cs.push(x);
+    r.recv += x.recv; r.ret += x.ret; r.paid += x.paid; r.rem += x.rem; if (gone(x)) { r.gone++; r.goneAmt += x.rem; }
+    if (!r.mgr) r.mgr = x.mgr;
+  });
+  C.us.forEach(u => { if (!u.pcs) return; const info = Ops.unitByKey(u.key); const r = ur(u.key, info ? info.label : u.key.slice(2), ''); r.sup = u.val; r.supPcs = u.pcs; r.held = u.held;
+    if (!r.mgr) { const cc = (Ops.data.couriers || []).find(c => Ops.unitOf(c).key === u.key); r.mgr = cc ? Ops.managerOf(cc) : ''; } });
+  return [...m.values()].map(r => ({ ...r, total: r.sup + r.rem, owe: r.cs.reduce((a, x) => a + Math.max(0, x.rem), 0) })).sort((a, b) => (b.sup + b.owe) - (a.sup + a.owe) || b.n - a.n);
+}
+function filtered() {
+  const st = $('fSt').value, sh = $('fShow').value, q = Ops.nkey($('fQ').value);
+  return [...C.cs.values()].filter(x => {
+    if (st === 'on' && x.left) return false; if (st === 'left' && !x.left) return false;
+    if (sh === 'owe' && !(x.rem > 0.009)) return false; if (sh === 'cred' && !(x.rem < -0.009)) return false;
+    if (sh === 'gone' && !gone(x)) return false; if (sh === 'hold' && !x.pcs) return false;
+    if (q && !Ops.nkey([x.id, x.c && x.c.name, x.unit.label, x.mgr].join(' ')).includes(q)) return false;
+    return true;
+  });
+}
+const remTd = v => Math.abs(v) < 0.005 ? '<td>0.00</td>' : v > 0 ? `<td class="neg">${money(v)}</td>` : `<td class="pos">(${money(-v)})</td>`;
+function whRows() {
+  const W = Ops.data.wh || {}, keys = new Set(Object.keys(W));
+  ITEMS.forEach(it => (it.sizes && it.sizes.length ? it.sizes : ['']).forEach(s => keys.add(it.id + '|' + s)));
+  return [...keys].map(k => { const w = W[k] || { in: 0, out: 0, back: 0, co: 0, sup: 0, cour: 0 }; const inS = w.in - w.out + w.back - w.co; const it = itemCat(k);
+    return { k, lbl: itemLbl(k), ...w, comp: (it && it.company) || '', inS, val: inS * priceOf(k) }; })
+    .sort((a, b) => { const ia = ITEMS.findIndex(i => i.id === a.k.split('|')[0]), ib = ITEMS.findIndex(i => i.id === b.k.split('|')[0]); return ia - ib || a.k.localeCompare(b.k); });
+}
+
+/* ---------- العرض ---------- */
+function render() {
+  if (!C) return;
+  compute();
+  const list = filtered(), all = [...C.cs.values()], U = unitsTable(list), W = whRows();
+  const S = k => list.reduce((a, x) => a + x[k], 0);
+  const supVal = U.reduce((a, r) => a + r.sup, 0), recv = S('recv'), ret = S('ret'), paid = S('paid'), rem = S('rem');
+  const whVal = W.reduce((a, r) => a + Math.max(0, r.val), 0), whPcs = W.reduce((a, r) => a + Math.max(0, r.inS), 0);
+  const G = list.filter(gone), gAmt = G.reduce((a, x) => a + x.rem, 0);
+  $('nMoves').textContent = fmt(MOVES.length);
+  $('meta').innerHTML = `آخر تحديث: <b>${new Date().toLocaleString('en-GB', { hour12: false }).slice(0, 17)}</b> · حركات مستخدمة <b>${fmt(MOVES.length)}</b> · آخر بيانات تقرير: <b>${Ops.fullDate(C.lrd)}</b>${Ops.data.viewer ? ' · بتشوف مناديب جهتك بس' : ''}`;
+  const K = (l, v, s, cls, on) => `<div class="kpi${on ? ' click' : ''}" ${on ? `onclick="${on}"` : ''}><div class="l">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s || ''}</div></div>`;
+  $('kpis').innerHTML = K('عهدة المشرفين (بالفلوس)', money(supVal), 'قطع مع المشرفين ولسه متسلّمتش')
+    + K('إجمالي اللي استلمه المناديب', money(recv), fmt(list.filter(x => x.recv > 0).length) + ' مندوب')
+    + K('مرتجع من المناديب', money(ret), '')
+    + K('مدفوع من المناديب', money(paid), '', 'pos')
+    + K('المتبقي على المناديب', money(rem), rem > 0 ? 'عليهم' : 'دافعين أكتر (تأمين)', rem > 0 ? 'neg' : 'pos')
+    + K('📦 في المخزن', money(whVal), fmt(whPcs) + ' قطعة', 'y', "setTab('stock')")
+    + K('إجمالي العهدة', money(supVal + rem), 'مع المشرف + على المناديب', supVal + rem > 0 ? 'neg' : '')
+    + K('🔴 منقطعين وعليهم', fmt(G.length), money(gAmt) + ' ج (انقطاع ' + C.gap + '+ يوم)', G.length ? 'neg' : '', "$('fShow').value='gone';render()");
+  const topU = U.filter(r => r.total > 0)[0];
+  $('kpiNote').innerHTML = `<i class="fas fa-circle-info"></i>${MOVES.length ? `على المناديب دلوقتي ${money(list.reduce((a, x) => a + Math.max(0, x.rem), 0))} ج (${fmt(list.filter(x => x.rem > 0.009).length)} مندوب)، وليهم تأمين/زيادة ${money(list.reduce((a, x) => a + Math.max(0, -x.rem), 0))} ج، ومع المشرفين قطع بـ ${money(supVal)} ج، وفي المخزن ${fmt(whPcs)} قطعة.` : 'لسه مفيش حركات متسجلة. ابدأ بـ «حركة جديدة» ← «وارد للمخزن»، أو استورد رصيد البداية من شيت العهدة.'}`
+    + (G.length ? ` <b style="color:var(--apache-red-light)">${G.length} مندوب منقطع وعليه ${money(gAmt)} ج</b> — دول الأولوية في التحصيل.` : '')
+    + (topU ? ` أكبر عهدة عند <b>${esc(topU.label)}</b> (${money(topU.total)} ج).` : '');
+  // المشرفين
+  $('uTbl').tHead.innerHTML = '<tr><th>المشرف</th><th>المدير</th><th>عهدة المشرف</th><th>مناديب</th><th>استلام المناديب</th><th>مدفوع</th><th>المتبقي على المناديب</th><th>إجمالي العهدة</th><th>منقطعين وعليهم</th><th>مبلغهم</th></tr>';
+  window._U = U;
+  $('uTbl').tBodies[0].innerHTML = U.map((r, i) => `<tr class="row" onclick="openUnit(${i})"><td class="nm">${esc(r.label)}</td><td class="mut wrap">${esc(r.mgr || '—')}</td><td>${money(r.sup)}${r.supPcs ? `<small style="display:block;color:#888">${fmt(r.supPcs)} قطعة</small>` : ''}</td><td>${fmt(r.n)}</td><td>${money(r.recv)}</td><td class="pos">${money(r.paid)}</td>${remTd(r.rem)}${remTd(r.total).replace('<td', '<td style="font-weight:900"')}<td class="${r.gone ? 'neg' : ''}">${fmt(r.gone)}</td><td class="${r.gone ? 'neg' : ''}">${money(r.goneAmt)}</td></tr>`).join('')
+    || '<tr><td colspan="10" class="empty">مفيش عهدة متسجلة</td></tr>';
+  $('uTbl').tFoot.innerHTML = `<tr><td class="nm">الإجمالي</td><td></td><td>${money(supVal)}</td><td>${fmt(list.length)}</td><td>${money(recv)}</td><td>${money(paid)}</td>${remTd(rem)}<td>${money(supVal + rem)}</td><td>${fmt(G.length)}</td><td>${money(gAmt)}</td></tr>`;
+  // المناديب
+  renderCouriers(list.sort((a, b) => b.rem - a.rem || b.recv - a.recv));
+  // المخزن
+  $('sTbl').tHead.innerHTML = '<tr><th>الصنف</th><th>الشركة</th><th>وارد</th><th>صرف</th><th>مرتجع للمخزن</th><th>مرتجع للشركة</th><th>في المخزن</th><th>قيمته</th><th>مع المشرفين</th><th>مع المناديب</th></tr>';
+  const WS = k => W.reduce((a, r) => a + r[k], 0);
+  $('sTbl').tBodies[0].innerHTML = W.map(r => `<tr><td class="nm">${esc(r.lbl)}</td><td class="mut">${esc(r.comp || '—')}</td><td>${fmt(r.in)}</td><td>${fmt(r.out)}</td><td>${fmt(r.back)}</td><td>${fmt(r.co)}</td><td class="${r.inS < 0 ? 'neg' : r.inS > 0 ? 'pos' : ''}"><b>${fmt(r.inS)}</b></td><td>${money(r.val)}</td><td>${fmt(r.sup)}</td><td>${fmt(r.cour)}</td></tr>`).join('');
+  $('sTbl').tFoot.innerHTML = `<tr><td class="nm">الإجمالي</td><td></td><td>${fmt(WS('in'))}</td><td>${fmt(WS('out'))}</td><td>${fmt(WS('back'))}</td><td>${fmt(WS('co'))}</td><td>${fmt(WS('inS'))}</td><td>${money(WS('val'))}</td><td>${fmt(WS('sup'))}</td><td>${fmt(WS('cour'))}</td></tr>`;
+  const low = W.filter(r => r.in > 0 && r.inS <= 2).map(r => r.lbl);
+  $('stockNote').innerHTML = `<i class="fas fa-circle-info"></i>${WS('in') ? `دخل المخزن ${fmt(WS('in'))} قطعة، اتصرف منهم ${fmt(WS('out'))}، ورجع ${fmt(WS('back'))}. فاضل في المخزن ${fmt(WS('inS'))} قطعة بقيمة ${money(WS('val'))} ج.` : 'لسه مفيش وارد متسجل في المخزن.'}`
+    + (low.length ? ` <b style="color:#f59e0b">قرّب يخلص:</b> ${esc(low.join('، '))}.` : '');
+  renderMoves();
+}
+function renderCouriers(list) {
+  $('cTbl').tHead.innerHTML = '<tr><th>المندوب</th><th>الكود</th><th>المشرف</th><th>الحالة</th><th>استلم إيه</th><th>قيمة المستلم</th><th>المرتجع</th><th>دفع</th><th>عليه</th><th>آخر يوم عمل</th><th>الانقطاع</th><th>تنبيه</th></tr>';
+  window._L = list;
+  $('cTbl').tBodies[0].innerHTML = list.map((x, i) => `<tr class="row" onclick="openCourier('${esc(x.id)}')"><td class="nm">${esc(x.c ? x.c.name : 'مش متسجل في إدارة طلبات')}</td><td class="mut">${esc(x.id)}</td><td class="wrap">${esc(x.unit.label)}</td>
+    <td>${x.left ? '<span class="chip r">اقاله</span>' : x.c ? '<span class="chip g">شغال</span>' : '<span class="chip">—</span>'}</td><td class="wrap" style="max-width:180px;font-size:.68rem">${esc(x.heldTxt || '—')}</td>
+    <td>${money(x.recv)}</td><td>${money(x.ret)}</td><td class="pos">${money(x.paid)}</td>${remTd(x.rem)}<td class="mut">${Ops.showDate(x.lw)}</td><td class="${x.gapD >= C.gap ? 'neg' : ''}">${x.gapD == null ? '—' : x.gapD + ' يوم'}</td>
+    <td>${gone(x) ? '<span class="chip r">منقطع وعليه</span>' : x.rem > 1000 ? '<span class="chip o">مبلغ كبير</span>' : ''}</td></tr>`).join('')
+    || '<tr><td colspan="12" class="empty">مفيش مناديب عليهم عهدة بالفلتر ده</td></tr>';
+}
+function moveRow(m, del) {
+  const c = m.cid ? Ops.courier(m.cid) : null, u = m.unit ? (Ops.unitByKey(m.unit) || { label: m.unitName || '' }) : null;
+  const who = [c ? c.name + ' (' + m.cid + ')' : m.cid ? m.cid : '', u ? u.label || m.unitName : ''].filter(Boolean).join(' ← ');
+  const lbl = TLBL[m.type] || m.type, cls = /^(in|retStore|retSup|retCompany|openRet)$/.test(m.type) ? 'b' : /pay/.test(m.type) ? 'g' : m.type === 'refund' ? 'o' : 'y';
+  return `<tr><td class="mut">${Ops.showDate(m.d)}</td><td><span class="chip ${cls}">${lbl}</span></td><td class="nm">${m.item ? esc(itemLbl(m.item)) : '—'}</td><td>${m.item ? fmt(m.qty) : '—'}</td><td>${money(mval(m))}</td>
+    <td class="wrap" style="font-size:.7rem">${esc(who || (m.co ? m.co : 'المخزن'))}${m.src === 'wh' ? ' <span class="chip">من المخزن</span>' : ''}</td><td class="wrap mut" style="font-size:.68rem">${esc(m.note || '')}</td><td class="mut" style="font-size:.66rem">${esc(m.by || '')}</td>
+    ${del && Ops.data.editor ? `<td><span class="ic-btn del" title="حذف" onclick="event.stopPropagation();delMove('${esc(m.id)}')"><i class="fas fa-trash"></i></span></td>` : del ? '<td></td>' : ''}</tr>`;
+}
+function renderMoves() {
+  const t = $('fType').value, q = Ops.nkey($('fQ').value);
+  const L = MOVES.filter(m => (!t || m.type === t) && (!q || Ops.nkey([m.cid, m.note, m.unitName, m.item && itemLbl(m.item), m.cid && (Ops.courier(m.cid) || {}).name].join(' ')).includes(q)));
+  $('mTbl').tHead.innerHTML = '<tr><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>القيمة</th><th>مين</th><th>ملاحظة</th><th>سجّلها</th><th></th></tr>';
+  $('mTbl').tBodies[0].innerHTML = L.map(m => moveRow(m, true)).join('') || '<tr><td colspan="9" class="empty">مفيش حركات</td></tr>';
+}
+
+/* ---------- التفاصيل ---------- */
+function openUnit(i) {
+  const r = window._U[i]; if (!r) return;
+  const held = Object.entries(r.held || {}).filter(([, q]) => q > 0);
+  $('detBox').innerHTML = `<h4><i class="fas fa-user-tie" style="color:var(--apache-yellow)"></i> ${esc(r.label)} <small style="color:#888;font-size:.72rem">${esc(r.mgr || '')}</small></h4>
+    <div class="kpis k4" style="margin-bottom:12px">
+      <div class="kpi"><div class="l">عهدة المشرف</div><div class="v y">${money(r.sup)}</div><div class="s">${fmt(r.supPcs)} قطعة معاه</div></div>
+      <div class="kpi"><div class="l">استلام المناديب</div><div class="v">${money(r.recv)}</div><div class="s">${fmt(r.n)} مندوب</div></div>
+      <div class="kpi"><div class="l">المتبقي على المناديب</div><div class="v ${r.rem > 0 ? 'neg' : 'pos'}">${money(r.rem)}</div><div class="s">مدفوع ${money(r.paid)}</div></div>
+      <div class="kpi"><div class="l">منقطعين وعليهم</div><div class="v ${r.gone ? 'neg' : ''}">${fmt(r.gone)}</div><div class="s">${money(r.goneAmt)} ج</div></div>
+    </div>
+    ${held.length ? `<div class="sec-h"><h3><span class="bar"></span>القطع اللي مع المشرف نفسه</h3></div><table class="mini-t"><thead><tr><th>الصنف</th><th>العدد</th><th>القيمة</th></tr></thead><tbody>${held.map(([k, q]) => `<tr><td class="nm">${esc(itemLbl(k))}</td><td>${fmt(q)}</td><td>${money(q * priceOf(k))}</td></tr>`).join('')}</tbody></table>` : ''}
+    <div class="sec-h" style="margin-top:12px"><h3><span class="bar"></span>مناديبه</h3></div>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>المندوب</th><th>الكود</th><th>الحالة</th><th>معاه إيه</th><th>قيمة المستلم</th><th>دفع</th><th>عليه</th><th>الانقطاع</th></tr></thead><tbody>
+    ${r.cs.sort((a, b) => b.rem - a.rem).map(x => `<tr class="row" onclick="openCourier('${esc(x.id)}')"><td class="nm">${esc(x.c ? x.c.name : x.id)}</td><td class="mut">${esc(x.id)}</td><td>${x.left ? '<span class="chip r">اقاله</span>' : '<span class="chip g">شغال</span>'}</td><td class="wrap" style="font-size:.68rem">${esc(x.heldTxt || '—')}</td><td>${money(x.recv)}</td><td class="pos">${money(x.paid)}</td>${remTd(x.rem)}<td class="${gone(x) ? 'neg' : ''}">${x.gapD == null ? '—' : x.gapD + ' يوم'}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">مفيش مناديب عليهم عهدة</td></tr>'}
+    </tbody></table></div>
+    <div class="modal-actions">${Ops.data.editor ? `<button class="btn btn-ghost" onclick="openMove('issueSup','${esc(r.key)}')"><i class="fas fa-user-tie"></i> صرف للمشرف ده</button>` : ''}<button class="btn btn-primary" onclick="closeModals()">تمام</button></div>`;
+  Ops.openModal('detModal');
+}
+function openCourier(id) {
+  const x = C.cs.get(String(id)); if (!x) return;
+  const held = Object.entries(x.held).filter(([, q]) => q > 0);
+  $('detBox').innerHTML = `<h4><i class="fas fa-motorcycle" style="color:var(--apache-yellow)"></i> ${esc(x.c ? x.c.name : 'مش متسجل')} <small style="color:#888;font-size:.72rem">${esc(x.id)} · ${esc(x.unit.label)}</small></h4>
+    <div class="kpis k4" style="margin-bottom:12px">
+      <div class="kpi"><div class="l">قيمة المستلم</div><div class="v">${money(x.recv)}</div><div class="s">${fmt(x.pcs)} قطعة معاه دلوقتي</div></div>
+      <div class="kpi"><div class="l">المرتجع</div><div class="v">${money(x.ret)}</div></div>
+      <div class="kpi"><div class="l">دفع</div><div class="v pos">${money(x.paid)}</div></div>
+      <div class="kpi"><div class="l">${x.rem >= 0 ? 'عليه' : 'له'}</div><div class="v ${x.rem > 0 ? 'neg' : 'pos'}">${money(Math.abs(x.rem))}</div><div class="s">${x.left ? 'اقاله' : 'شغال'} · آخر يوم ${Ops.showDate(x.lw)}${x.gapD != null ? ' (' + x.gapD + ' يوم)' : ''}</div></div>
+    </div>
+    ${held.length ? `<div class="meta-line" style="margin-bottom:8px">معاه دلوقتي: <b>${esc(x.heldTxt)}</b></div>` : ''}
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>القيمة</th><th>مين</th><th>ملاحظة</th><th>سجّلها</th><th></th></tr></thead><tbody>${x.moves.slice().reverse().map(m => moveRow(m, true)).join('')}</tbody></table></div>
+    <div class="explain"><i class="fas fa-circle-info"></i>${gone(x) ? 'المندوب ده منقطع وعليه فلوس — لازم المشرف يتواصل معاه ويرجّع العهدة أو يدفع.' : x.rem > 0 ? 'عليه فلوس لسه — بتتخصم أو بيدفعها لحد ما الرصيد يبقى صفر.' : 'وضعه تمام.'}</div>
+    <div class="modal-actions">${Ops.data.editor ? `<button class="btn btn-ghost" onclick="openMove('pay',null,'${esc(x.id)}')"><i class="fas fa-money-bill-wave"></i> دفع</button><button class="btn btn-ghost" onclick="openMove('ret',null,'${esc(x.id)}')"><i class="fas fa-rotate-left"></i> مرتجع</button><button class="btn btn-ghost" onclick="openMove('issueCourier',null,'${esc(x.id)}')"><i class="fas fa-motorcycle"></i> تسليم</button>` : ''}<button class="btn btn-primary" onclick="closeModals()">تمام</button></div>`;
+  Ops.openModal('detModal');
+}
+
+/* ---------- تسجيل حركة ---------- */
+let MT = 'in';
+function lineHtml() {
+  return `<div class="add-row mv-line" style="margin-top:6px"><select class="l-cat" onchange="lineCat(this)">${ITEMS.map(i => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</select>
+    <select class="l-size"></select><input class="l-qty n" type="number" min="1" step="1" value="1" style="max-width:90px" title="الكمية">
+    <input class="l-price n" type="number" min="0" step="any" placeholder="سعر القطعة" style="max-width:110px" title="سعر القطعة">
+    <button type="button" class="ic-btn del" onclick="this.parentElement.remove();moveInfo()" title="شيل"><i class="fas fa-xmark"></i></button></div>`;
+}
+function lineCat(sel) {
+  const it = ITEMS.find(i => i.id === sel.value) || {}, row = sel.parentElement;
+  const sz = it.sizes && it.sizes.length ? it.sizes : [''];
+  row.querySelector('.l-size').innerHTML = sz.map(s => `<option value="${esc(s)}">${s ? esc(s) : 'مقاس واحد'}</option>`).join('');
+  row.querySelector('.l-size').style.display = sz.length > 1 || sz[0] ? '' : 'none';
+  row.querySelector('.l-price').value = it.price || '';
+  moveInfo();
+}
+function addLine() { $('m_lines').insertAdjacentHTML('beforeend', lineHtml()); lineCat($('m_lines').lastElementChild.querySelector('.l-cat')); }
+function openMove(type, unitKey, cid) {
+  if (!Ops.data.editor) return;
+  closeModals();
+  $('mvTypes').innerHTML = Object.entries(TYPES).map(([k, v]) => `<button type="button" data-k="${k}"><i class="fas ${v[1]}"></i>${v[0]}</button>`).join('');
+  $('mvTypes').querySelectorAll('button').forEach(b => b.onclick = () => setMT(b.dataset.k));
+  $('m_unit').innerHTML = '<option value="">اختار...</option>' + Ops.allUnits().sort((a, b) => a.label.localeCompare(b.label, 'ar')).map(u => `<option value="${esc(u.key)}">${esc(u.label)}</option>`).join('');
+  $('m_d').value = Ops.today(); $('m_note').value = ''; $('m_amt').value = ''; $('m_co').value = ''; $('m_cid').value = cid || ''; $('mErr').textContent = '';
+  $('m_lines').innerHTML = ''; addLine();
+  setMT(type || 'in');
+  if (unitKey) $('m_unit').value = unitKey;
+  $('m_cid').oninput = moveInfo; $('m_unit').onchange = moveInfo; $('m_src').onchange = () => { srcUi(); moveInfo(); };
+  Ops.openModal('moveModal'); moveInfo();
+}
+function setMT(k) {
+  MT = k; $('mvTypes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const show = (id, on) => { $(id).style.display = on ? '' : 'none'; };
+  const money_ = k === 'pay' || k === 'refund';
+  show('m_amtF', money_); show('m_linesF', !money_); show('m_coF', k === 'in' || k === 'retCompany');
+  show('m_cidF', ['issueCourier', 'pay', 'refund', 'ret'].includes(k)); show('m_unitF', k === 'issueSup'); show('m_srcF', k === 'issueCourier' || k === 'ret');
+  $('m_lines').querySelectorAll('.l-price').forEach(p => p.style.display = k === 'in' || k === 'issueCourier' ? '' : 'none');
+  if (k === 'issueCourier') { $('m_srcL').textContent = 'بيتسلّم من'; $('m_src').innerHTML = '<option value="sup">عهدة المشرف بتاعه</option><option value="wh">المخزن مباشرة</option>'; }
+  if (k === 'ret') { $('m_srcL').textContent = 'المرتجع'; $('m_src').innerHTML = '<option value="c2wh">من المندوب ← للمخزن</option><option value="c2sup">من المندوب ← للمشرف</option><option value="sup2wh">من المشرف ← للمخزن</option>'; }
+  srcUi(); moveInfo();
+}
+function srcUi() { if (MT === 'ret') { const s = $('m_src').value === 'sup2wh'; $('m_cidF').style.display = s ? 'none' : ''; $('m_unitF').style.display = s ? '' : 'none'; } }
+function findCourier(v) {
+  v = String(v || '').trim(); if (!v) return null;
+  const id = Ops.idOf(v); const c = Ops.courier(id); if (c) return c;
+  const k = Ops.nkey(v); const m = (Ops.data.couriers || []).filter(c => Ops.nkey(c.name).startsWith(k)); return m.length === 1 ? m[0] : null;
+}
+function lines() { return [...$('m_lines').querySelectorAll('.mv-line')].map(r => ({ item: r.querySelector('.l-cat').value + '|' + (r.querySelector('.l-size').value || ''), qty: Math.round(n0(r.querySelector('.l-qty').value)), price: r.querySelector('.l-price').value === '' ? null : n0(r.querySelector('.l-price').value) })).filter(l => l.qty > 0); }
+// الرصيد المتاح لكل صنف في المكان اللي هيطلع منه
+function avail(where, key, item) {
+  if (where === 'wh') { const w = (Ops.data.wh || {})[item] || {}; return (w.in || 0) - (w.out || 0) + (w.back || 0) - (w.co || 0); }
+  if (where === 'sup') { const u = C.us.get(key); return u ? (u.held[item] || 0) : 0; }
+  if (where === 'c') { const x = C.cs.get(String(key)); return x ? (x.held[item] || 0) : 0; }
+  return 0;
+}
+function moveInfo() {
+  const box = $('m_info'); let h = '';
+  const c = findCourier($('m_cid').value);
+  if ($('m_cidF').style.display !== 'none') {
+    $('m_cidH').innerHTML = c ? `<b style="color:var(--green)">${esc(c.name)}</b> · ${esc(Ops.unitOf(c).label)}${Ops.isLeft(c) ? ' · <span style="color:var(--apache-red-light)">اقاله</span>' : ''}` : $('m_cid').value ? '<span style="color:#f59e0b">مش لاقي المندوب ده</span>' : '';
+    const x = c ? C.cs.get(String(c.id)) : null;
+    if (x) h += `عليه دلوقتي: <b>${money(x.rem)}</b> ج${x.heldTxt ? ' · معاه: ' + esc(x.heldTxt) : ''}<br>`;
+  }
+  const from = MT === 'in' ? null : MT === 'issueSup' || MT === 'retCompany' ? 'wh' : MT === 'issueCourier' ? ($('m_src').value === 'wh' ? 'wh' : 'sup') : MT === 'ret' ? ($('m_src').value === 'sup2wh' ? 'sup' : 'c') : null;
+  if (from && !(MT === 'pay' || MT === 'refund')) {
+    const key = from === 'sup' ? (MT === 'issueCourier' ? (c ? Ops.unitOf(c).key : '') : $('m_unit').value) : from === 'c' ? (c ? c.id : '') : '';
+    const L = lines(); if (L.length) h += 'المتاح: ' + L.map(l => `${esc(itemLbl(l.item))} <b>${fmt(avail(from, key, l.item))}</b>`).join(' · ') + (from === 'wh' ? ' (في المخزن)' : from === 'sup' ? ' (مع المشرف)' : ' (مع المندوب)');
+  }
+  box.innerHTML = h; box.classList.toggle('show', !!h);
+}
+async function saveMove(e) {
+  e.preventDefault();
+  const err = t => { $('mErr').textContent = t; };
+  const d = $('m_d').value || Ops.today(), note = $('m_note').value.trim(), by = Ops.me.fullName || Ops.me.username, at = new Date().toISOString(), g = Ops.newId('g');
+  const base = { d, note, by, at, g }, out = [];
+  const c = findCourier($('m_cid').value);
+  const needC = $('m_cidF').style.display !== 'none';
+  if (needC && !c) return err('اختار المندوب (اكتب الكود صح)');
+  if (MT === 'pay' || MT === 'refund') {
+    const a = n0($('m_amt').value); if (!(a > 0)) return err('اكتب المبلغ');
+    out.push({ ...base, id: Ops.newId('m'), type: MT, cid: c.id, amount: Math.round(a * 100) / 100, unit: Ops.unitOf(c).key, unitName: Ops.unitOf(c).label });
+  } else {
+    const L = lines(); if (!L.length) return err('اختار صنف وكمية');
+    let from = null, fkey = '';
+    if (MT === 'issueSup') { if (!$('m_unit').value) return err('اختار المشرف أو المكتب'); from = 'wh'; }
+    if (MT === 'retCompany') from = 'wh';
+    if (MT === 'issueCourier') { from = $('m_src').value === 'wh' ? 'wh' : 'sup'; fkey = Ops.unitOf(c).key; if (from === 'sup' && !fkey) return err('المندوب ده مش تحت مشرف أو مكتب — اختار «المخزن مباشرة»'); }
+    if (MT === 'ret') { const s = $('m_src').value; from = s === 'sup2wh' ? 'sup' : 'c'; fkey = s === 'sup2wh' ? $('m_unit').value : c.id; if (s === 'sup2wh' && !fkey) return err('اختار المشرف أو المكتب'); if (s === 'c2sup' && !Ops.unitOf(c).key) return err('المندوب ده مش تحت مشرف'); }
+    // ميطلعش أكتر من المتاح
+    const need = {}; L.forEach(l => { need[l.item] = (need[l.item] || 0) + l.qty; });
+    if (from) { const short = Object.entries(need).filter(([it, q]) => q > avail(from, fkey, it)); if (short.length) return err('مفيش كفاية: ' + short.map(([it, q]) => `${itemLbl(it)} (المتاح ${fmt(avail(from, fkey, it))} والمطلوب ${fmt(q)})`).join('، ')); }
+    L.forEach(l => {
+      const m = { ...base, id: Ops.newId('m'), item: l.item, qty: l.qty };
+      if (MT === 'in') { m.type = 'in'; m.price = l.price != null ? l.price : priceOf(l.item); m.co = $('m_co').value.trim(); }
+      if (MT === 'retCompany') { m.type = 'retCompany'; m.co = $('m_co').value.trim(); }
+      if (MT === 'issueSup') { const u = Ops.unitByKey($('m_unit').value) || {}; m.type = 'issueSup'; m.unit = $('m_unit').value; m.unitName = u.label || ''; }
+      if (MT === 'issueCourier') { const u = Ops.unitOf(c); m.type = 'issueCourier'; m.cid = c.id; m.unit = u.key; m.unitName = u.label; m.src = from; m.price = l.price != null ? l.price : priceOf(l.item); }
+      if (MT === 'ret') {
+        const s = $('m_src').value;
+        if (s === 'sup2wh') { const u = Ops.unitByKey(fkey) || {}; m.type = 'retStore'; m.from = 'sup'; m.unit = fkey; m.unitName = u.label || ''; }
+        else { const u = Ops.unitOf(c); m.type = s === 'c2sup' ? 'retSup' : 'retStore'; m.from = 'c'; m.cid = c.id; m.unit = u.key; m.unitName = u.label; m.price = lastPrice(c.id, l.item); }
+      }
+      out.push(m);
+    });
+  }
+  $('mSave').disabled = true;
+  try {
+    await saveMoves(list => list.concat(out));
+    closeModals(); Ops.toast('اتسجلت ' + (out.length > 1 ? out.length + ' حركات' : 'الحركة'));
+    await reload();
+  } catch (ex) { err(ex.message); }
+  $('mSave').disabled = false;
+}
+// المرتجع بيتحسب بنفس السعر اللي المندوب استلم بيه
+function lastPrice(cid, item) { const m = MOVES.find(m => m.type === 'issueCourier' && String(m.cid) === String(cid) && m.item === item); return m && m.price != null ? m.price : priceOf(item); }
+async function saveMoves(fn) {
+  const cur = (await Store.request('GET', '/api/data/stockMoves')).value;
+  const list = fn(Array.isArray(cur) ? cur : []);
+  await Store.request('PUT', '/api/data/stockMoves', { value: list.length ? list : null });
+}
+async function delMove(id) {
+  const m = MOVES.find(x => x.id === id); if (!m) return;
+  if (!await Ops.confirmBox('مسح الحركة', `هتمسح «${TLBL[m.type] || m.type}${m.item ? ' — ' + itemLbl(m.item) + ' × ' + m.qty : ' — ' + money(m.amount)}» بتاريخ ${Ops.fullDate(m.d)}. متأكد؟`, 'امسح')) return;
+  try { await saveMoves(list => list.filter(x => x.id !== id)); Ops.toast('اتمسحت'); closeModals(); await reload(); }
+  catch (e) { Ops.toast(e.message, 'error'); }
+}
+
+/* ---------- الأصناف ---------- */
+function renderItems() {
+  $('iTbl').tBodies[0].innerHTML = ITEMS.map((it, i) => `<tr data-i="${i}"><td><input class="i-name" value="${esc(it.name)}" style="width:100%"></td><td><input class="i-sizes" value="${esc((it.sizes || []).join(', '))}" placeholder="من غير مقاسات" style="width:100%;direction:ltr"></td>
+    <td><input class="i-price n" type="number" min="0" step="any" value="${it.price || ''}" style="width:100px"></td><td><input class="i-co" value="${esc(it.company || '')}" list="dlCo" style="width:100%"></td>
+    <td><span class="ic-btn del" title="حذف" onclick="this.closest('tr').remove()"><i class="fas fa-trash"></i></span></td></tr>`).join('');
+  $('iTbl').querySelectorAll('input').forEach(x => { x.style.background = 'rgba(0,0,0,.6)'; x.style.border = '1px solid #333'; x.style.borderRadius = '8px'; x.style.padding = '6px 8px'; x.style.color = '#fff'; });
+}
+function addCat() { ITEMS = readItems().concat([{ id: 'c' + Date.now().toString(36), name: 'صنف جديد', sizes: [], price: 0, company: '' }]); renderItems(); }
+function readItems() {
+  return [...$('iTbl').tBodies[0].rows].map(tr => { const o = ITEMS[+tr.dataset.i] || { id: 'c' + Date.now().toString(36) + tr.rowIndex };
+    return { id: o.id, name: tr.querySelector('.i-name').value.trim() || o.name, sizes: tr.querySelector('.i-sizes').value.split(/[,،\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean), price: n0(tr.querySelector('.i-price').value), company: tr.querySelector('.i-co').value.trim() }; });
+}
+async function saveItems() {
+  const list = readItems();
+  const used = new Set(MOVES.map(m => String(m.item || '').split('|')[0]).filter(Boolean));
+  const gone_ = [...used].filter(id => !list.some(i => i.id === id));
+  if (gone_.length) return Ops.toast('مينفعش تمسح صنف ليه حركات: ' + gone_.map(id => (ITEMS.find(i => i.id === id) || { name: id }).name).join('، '), 'error');
+  try { await Store.request('PUT', '/api/data/stockItems', { value: list }); Ops.toast('اتحفظت الأصناف'); await reload(); renderItems(); }
+  catch (e) { Ops.toast(e.message, 'error'); }
+}
+
+/* ---------- استيراد رصيد البداية ---------- */
+let IMP = null;
+function openImport() { IMP = null; $('impPick').textContent = 'اختيار الملف'; $('impPrev').classList.remove('show'); $('impErr').textContent = ''; $('impGo').disabled = true; $('impFile').value = ''; Ops.openModal('impModal'); }
+async function pickImport(f) {
+  if (!f) return; $('impPick').textContent = f.name; $('impErr').textContent = ''; IMP = null; $('impGo').disabled = true;
+  try {
+    const book = await Ops.readBook(f);
+    const NEED = { id: ['الكود', 'كود', 'كود المندوب', 'الايدي', 'الايدى', 'الإيدي', 'id', 'rider id', 'rider_id'], paid: ['دفع', 'مدفوع', 'المدفوع', 'paid'], recv: ['قيمة المستلم', 'المستلم', 'received'], ret: ['المرتجع', 'مرتجع', 'returned'] };
+    let best = null;
+    book.forEach(s => { const h = Ops.findHeader(s.rows, NEED, ['id']); if (h && ('paid' in h.map || 'recv' in h.map) && (!best || s.rows.length > best.s.rows.length)) best = { s, h }; });
+    if (!best) throw new Error('مش لاقي جدول فيه «الكود» و«دفع» — اتأكد إنه شيت العهدة (تاب المناديب).');
+    const { s, h } = best, M = h.map, rows = [];
+    let unknown = 0;
+    s.rows.slice(h.hdr + 1).forEach(r => {
+      const id = Ops.idOf(r[M.id]); if (!/^\d{3,}$/.test(id)) return;
+      const o = { id, paid: 'paid' in M ? n0(r[M.paid]) : 0, recv: 'recv' in M ? n0(r[M.recv]) : 0, ret: 'ret' in M ? n0(r[M.ret]) : 0 };
+      if (!o.paid && !o.recv && !o.ret) return;
+      if (!Ops.courier(id)) unknown++;
+      rows.push(o);
+    });
+    if (!rows.length) throw new Error('مفيش أرقام في الملف');
+    IMP = rows;
+    const sum = k => rows.reduce((a, r) => a + r[k], 0);
+    $('impPrev').innerHTML = `من تاب «${esc(s.name)}»: <b>${fmt(rows.length)}</b> مندوب · مدفوع <b>${money(sum('paid'))}</b> ج${sum('recv') ? ' · مستلم ' + money(sum('recv')) : ''}${sum('ret') ? ' · مرتجع ' + money(sum('ret')) : ''}`
+      + (unknown ? `<br><span style="color:#f59e0b">${unknown} كود مش متسجل في إدارة طلبات — هيتسجلوا برضه وهيظهروا «مش متسجل».</span>` : '')
+      + (MOVES.some(m => m.op) ? '<br>رصيد البداية القديم هيتمسح ويتبدّل بده.' : '');
+    $('impPrev').classList.add('show'); $('impGo').disabled = false;
+  } catch (e) { $('impErr').textContent = e.message; }
+}
+async function doImport() {
+  if (!IMP) return; $('impGo').disabled = true;
+  const by = Ops.me.fullName || Ops.me.username, at = new Date().toISOString(), d = Ops.today(), note = 'رصيد بداية (من شيت العهدة)';
+  const add = [];
+  IMP.forEach(r => {
+    const c = Ops.courier(r.id), u = c ? Ops.unitOf(c) : { key: '', label: '' };
+    const b = { d, by, at, note, op: 1, cid: r.id, unit: u.key, unitName: u.label };
+    if (r.recv) add.push({ ...b, id: Ops.newId('o'), type: 'openRecv', amount: r.recv });
+    if (r.ret) add.push({ ...b, id: Ops.newId('o'), type: 'openRet', amount: r.ret });
+    if (r.paid > 0) add.push({ ...b, id: Ops.newId('o'), type: 'pay', amount: r.paid });
+    if (r.paid < 0) add.push({ ...b, id: Ops.newId('o'), type: 'refund', amount: -r.paid });
+  });
+  try {
+    await saveMoves(list => list.filter(m => !m.op).concat(add));
+    closeModals(); Ops.toast(`اتسجل رصيد البداية لـ ${fmt(IMP.length)} مندوب`); await reload();
+  } catch (e) { $('impErr').textContent = e.message; $('impGo').disabled = false; }
+}
+
+/* ---------- تصدير ---------- */
+function exportAll() {
+  const list = filtered(), U = unitsTable(list), W = whRows();
+  const t = `العهدة — ${Ops.fullDate(Ops.today())}`;
+  Ops.exportXL('العهدة والمخزن ' + Ops.today(), [
+    { name: 'عهدة المشرفين', rows: [[t], ['المشرف', 'المدير', 'عهدة المشرف', 'مناديب', 'استلام المناديب', 'مدفوع', 'المتبقي على المناديب', 'إجمالي العهدة', 'منقطعين وعليهم', 'مبلغهم']].concat(U.map(r => [r.label, r.mgr, +r.sup.toFixed(2), r.n, +r.recv.toFixed(2), +r.paid.toFixed(2), +r.rem.toFixed(2), +r.total.toFixed(2), r.gone, +r.goneAmt.toFixed(2)])) },
+    { name: 'المناديب', rows: [[t], ['المندوب', 'الكود', 'المشرف', 'الحالة', 'معاه إيه', 'قيمة المستلم', 'المرتجع', 'دفع', 'عليه', 'آخر يوم عمل', 'الانقطاع (يوم)', 'تنبيه']].concat(list.map(x => [x.c ? x.c.name : '', String(x.id), x.unit.label, x.left ? 'اقاله' : 'شغال', x.heldTxt, +x.recv.toFixed(2), +x.ret.toFixed(2), +x.paid.toFixed(2), +x.rem.toFixed(2), x.lw, x.gapD == null ? '' : x.gapD, gone(x) ? 'منقطع وعليه' : ''])) },
+    { name: 'رصيد المخزن', rows: [[t], ['الصنف', 'الشركة', 'وارد', 'صرف', 'مرتجع للمخزن', 'مرتجع للشركة', 'في المخزن', 'قيمته', 'مع المشرفين', 'مع المناديب']].concat(W.map(r => [r.lbl, r.comp, r.in, r.out, r.back, r.co, r.inS, +r.val.toFixed(2), r.sup, r.cour])) },
+    { name: 'الحركات', rows: [[t], ['التاريخ', 'الحركة', 'الصنف', 'الكمية', 'القيمة', 'المندوب', 'الكود', 'المشرف', 'ملاحظة', 'سجّلها']].concat(MOVES.map(m => [m.d, TLBL[m.type] || m.type, m.item ? itemLbl(m.item) : '', m.qty || '', +mval(m).toFixed(2), m.cid ? (Ops.courier(m.cid) || {}).name || '' : '', m.cid || '', m.unitName || '', m.note || '', m.by || ''])) }]);
+}
+
+</script>
+</body>
+</html>

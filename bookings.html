@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* v24: من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="أباتشي">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/favicon.png">
+<title>إدارة الحجوزات — إدارة شركة طلبات - شركة أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="ops.css">
+<link rel="stylesheet" href="compact.css">
+<script src="compact.js" defer></script>
+</head>
+<body>
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark"><img src="./assets/apache.png" alt="APACHE" onerror="this.style.display='none'"></div>
+    <div><h1>APACHE</h1><small>إدارة شركة طلبات - شركة أباتشي</small></div>
+  </div>
+  <div class="nav-label">القائمة الرئيسية</div>
+  <a href="./dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>لوحة التحكم</span></a>
+  <div class="nav-label">طلبات</div>
+  <a href="./couriers.html" class="nav-item"><i class="fas fa-sitemap"></i><span>إدارة طلبات</span></a>
+  <a href="./shifts.html" class="nav-item"><i class="fas fa-file-lines"></i><span>سحبة طلبات</span></a>
+  <div class="nav-label">الأهداف والأداء</div>
+  <a href="./supervisors.html" class="nav-item v-ok"><i class="fas fa-ranking-star"></i><span>الأداء</span></a>
+  <a href="./month-targets.html" class="nav-item"><i class="fas fa-bullseye"></i><span>التارجت الشهري</span></a>
+  <div class="nav-label">الحجوزات والعهدة</div>
+  <a href="./bookings.html" class="nav-item active v-ok"><i class="fas fa-calendar-check"></i><span>إدارة الحجوزات</span></a>
+  <a href="./custody.html" class="nav-item v-ok"><i class="fas fa-boxes-stacked"></i><span>العهدة والمخزن</span></a>
+  <a href="./wallets.html" class="nav-item v-ok"><i class="fas fa-wallet"></i><span>المحافظ الإلكترونية</span></a>
+  <div class="nav-label">النظام</div>
+  <a href="./settings.html" class="nav-item v-ok"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+  <a href="./index.html" class="nav-item v-ok" onclick="logout(event)"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="user-avatar" id="avatarTxt">—</div>
+      <div style="flex:1;min-width:0;"><div class="u-name" id="userName">—</div><div class="u-role" id="userRole">—</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>إدارة الحجوزات</h2><p id="subTitle">حجز المناديب لكل مشرف ومكتب من السحبة — مرجع وانت بتحط التارجت</p></div>
+    <div class="topbar-spacer"></div>
+    <div class="toolbar"><button class="btn btn-ghost btn-sm" onclick="exportBk()" data-s="إكسيل"><i class="fas fa-file-excel"></i> تصدير إكسيل</button></div>
+  </header>
+
+  <main class="content"><div class="wrap">
+    <div class="card" style="padding:14px 16px">
+      <div class="fbar">
+        <div class="f w2"><label>اليوم</label><select id="fDay"></select></div>
+        <div class="f"><label>ساعات المندوب في اليوم</label><input id="fHrs" type="number" min="1" max="24" step="0.5" class="n" value="8"></div>
+        <div class="f"><label>نسبة الإجازات (%)</label><input id="fLeave" type="number" min="0" max="90" step="1" class="n" value="20"></div>
+        <div class="f s"><label>بحث</label><input id="fQ" placeholder="اسم مشرف / مكتب / مدير..." autocomplete="off"></div>
+      </div>
+      <div class="meta-line" id="meta"></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="explain" id="kpiNote"><i class="fas fa-circle-info"></i></div>
+    <nav class="tabs" id="tabs">
+      <div class="tab on" data-t="unit"><i class="fas fa-user-tie"></i> لكل مشرف ومكتب</div>
+      <div class="tab" data-t="hub"><i class="fas fa-building"></i> لكل مقر</div>
+    </nav>
+    <div class="card" style="padding:12px">
+      <div class="sec-h"><h3><span class="bar"></span><span id="tblTitle">الحجز لكل مشرف (اضغط على المشرف لمناديبه)</span></h3></div>
+      <div class="tbl-wrap"><table class="t" id="tbl"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <div class="explain"><i class="fas fa-circle-info"></i><b>الحاجز</b> = المندوب اللي ليه ساعات محجوزة (Planned) في السحبة في اليوم ده. <b>المطلوب</b> = عدد المناديب × ساعات اليوم.
+        <b>بعد خصم الإجازات</b> = المطلوب ناقص نسبة الإجازات — ده الرقم اللي تقدر تبني عليه التارجت.</div>
+    </div>
+    <div class="card empty" id="loading"><i class="fas fa-spinner fa-spin"></i>جاري التحميل...</div>
+
+<div class="modal" id="unitModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box wide" id="unitBox"></div>
+</div>
+
+  </div></main>
+</div>
+
+<div class="modal" id="confirmModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box" style="max-width:420px;text-align:center;border-top-color:var(--apache-red)">
+    <h4 style="justify-content:center"><i class="fas fa-triangle-exclamation" style="color:var(--apache-red-light)"></i> <span id="cTitle">تأكيد</span></h4>
+    <p id="cText" style="color:#aaa;font-size:.85rem;line-height:1.8"></p>
+    <div class="modal-actions" style="justify-content:center"><button class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button class="btn btn-danger" id="cBtn">تأكيد</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="chat.js" defer></script>
+<script src="ops.js"></script>
+<script>
+const { $, esc, fmt, pct, bar } = Ops;
+let ROWS = [], VIEW = [], TAB = 'unit', DAYS = [];
+const LS = k => { try { return localStorage.getItem('apache_bk_' + k); } catch (e) { return null; } };
+const LSset = (k, v) => { try { localStorage.setItem('apache_bk_' + k, v); } catch (e) { } };
+
+(async function init() {
+  if (!await Ops.boot()) return;
+  try {
+    const D = await Ops.load([]);
+    const ds = (D.dates || []).slice().sort().reverse();
+    if (!ds.length) { $('loading').innerHTML = '<i class="fas fa-file-circle-xmark"></i>لسه مفيش سحبة مرفوعة — ارفع السحبة الأول من «سحبة طلبات».'; return; }
+    $('fDay').innerHTML = ds.slice(0, 31).map(d => `<option value="${d}">${Ops.fullDate(d)}</option>`).join('') + (ds.length > 1 ? `<option value="avg7">متوسط آخر ${Math.min(7, ds.length)} أيام</option>` : '');
+    if (LS('h')) $('fHrs').value = LS('h');
+    if (LS('l')) $('fLeave').value = LS('l');
+    $('fDay').onchange = loadDay;
+    $('fHrs').oninput = () => { LSset('h', $('fHrs').value); render(); };
+    $('fLeave').oninput = () => { LSset('l', $('fLeave').value); render(); };
+    $('fQ').oninput = render;
+    document.querySelectorAll('#tabs .tab').forEach(t => t.onclick = () => { TAB = t.dataset.t; document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('on', x === t)); render(); });
+    await loadDay();
+  } catch (e) { $('loading').innerHTML = '<i class="fas fa-triangle-exclamation"></i>' + esc(e.message); }
+})();
+
+async function loadDay() {
+  $('loading').style.display = ''; $('loading').innerHTML = '<i class="fas fa-spinner fa-spin"></i>جاري التحميل...';
+  const v = $('fDay').value, ds = (Ops.data.dates || []).slice().sort();
+  DAYS = v === 'avg7' ? ds.slice(-7) : [v];
+  const D = await Ops.load(['rows'], { from: DAYS[0], to: DAYS[DAYS.length - 1] });
+  const cols = D.cols || [], ci = k => cols.indexOf(k), iD = ci('date'), iI = ci('id'), iP = ci('planned'), iW = ci('worked');
+  // لكل مندوب: محجوز/اشتغل في كل يوم
+  const per = new Map();
+  (D.rows || []).forEach(r => {
+    const id = String(r[iI]).trim(), d = String(r[iD]).slice(0, 10);
+    if (!DAYS.includes(d)) return;
+    const o = per.get(id) || per.set(id, { days: {}, planned: 0, worked: 0 }).get(id);
+    const x = o.days[d] || (o.days[d] = { p: 0, w: 0 });
+    x.p += +r[iP] > 0 ? +r[iP] : 0; x.w += +r[iW] > 0 ? +r[iW] : 0;
+  });
+  per.forEach(o => { Object.values(o.days).forEach(x => { o.planned += x.p; o.worked += x.w; }); o.bDays = Object.values(o.days).filter(x => x.p > 0).length; o.wDays = Object.values(o.days).filter(x => x.w > 0).length; });
+  ROWS = []; const units = new Map();
+  const unitRow = (u, c) => units.get(u.key || '-') || units.set(u.key || '-', { key: u.key || '-', label: u.label, mgr: Ops.managerOf(c), hub: (c && c.hub) || '', cs: [] }).get(u.key || '-');
+  (D.couriers || []).forEach(c => {
+    const b = per.get(String(c.id)) || null;
+    const left = Ops.isLeft(c);
+    if (left && !b) return;   // المقال اللي محجزش مش بيتحسب
+    const u = Ops.unitOf(c), row = unitRow(u, c);
+    row.cs.push({ c, b, left });
+    if (!row.mgr) row.mgr = Ops.managerOf(c);
+  });
+  // المشرفين اللي ملهمش مناديب شغالين بيظهروا برضه (بصفر)
+  Ops.allUnits().forEach(u => { if (!units.has(u.key)) units.set(u.key, { key: u.key, label: u.label, mgr: '', hub: u.hub, cs: [] }); });
+  const unknown = [...per.keys()].filter(id => !Ops.courier(id) && per.get(id).planned > 0);
+  ROWS = [...units.values()];
+  ROWS.unknown = unknown;
+  $('loading').style.display = 'none';
+  render();
+}
+
+function calc(r) {
+  const H = Math.max(0, +$('fHrs').value || 0), L = Math.min(90, Math.max(0, +$('fLeave').value || 0)) / 100, nd = DAYS.length || 1;
+  const n = r.cs.length;
+  let booked = 0, bh = 0, wh = 0, worked = 0;
+  r.cs.forEach(x => { if (x.b) { booked += x.b.bDays / nd; bh += x.b.planned / nd; wh += x.b.worked / nd; worked += x.b.wDays / nd; } });
+  const req = n * H, after = req * (1 - L);
+  return { n, booked, notBooked: Math.max(0, n - booked), pB: n ? booked / n : null, bh, ubh: Math.max(0, req - bh), req, pBh: req ? bh / req : null, pU: req ? Math.max(0, 1 - bh / req) : null, after, pAfter: after ? bh / after : null, wh, worked };
+}
+function groupHub(rows) {
+  const m = new Map();
+  rows.forEach(r => { r.cs.forEach(x => { const k = x.c.hub || 'بدون مقر', g = m.get(k) || m.set(k, { key: 'h:' + k, label: k, mgr: Ops.managerOf(x.c), cs: [] }).get(k); g.cs.push(x); }); });
+  return [...m.values()];
+}
+const fx = v => fmt(v, v % 1 ? 1 : 0);
+function render() {
+  if (!ROWS) return;
+  const q = Ops.nkey($('fQ').value);
+  const base = TAB === 'hub' ? groupHub(ROWS) : ROWS;
+  VIEW = base.map(r => ({ ...r, k: calc(r) })).filter(r => r.k.n > 0 || r.k.booked > 0 || TAB === 'unit')
+    .filter(r => !q || Ops.nkey(r.label + ' ' + r.mgr).includes(q))
+    .sort((a, b) => b.k.n - a.k.n || a.label.localeCompare(b.label, 'ar'));
+  if (TAB === 'unit') VIEW = VIEW.filter(r => r.k.n > 0 || !q);   // المشرف الفاضي بيبان في الآخر
+  const T = calc({ cs: ROWS.flatMap(r => r.cs) });
+  const avg = DAYS.length > 1;
+  $('meta').innerHTML = `${avg ? `متوسط اليوم من <b>${Ops.fullDate(DAYS[0])}</b> لـ <b>${Ops.fullDate(DAYS[DAYS.length - 1])}</b>` : `يوم <b>${Ops.fullDate(DAYS[0])}</b>`} · المناديب = الشغالين في «إدارة طلبات»${Ops.data.viewer ? ' تحتك' : ''} + أي مقال حجز`
+    + (ROWS.unknown && ROWS.unknown.length && !Ops.data.viewer ? ` · <span style="color:#f59e0b">${ROWS.unknown.length} إيدي حاجز ومش متسجل في إدارة طلبات</span>` : '');
+  const K = (l, v, s, cls) => `<div class="kpi"><div class="l">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s || ''}</div></div>`;
+  $('kpis').innerHTML = K('المناديب', fmt(T.n), 'شغالين تحت المشرفين والمكاتب')
+    + K('حاجزين', fx(T.booked), pct(T.pB) + ' من المناديب', T.pB >= .8 ? 'pos' : T.pB < .6 ? 'neg' : 'y')
+    + K('مش حاجزين', fx(T.notBooked), pct(T.n ? T.notBooked / T.n : null) + ' من المناديب', 'neg')
+    + K('ساعات محجوزة', fx(T.bh), 'نسبة المحجوز ' + pct(T.pBh), 'y')
+    + K('الساعات المطلوبة', fx(T.req), 'غير محجوز ' + fx(T.ubh) + ' س')
+    + K('بعد خصم الإجازات', fx(T.after), 'المحجوز منه ' + pct(T.pAfter), T.pAfter >= 1 ? 'pos' : '');
+  const worst = VIEW.filter(r => r.k.n >= 3 && r.k.pB != null).sort((a, b) => a.k.pB - b.k.pB)[0];
+  $('kpiNote').innerHTML = `<i class="fas fa-circle-info"></i>من كل ${fmt(T.n)} مندوب، ${fx(T.booked)} بس حاجزين (${pct(T.pB)}). المحجوز ${fx(T.bh)} ساعة من ${fx(T.req)} مطلوبة`
+    + `، ولو شلنا ${fmt(+$('fLeave').value || 0)}% إجازات يبقى المطلوب ${fx(T.after)} ساعة والمحجوز مغطي منه ${pct(T.pAfter)}.`
+    + (worst ? ` أقل حد في الحجز: <b>${esc(worst.label)}</b> (${pct(worst.k.pB)} من مناديبه حاجزين) — محتاج متابعة.` : '');
+  $('tblTitle').textContent = TAB === 'hub' ? 'الحجز لكل مقر (اضغط على المقر لمناديبه)' : 'الحجز لكل مشرف (اضغط على المشرف لمناديبه)';
+  const lbl = TAB === 'hub' ? 'المقر' : 'المشرف';
+  $('tbl').tHead.innerHTML = `<tr><th>${lbl}</th><th>المدير</th><th>مناديب</th><th>حاجزين</th><th>مش حاجزين</th><th>نسبة المناديب الحاجزين</th><th>ساعات محجوزة</th><th>ساعات غير محجوزة</th><th>الساعات المطلوبة</th><th>نسبة المحجوز</th><th>نسبة غير المحجوز</th><th>المطلوب بعد خصم ${fmt(+$('fLeave').value || 0)}% إجازات</th><th>نسبة المحجوز منه</th></tr>`;
+  const tr = (r, i) => { const k = r.k; return `<tr class="row" onclick="openUnit(${i})"><td class="nm">${esc(r.label)}<span class="mpct ${k.pB >= .8 ? 'g' : k.pB < .6 ? 'r' : 'y'}">${pct(k.pB)}</span></td><td class="mut wrap">${esc(r.mgr || '—')}</td>
+    <td>${fmt(k.n)}</td><td class="pos">${fx(k.booked)}</td><td class="${k.notBooked > 0 ? 'neg' : ''}">${fx(k.notBooked)}</td><td>${pct(k.pB)}${bar(k.pB, k.pB >= .8)}</td>
+    <td>${fx(k.bh)}</td><td>${fx(k.ubh)}</td><td>${fx(k.req)}</td><td>${pct(k.pBh)}</td><td>${pct(k.pU)}</td><td><b>${fx(k.after)}</b></td><td>${pct(k.pAfter)}${bar(k.pAfter, k.pAfter >= 1)}</td></tr>`; };
+  $('tbl').tBodies[0].innerHTML = VIEW.length ? VIEW.map(tr).join('') : `<tr><td colspan="13" class="empty">مفيش نتايج</td></tr>`;
+  $('tbl').tFoot.innerHTML = `<tr><td class="nm">الإجمالي</td><td></td><td>${fmt(T.n)}</td><td>${fx(T.booked)}</td><td>${fx(T.notBooked)}</td><td>${pct(T.pB)}</td><td>${fx(T.bh)}</td><td>${fx(T.ubh)}</td><td>${fx(T.req)}</td><td>${pct(T.pBh)}</td><td>${pct(T.pU)}</td><td>${fx(T.after)}</td><td>${pct(T.pAfter)}</td></tr>`;
+}
+
+let MF = 'all', MI = -1;
+function openUnit(i) { MI = i; MF = 'all'; drawUnit(); Ops.openModal('unitModal'); }
+function drawUnit() {
+  const r = VIEW[MI]; if (!r) return;
+  const k = r.k, nd = DAYS.length;
+  const st = x => {
+    const b = x.b, bk = b && b.planned > 0, wk = b && b.worked > 0;
+    if (bk && wk) return ['bw', '<span class="chip g">حاجز واشتغل</span>'];
+    if (bk) return ['bn', '<span class="chip r">حاجز ومنزلش</span>'];
+    if (wk) return ['wn', '<span class="chip b">اشتغل من غير حجز</span>'];
+    return ['nb', '<span class="chip">مش حاجز</span>'];
+  };
+  const list = r.cs.map(x => ({ x, s: st(x) })).sort((a, b) => (b.x.b ? b.x.b.planned : 0) - (a.x.b ? a.x.b.planned : 0));
+  const cnt = t => list.filter(o => o.s[0] === t).length;
+  const F = [['all', 'الكل', list.length], ['bw', 'حاجز واشتغل', cnt('bw')], ['bn', 'حاجز ومنزلش', cnt('bn')], ['nb', 'مش حاجز', cnt('nb')], ['wn', 'اشتغل من غير حجز', cnt('wn')]];
+  const shown = list.filter(o => MF === 'all' || o.s[0] === MF);
+  $('unitBox').innerHTML = `<h4><i class="fas fa-user-tie" style="color:var(--apache-yellow)"></i> ${esc(r.label)} <small style="color:#888;font-size:.72rem;font-weight:700">${esc(r.mgr || '')}</small></h4>
+    <div class="kpis k4" style="margin-bottom:10px">
+      <div class="kpi"><div class="l">مناديب</div><div class="v">${fmt(k.n)}</div><div class="s">حاجزين ${fx(k.booked)} (${pct(k.pB)})</div></div>
+      <div class="kpi"><div class="l">ساعات محجوزة</div><div class="v y">${fx(k.bh)}</div><div class="s">من ${fx(k.req)} مطلوبة</div></div>
+      <div class="kpi"><div class="l">اشتغلوا فعلاً</div><div class="v pos">${fx(k.worked)}</div><div class="s">${fx(k.wh)} ساعة فعلية</div></div>
+      <div class="kpi"><div class="l">بعد خصم الإجازات</div><div class="v">${fx(k.after)}</div><div class="s">المحجوز منه ${pct(k.pAfter)}</div></div>
+    </div>
+    <nav class="tabs" style="margin-bottom:10px">${F.map(f => `<div class="tab ${MF === f[0] ? 'on' : ''}" onclick="MF='${f[0]}';drawUnit()">${f[1]} <span class="n">${f[2]}</span></div>`).join('')}</nav>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>#</th><th>المندوب</th><th>الكود</th><th>الحالة</th><th>المركبة</th><th>ساعات محجوزة${nd > 1 ? ' (متوسط)' : ''}</th><th>ساعات فعلية${nd > 1 ? ' (متوسط)' : ''}</th><th>الحجز</th></tr></thead>
+    <tbody>${shown.map((o, i) => { const c = o.x.c, b = o.x.b; return `<tr><td class="mut">${i + 1}</td><td class="nm">${esc(c.name || '—')}</td><td class="mut">${esc(c.id)}</td><td>${o.x.left ? '<span class="chip r">اقاله</span>' : '<span class="chip g">شغال</span>'}</td><td class="mut">${esc(c.vehicle || '—')}</td><td>${b ? fx(b.planned / nd) : '0'}</td><td>${b ? fx(b.worked / nd) : '0'}</td><td>${o.s[1]}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">مفيش</td></tr>'}</tbody></table></div>
+    <div class="explain"><i class="fas fa-circle-info"></i>«حاجز ومنزلش» = حجز ساعات ومشتغلش — دول أول ناس تكلمهم. «مش حاجز» = شغال عندنا ومحجزش خالص في اليوم ده.</div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="exportUnit()"><i class="fas fa-file-excel"></i> تصدير</button><button class="btn btn-primary" onclick="closeModals()">تمام</button></div>`;
+}
+function exportUnit() {
+  const r = VIEW[MI]; if (!r) return; const nd = DAYS.length;
+  const rows = [[`مناديب ${r.label} — حجز ${DAYS.length > 1 ? 'متوسط ' + DAYS[0] + ' لـ ' + DAYS[DAYS.length - 1] : DAYS[0]}`], ['المندوب', 'الكود', 'الحالة', 'المركبة', 'ساعات محجوزة', 'ساعات فعلية', 'حاجز؟']]
+    .concat(r.cs.map(x => [x.c.name || '', String(x.c.id), x.left ? 'اقاله' : 'شغال', x.c.vehicle || '', x.b ? +(x.b.planned / nd).toFixed(2) : 0, x.b ? +(x.b.worked / nd).toFixed(2) : 0, x.b && x.b.planned > 0 ? 'حاجز' : 'مش حاجز']));
+  Ops.exportXL('حجز ' + r.label, [{ name: 'المناديب', rows }]);
+}
+function exportBk() {
+  const L = +$('fLeave').value || 0;
+  const H = ['المشرف', 'المدير', 'مناديب', 'حاجزين', 'مش حاجزين', 'نسبة المناديب الحاجزين', 'ساعات محجوزة', 'ساعات غير محجوزة', 'الساعات المطلوبة', 'نسبة المحجوز', 'نسبة غير المحجوز', `المطلوب بعد خصم ${L}% إجازات`, 'نسبة المحجوز منه'];
+  const p = v => v == null ? '' : Math.round(v * 1000) / 10 + '%', r1 = v => Math.round(v * 10) / 10;
+  const rows = [[`الحجوزات — ${DAYS.length > 1 ? 'متوسط ' + DAYS[0] + ' لـ ' + DAYS[DAYS.length - 1] : DAYS[0]}`], H]
+    .concat(VIEW.map(r => { const k = r.k; return [r.label, r.mgr || '', k.n, r1(k.booked), r1(k.notBooked), p(k.pB), r1(k.bh), r1(k.ubh), r1(k.req), p(k.pBh), p(k.pU), r1(k.after), p(k.pAfter)]; }));
+  Ops.exportXL('إدارة الحجوزات ' + (DAYS[DAYS.length - 1] || ''), [{ name: 'الحجوزات', rows }]);
+}
+
+</script>
+</body>
+</html>

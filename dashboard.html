@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* v24: من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<!-- v21: أبلكيشن على الموبايل (PWA) -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="أباتشي">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/favicon.png">
+<title>لوحة التحكم — إدارة شركة طلبات - شركة أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --apache-yellow:#FFC72C;
+  --apache-yellow-dark:#E0A800;
+  --apache-red:#D22630;
+  --apache-red-light:#FF1A1A;
+  --apache-black:#000000;
+  --apache-dark:#0f0f0f;
+  --apache-gray:#141414;
+  --apache-border:#262626;
+  --text-light:#ffffff;
+  --text-muted:#8a8a8a;
+  --line:#3a3a3a;
+  --green:#10b981;
+  --blue:#3b82f6;
+  --purple:#a855f7;
+  --sidebar-w:262px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;}
+html{scroll-behavior:smooth;}
+body{
+  background:#000;color:var(--text-light);min-height:100vh;
+  overflow-x:hidden;position:relative;
+}
+a{text-decoration:none;color:inherit;}
+button,input{font-family:inherit;outline:none;border:none;background:none;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:#0a0a0a;}
+::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--apache-yellow-dark);}
+
+/* ===== BACKGROUND ===== */
+.bg-mesh{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at center,#0d0d0d 0%,#000 100%);}
+.orb{position:absolute;border-radius:50%;filter:blur(110px);opacity:.22;animation:floatOrb 22s infinite alternate ease-in-out;}
+.orb-yellow{width:520px;height:520px;background:var(--apache-yellow);top:-15%;right:-8%;}
+.orb-red{width:560px;height:560px;background:var(--apache-red);bottom:-25%;left:-12%;animation-delay:-7s;}
+.orb-mix{width:400px;height:400px;background:#ff5e00;top:45%;right:35%;animation-delay:-13s;opacity:.15;}
+@keyframes floatOrb{
+  0%{transform:translate(0,0) scale(1);}
+  50%{transform:translate(-50px,70px) scale(1.12);}
+  100%{transform:translate(60px,-50px) scale(.9);}
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  position:fixed;top:0;right:0;bottom:0;width:var(--sidebar-w);z-index:200;
+  background:linear-gradient(180deg,rgba(14,14,14,.98),rgba(4,4,4,.99));
+  border-left:1px solid var(--apache-border);
+  display:flex;flex-direction:column;padding:20px 14px;
+  transition:transform .35s cubic-bezier(.16,1,.3,1);
+}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 6px 20px;border-bottom:1px solid var(--apache-border);margin-bottom:16px;}
+.brand-mark{
+  width:46px;height:46px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(255,199,44,.18),rgba(210,38,48,.12));
+  border:1px solid rgba(255,199,44,.35);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.brand-mark img{width:36px;height:36px;object-fit:contain;}
+.brand-mark span{
+  font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:900;
+  color:var(--apache-yellow);display:none;align-items:center;justify-content:center;
+}
+.sidebar-brand h1{font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:2.5px;color:#fff;line-height:1.3;}
+.sidebar-brand small{display:block;font-family:'Cairo',sans-serif;font-size:.62rem;letter-spacing:0;color:var(--apache-red-light);font-weight:800;margin-top:2px;}
+
+.nav-label{font-size:.62rem;font-weight:900;letter-spacing:1.5px;color:#555;padding:12px 12px 6px;text-transform:uppercase;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;
+  color:#b5b5b5;font-size:.87rem;font-weight:700;cursor:pointer;
+  transition:all .25s;margin-bottom:3px;position:relative;
+}
+.nav-item i{width:20px;text-align:center;font-size:.95rem;color:#6b6b6b;transition:all .25s;}
+.nav-item:hover{background:rgba(255,255,255,.045);color:#fff;}
+.nav-item:hover i{color:var(--apache-yellow);}
+.nav-item.active{
+  background:linear-gradient(270deg,rgba(255,199,44,.16),rgba(255,199,44,.02));
+  color:var(--apache-yellow);
+}
+.nav-item.active i{color:var(--apache-yellow);}
+.nav-item.active::before{
+  content:'';position:absolute;right:0;top:18%;bottom:18%;width:3px;
+  border-radius:3px;background:var(--apache-yellow);box-shadow:0 0 10px var(--apache-yellow);
+}
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--apache-border);}
+.user-chip{
+  display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;
+  background:rgba(255,255,255,.03);border:1px solid var(--apache-border);
+}
+.user-avatar{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;color:#000;font-size:.85rem;
+}
+.user-chip .u-name{font-size:.78rem;font-weight:800;color:#fff;line-height:1.2;}
+.user-chip .u-role{font-size:.65rem;color:var(--text-muted);}
+
+/* ===== MAIN ===== */
+.main{margin-right:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{
+  position:sticky;top:0;z-index:120;
+  display:flex;align-items:center;gap:16px;padding:14px 26px;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--apache-border);
+}
+.burger{
+  display:none;width:40px;height:40px;border-radius:11px;
+  background:rgba(255,255,255,.04);border:1px solid var(--apache-border);
+  color:#fff;font-size:1rem;cursor:pointer;align-items:center;justify-content:center;
+}
+.page-title h2{font-family:'Orbitron','Cairo',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:.5px;}
+.page-title p{font-size:.72rem;color:var(--text-muted);margin-top:1px;}
+.topbar-spacer{flex:1;}
+.icon-btn{
+  width:40px;height:40px;border-radius:11px;
+  background:rgba(255,255,255,.04);border:1px solid var(--apache-border);
+  color:#bdbdbd;font-size:.95rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.25s;
+}
+.icon-btn:hover{color:var(--apache-yellow);border-color:rgba(255,199,44,.4);}
+
+/* ===== CONTENT ===== */
+.content{padding:26px;flex:1;}
+.section{margin-bottom:34px;}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.section-head h3{
+  font-size:1rem;font-weight:900;display:flex;align-items:center;gap:9px;
+}
+.section-head h3 .bar{width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,var(--apache-yellow),var(--apache-red));}
+.section-head .hint{font-size:.74rem;color:var(--text-muted);}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;}
+.kpi{
+  position:relative;overflow:hidden;border-radius:18px;padding:18px;
+  background:linear-gradient(160deg,rgba(20,20,20,.95),rgba(8,8,8,.95));
+  border:1px solid var(--apache-border);transition:.32s;
+}
+.kpi:hover{transform:translateY(-4px);border-color:rgba(255,199,44,.4);box-shadow:0 18px 45px rgba(0,0,0,.65);}
+.kpi::after{
+  content:'';position:absolute;top:-40px;left:-40px;width:140px;height:140px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent),transparent 70%);opacity:.16;pointer-events:none;
+}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.kpi-icon{
+  width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:.95rem;background:color-mix(in srgb,var(--accent) 16%,transparent);
+  color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+}
+.kpi-value{font-family:'Orbitron','Cairo',sans-serif;font-size:1.5rem;font-weight:900;color:#fff;line-height:1;letter-spacing:.5px;}
+.kpi-value small{font-family:'Cairo',sans-serif;font-size:.68rem;color:var(--text-muted);font-weight:700;margin-right:4px;}
+.kpi-label{font-size:.78rem;color:var(--text-muted);font-weight:700;margin-top:7px;}
+.kpi-pending{
+  font-size:.68rem;color:#555;font-weight:700;margin-top:4px;
+  display:flex;align-items:center;gap:4px;
+}
+.kpi-pending i{font-size:.55rem;}
+
+/* PANELS */
+.charts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+.panel{
+  background:linear-gradient(160deg,rgba(18,18,18,.95),rgba(7,7,7,.95));
+  border:1px solid var(--apache-border);border-radius:18px;padding:20px;
+  transition:.3s;
+}
+.panel:hover{border-color:rgba(255,199,44,.22);}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;}
+.panel-head h3{font-size:.9rem;font-weight:900;display:flex;align-items:center;gap:8px;}
+.panel-head h3 i{color:var(--apache-yellow);font-size:.85rem;}
+.panel-head .tag{
+  font-size:.65rem;font-weight:800;color:var(--apache-yellow);
+  background:rgba(255,199,44,.1);border:1px solid rgba(255,199,44,.25);
+  padding:3px 10px;border-radius:20px;white-space:nowrap;
+}
+.chart-box{position:relative;height:250px;display:flex;align-items:center;justify-content:center;}
+.chart-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  text-align:center;padding:20px;
+}
+.chart-empty i{font-size:2rem;color:#333;}
+.chart-empty span{font-size:.75rem;color:#555;font-weight:700;line-height:1.6;}
+
+/* DISTRIBUTION */
+.dist-item{margin-bottom:16px;}
+.dist-item:last-child{margin-bottom:0;}
+.dist-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.dist-top .d-name{font-size:.83rem;font-weight:800;color:#e5e5e5;display:flex;align-items:center;gap:8px;}
+.dist-top .d-name .sq{width:9px;height:9px;border-radius:3px;background:var(--c);box-shadow:0 0 8px var(--c);}
+.dist-top .d-val{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text-muted);font-weight:700;}
+.dist-bar{height:8px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden;}
+.dist-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 45%,transparent));width:0;transition:width 1.2s cubic-bezier(.16,1,.3,1);}
+
+/* FOOTER */
+.footer{
+  padding:20px 26px;border-top:1px solid var(--apache-border);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  font-size:.72rem;color:#5c5c5c;
+}
+.footer strong{color:var(--apache-yellow);font-family:'Orbitron',sans-serif;letter-spacing:1px;}
+
+/* MOBILE OVERLAY */
+.sidebar-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+  z-index:190;display:none;
+}
+.sidebar-overlay.show{display:block;}
+
+@media(max-width:1180px){
+  .charts-grid{grid-template-columns:1fr;}
+}
+@media(max-width:1024px){
+  .sidebar{transform:translateX(100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-right:0;}
+  .burger{display:flex;}
+}
+@media(max-width:640px){
+  .content{padding:16px;}
+  .topbar{padding:12px 16px;gap:10px;}
+  .page-title p{display:none;}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .kpi{padding:14px;}
+  .kpi-value{font-size:1.15rem;}
+  .kpi-icon{width:34px;height:34px;font-size:.8rem;}
+}
+/* ===== CONSISTENCY ===== */
+.kpi-grid{grid-template-columns:repeat(3,1fr)}
+.kpi{display:flex;flex-direction:column}
+.kpi-pending{color:#6a6a6a}
+.panel{display:flex;flex-direction:column}
+.chart-box{flex:1;min-height:250px;width:100%}
+.charts-grid{align-items:stretch}
+.section-head{min-height:28px}
+.bars{width:100%;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.bars .dist-item{margin:0}
+.donut-wrap{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;width:100%}
+.donut{width:176px;height:176px;border-radius:50%;position:relative;flex-shrink:0}
+.donut::after{content:'';position:absolute;inset:26px;border-radius:50%;background:#0b0b0b}
+.donut-c{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-c b{font-family:'Orbitron',sans-serif;font-size:1.5rem}
+.donut-c small{font-size:.68rem;color:var(--text-muted);font-weight:700}
+.legend{display:flex;flex-direction:column;gap:10px;font-size:.8rem;font-weight:800}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:8px}
+.flow{width:100%;direction:ltr}
+.flow svg{width:100%;height:auto;display:block}
+.flow-leg{display:flex;gap:18px;justify-content:center;margin-top:6px;font-size:.74rem;font-weight:800}
+.flow-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px}
+@media(max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+
+.dist-fill.ok{background:linear-gradient(90deg,#10b981,rgba(16,185,129,.45))}
+.dist-fill.mid{background:linear-gradient(90deg,#FFC72C,rgba(255,199,44,.4))}
+.dist-fill.low{background:linear-gradient(90deg,#FF1A1A,rgba(255,26,26,.4))}
+.chart-box.tall{min-height:280px;align-items:stretch}
+.legend-line{display:flex;gap:18px;justify-content:center;margin-top:6px;font-size:.74rem;font-weight:800;direction:rtl}
+.legend-line i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-left:6px;vertical-align:middle}
+
+/* ---- شريط جانبي مصغّر: بيتعرض كله من غير سحب ---- */
+:root{--sidebar-w:200px}
+.sidebar{padding:10px 8px;overflow-y:auto;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar-brand{gap:9px;padding:0 4px 8px;margin-bottom:4px}
+.brand-mark{width:34px;height:34px;border-radius:10px}
+.brand-mark img{width:26px;height:26px}
+.brand-mark span{font-size:1rem}
+.sidebar-brand h1{font-size:.68rem;letter-spacing:2px}
+.sidebar-brand small{font-size:.56rem;margin-top:1px}
+.nav-label{font-size:.55rem;letter-spacing:1px;padding:8px 10px 3px}
+.nav-item{gap:9px;padding:6px 10px;border-radius:9px;font-size:.78rem;margin-bottom:1px}
+.nav-item i{width:16px;font-size:.82rem}
+.nav-item.active::before{top:22%;bottom:22%}
+.sidebar-foot{padding-top:8px}
+.user-chip{gap:8px;padding:6px 8px;border-radius:11px}
+.user-avatar{width:28px;height:28px;border-radius:8px;font-size:.7rem}
+.user-chip .u-name{font-size:.7rem}
+.user-chip .u-role{font-size:.58rem}
+@media(max-height:560px){.nav-label{display:none}.nav-item{padding:4px 10px}.sidebar-brand{padding-bottom:5px}}
+</style>
+<link rel="stylesheet" href="compact.css">
+<script src="compact.js" defer></script>
+</head>
+<body>
+
+<div class="bg-mesh">
+  <div class="orb orb-yellow"></div>
+  <div class="orb orb-red"></div>
+  <div class="orb orb-mix"></div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark">
+      <img src="./assets/apache.png" alt="APACHE" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <span>A</span>
+    </div>
+    <div>
+      <h1>APACHE</h1>
+      <small>إدارة شركة طلبات - شركة أباتشي</small>
+    </div>
+  </div>
+
+  <div class="nav-label">القائمة الرئيسية</div>
+  <a href="./dashboard.html" class="nav-item active">
+    <i class="fas fa-chart-pie"></i><span>لوحة التحكم</span>
+  </a>
+
+  <div class="nav-label">طلبات</div>
+  <a href="./couriers.html" class="nav-item"><i class="fas fa-sitemap"></i><span>إدارة طلبات</span></a>
+  <a href="./shifts.html" class="nav-item"><i class="fas fa-file-lines"></i><span>سحبة طلبات</span></a>
+
+  <div class="nav-label">الأهداف والأداء</div>
+  <a href="./supervisors.html" class="nav-item"><i class="fas fa-ranking-star"></i><span>الأداء</span></a>
+  <a href="./month-targets.html" class="nav-item"><i class="fas fa-bullseye"></i><span>التارجت الشهري</span></a>
+
+  <div class="nav-label">الحجوزات والعهدة</div>
+  <a href="./bookings.html" class="nav-item v-ok"><i class="fas fa-calendar-check"></i><span>إدارة الحجوزات</span></a>
+  <a href="./custody.html" class="nav-item v-ok"><i class="fas fa-boxes-stacked"></i><span>العهدة والمخزن</span></a>
+  <a href="./wallets.html" class="nav-item v-ok"><i class="fas fa-wallet"></i><span>المحافظ الإلكترونية</span></a>
+  <div class="nav-label">النظام</div>
+  <a href="./settings.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+  <a href="./index.html" class="nav-item" onclick="logout(event)"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="user-avatar" id="avatarTxt">—</div>
+      <div style="flex:1;min-width:0;">
+        <div class="u-name" id="userName">—</div>
+        <div class="u-role" id="userRole">—</div>
+      </div>
+      <i class="fas fa-chevron-left" style="color:#555;font-size:.7rem;"></i>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title">
+      <h2>لوحة التحكم</h2>
+      <p>نظرة شاملة على المناديب والمشرفين وتحقيق التارجت</p>
+    </div>
+    <div class="topbar-spacer"></div>
+    <button class="icon-btn" title="الإعدادات" onclick="location.href='./settings.html'"><i class="fas fa-gear"></i></button>
+  </header>
+
+  <main class="content">
+
+    <section class="section">
+      <div class="section-head">
+        <h3><span class="bar"></span> مؤشرات رئيسية</h3>
+        <span class="hint" id="todayDate"></span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi" style="--accent:#FFC72C">
+          <div class="kpi-top"><div class="kpi-icon"><i class="fas fa-motorcycle"></i></div></div>
+          <div class="kpi-value" id="kTotal">—</div>
+          <div class="kpi-label">إجمالي المناديب</div>
+          <div class="kpi-pending"><i class="fas fa-circle"></i> كل الحالات</div>
+        </div>
+        <div class="kpi" style="--accent:#10b981">
+          <div class="kpi-top"><div class="kpi-icon"><i class="fas fa-user-check"></i></div></div>
+          <div class="kpi-value" id="kActive">—</div>
+          <div class="kpi-label">مناديب شغالين</div>
+          <div class="kpi-pending"><i class="fas fa-circle"></i> <span id="kActiveSub">من إجمالي المناديب</span></div>
+        </div>
+        <div class="kpi" style="--accent:#FF1A1A">
+          <div class="kpi-top"><div class="kpi-icon"><i class="fas fa-user-xmark"></i></div></div>
+          <div class="kpi-value" id="kLeft">—</div>
+          <div class="kpi-label">نسبة الإقالة</div>
+          <div class="kpi-pending"><i class="fas fa-circle"></i> <span id="kLeftSub">من إجمالي المناديب</span></div>
+        </div>
+        <div class="kpi" style="--accent:#a855f7">
+          <div class="kpi-top"><div class="kpi-icon"><i class="fas fa-user-tie"></i></div></div>
+          <div class="kpi-value" id="kSup">—</div>
+          <div class="kpi-label">عدد المشرفين</div>
+          <div class="kpi-pending"><i class="fas fa-circle"></i> لديهم مناديب شغالين</div>
+        </div>
+        <div class="kpi" style="--accent:#3b82f6">
+          <div class="kpi-top"><div class="kpi-icon"><i class="fas fa-hourglass-half"></i></div></div>
+          <div class="kpi-value" id="kDay">—</div>
+          <div class="kpi-label">ساعات آخر يوم مسجل</div>
+          <div class="kpi-pending"><i class="fas fa-circle"></i> <span id="kDaySub">—</span></div>
+        </div>
+        <div class="kpi" style="--accent:#f59e0b">
+          <div class="kpi-top"><div class="kpi-icon"><i class="fas fa-calendar-days"></i></div></div>
+          <div class="kpi-value" id="kMonth">—</div>
+          <div class="kpi-label">ساعات الشهر الحالي</div>
+          <div class="kpi-pending"><i class="fas fa-circle"></i> <span id="kMonthSub">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h3><span class="bar"></span> الساعات والتارجت</h3>
+        <span class="hint" id="chartsHint"></span>
+      </div>
+      <div class="charts-grid">
+        <div class="panel">
+          <div class="panel-head"><h3><i class="fas fa-chart-line"></i> الساعات اليومية مقابل التارجت</h3><span class="tag">آخر 14 يوم</span></div>
+          <div class="chart-box tall" id="cTrend"></div>
+          <div class="explain"><i class="fas fa-circle-info"></i>الأصفر = ساعات الشغل الفعلية كل يوم، والأحمر = التارجت اليومي. فوق الأحمر يبقى اليوم ده حققنا.</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3><i class="fas fa-bullseye"></i> تحقيق تارجت الشهر — تيم المتابعة</h3><span class="tag" id="hubDayTag">آخر يوم</span></div>
+          <div class="chart-box tall" id="cHubs"></div>
+          <div class="explain"><i class="fas fa-circle-info"></i>كل موظف متابعة: حقق كام ساعة من تارجت الشهر بتاعه لحد آخر سحبة. 100% = خلّص التارجت الأول.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h3><span class="bar"></span> المناديب</h3></div>
+      <div class="charts-grid">
+        <div class="panel">
+          <div class="panel-head"><h3><i class="fas fa-location-dot"></i> المناديب الشغالين حسب المقر</h3></div>
+          <div class="chart-box" id="cHub"></div>
+          <div class="explain"><i class="fas fa-circle-info"></i>كام مندوب شغال (مش مُقال) في كل مقر.</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3><i class="fas fa-circle-half-stroke"></i> حالة المناديب</h3></div>
+          <div class="chart-box" id="cStatus"></div>
+          <div class="explain"><i class="fas fa-circle-info"></i>من كل المناديب المسجلين: كام شغال وكام اتقال.</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3><i class="fas fa-ranking-star"></i> أكثر المشرفين مناديب</h3><span class="tag">أعلى 8</span></div>
+          <div class="chart-box" id="cSup"></div>
+          <div class="explain"><i class="fas fa-circle-info"></i>أكتر 8 مشرفين معاهم مناديب شغالين.</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3><i class="fas fa-bicycle"></i> المناديب حسب المركبة</h3></div>
+          <div class="chart-box" id="cVeh"></div>
+          <div class="explain"><i class="fas fa-circle-info"></i>المناديب الشغالين حسب المركبة (مكن / عجل — الـ Walker بيتحسب عجل).</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>© <strong>APACHE</strong> — إدارة شركة طلبات - شركة أباتشي · جميع الحقوق محفوظة</span>
+    <span>الإصدار 3.0</span>
+  </footer>
+</div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="chat.js" defer></script>
+<script src="db.js"></script>
+<script>
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+
+/* ================= مصادر البيانات (DB) =================
+ 'couriers'  : [{ id, name, vehicle, zone, phone, supervisor, areaManager, status, hub,
+                  lastWorkDate, followUp, governorate, contractDate, nationalId }]
+               status: "شغال" أو "اقاله"
+ الأهداف والساعات (من DB.follow): بتتجمع من
+   'hubTargets'  : أهداف المقرات (مصدر الأهداف الرئيسي)
+   'hubTracking' : متابعة المقرات اليومية
+   'dailyHours'  : ساعات المناديب اليومية (بتكمّل الأيام الناقصة، والمقر من 'couriers')
+ الساعات ممكن تكون رقم عشري أو نص بصيغة H:MM:SS
+ أي صفحة جديدة تكتب في نفس المجموعات بـ DB.set هتظهر هنا تلقائياً. */
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const P2 = n => String(n).padStart(2, '0');
+function esc(s){ const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+const empty = t => `<div class="chart-empty"><i class="fas fa-database"></i><span>${t}</span></div>`;
+const PAL = ['#FFC72C','#3b82f6','#a855f7','#10b981','#ff6b00','#FF1A1A','#06b6d4','#f59e0b'];
+
+function toDate(v){
+  if (!v) return null;
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);   // M/D/YYYY زي الشيتات
+  if (m) return new Date(+m[3], +m[1] - 1, +m[2]);
+  const d = new Date(s); return isNaN(d) ? null : d;
+}
+function hoursOf(v){
+  if (v == null || v === '') return 0;
+  if (typeof v === 'number') return v;
+  const s = String(v).trim();
+  if (s.includes(':')) { const [h, m, sec] = s.split(':').map(Number); return (h || 0) + (m || 0) / 60 + (sec || 0) / 3600; }
+  return parseFloat(s.replace(/[^\d.-]/g, '')) || 0;
+}
+const isLeft = c => /اقال|إقال|مفصول|terminat|fired|left/i.test(String(c.status || ''));
+const clean = v => String(v == null ? '' : v).trim();
+
+function grow(root){ setTimeout(() => root.querySelectorAll('.dist-fill').forEach(f => f.style.width = f.dataset.w + '%'), 40); }
+function bars(el, rows, unit){
+  if (!rows.length || !rows.some(r => r.v > 0)) { el.innerHTML = empty('لا توجد بيانات بعد'); return; }
+  const max = Math.max(...rows.map(r => r.v));
+  el.innerHTML = '<div class="bars">' + rows.map(r => `
+    <div class="dist-item" style="--c:${r.c}"><div class="dist-top">
+      <span class="d-name"><span class="sq"></span>${esc(r.l)}</span><span class="d-val">${fmt(r.v)}${unit || ''}</span></div>
+      <div class="dist-bar"><div class="dist-fill" data-w="${(r.v / max * 100).toFixed(1)}"></div></div></div>`).join('') + '</div>';
+  grow(el);
+}
+function countBy(list, keyFn){
+  const m = {}; list.forEach(c => { const k = clean(keyFn(c)) || 'غير محدد'; m[k] = (m[k] || 0) + 1; });
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+}
+
+function render(couriers, follow, view, daily){
+  const total = couriers.length;
+  const active = couriers.filter(c => !isLeft(c)), left = couriers.filter(isLeft);
+  const sups = new Set(active.map(c => clean(c.supervisor)).filter(Boolean));
+
+  $('kTotal').textContent = total ? fmt(total) : '—';
+  $('kActive').textContent = total ? fmt(active.length) : '—';
+  $('kActiveSub').textContent = total ? Math.round(active.length / total * 100) + '% من إجمالي المناديب' : 'من إجمالي المناديب';
+  $('kLeft').innerHTML = total ? (left.length / total * 100).toFixed(1) + '<small>%</small>' : '—';
+  $('kLeftSub').textContent = total ? fmt(left.length) + ' مندوب تمت إقالتهم' : 'من إجمالي المناديب';
+  $('kSup').textContent = total ? fmt(sups.size) : '—';
+
+  /* ---- الساعات ---- */
+  // v10: التارجت من «التارجت الشهري» (مجموع تارجت تيم المتابعة اليومي = تارجت الشركة كلها لأن المتابعة مقسومة على كل الزونات)
+  // v33: التارجت بقى تلقائي — تارجت الشركة = تارجت مسؤول التشغيل (كل الشركة)، ولو مفيش: مجموع تارجت الزونات (من غير تكرار النهاري والليلي)
+  const vr = (view && view.rows) || [], opsRow = vr.find(r => r.type === 'ops' && !r.noTarget);
+  const fuRows = opsRow ? [opsRow] : vr.filter(r => r.type === 'zone' && !r.noTarget);
+  const dailyTarget = fuRows.reduce((t, r) => t + (+r.t1Daily || (+r.t1Monthly || 0) / 30), 0);
+  const targets = {};
+  // v10: مجموع كل المناديب في السحبة (حتى اللي مالهمش مقر أو مش متسجلين) — نفس رقم صفحة السحبة والتارجت
+  const tot = {};
+  (daily || []).forEach(e => Object.entries((e && e.hours) || {}).forEach(([d, h]) => { tot[d] = (tot[d] || 0) + (+h || 0); }));
+  const days = Object.keys(tot).map(d => ({ dt: toDate(d), hubs: {}, tg: {}, total: tot[d] })).filter(d => d.dt).sort((a, b) => a.dt - b.dt);
+  const recorded = days.filter(d => d.total > 0);
+  const last = recorded[recorded.length - 1];
+  const now = new Date();
+  const monthDays = recorded.filter(d => d.dt.getMonth() === now.getMonth() && d.dt.getFullYear() === now.getFullYear());
+  const monthTotal = monthDays.reduce((t, d) => t + d.total, 0);
+
+  if (last) {
+    $('kDay').innerHTML = fmt(last.total) + '<small>ساعة</small>';
+    const lastT = dailyTarget;
+    const pct = lastT ? Math.round(last.total / lastT * 100) + '% من تارجت اليوم · ' : '';
+    $('kDaySub').textContent = pct + `${P2(last.dt.getDate())}/${P2(last.dt.getMonth() + 1)}`;
+  } else { $('kDay').textContent = '—'; $('kDaySub').textContent = 'لا توجد ساعات مسجلة'; }
+  if (monthDays.length) {
+    $('kMonth').innerHTML = fmt(monthTotal) + '<small>ساعة</small>';
+    $('kMonthSub').textContent = 'متوسط يومي ' + fmt(monthTotal / monthDays.length) + ' ساعة';
+  } else { $('kMonth').textContent = '—'; $('kMonthSub').textContent = 'لا توجد ساعات هذا الشهر'; }
+  $('chartsHint').textContent = recorded.length ? 'من السحبة (ساعات الشغل الفعلية)' : 'هتظهر لما ترفع أول سحبة';
+
+  // الترند
+  const tr = recorded.slice(-14);
+  if (!tr.length) $('cTrend').innerHTML = empty('لا توجد ساعات مسجلة بعد');
+  else {
+    const W = 560, H = 260, p = 44, n = tr.length;
+    const dayT = () => dailyTarget;
+    const mx = Math.max(...tr.map(dayT), ...tr.map(d => d.total)) * 1.1 || 1;
+    const X = i => n === 1 ? W / 2 : p + i * (W - 2 * p) / (n - 1), Y = v => H - 34 - v / mx * (H - 64);
+    const pts = tr.map((d, i) => X(i) + ',' + Y(d.total)).join(' ');
+    const grid = [0, .5, 1].map(f => `<line x1="${p}" x2="${W - 10}" y1="${Y(mx * f)}" y2="${Y(mx * f)}" stroke="#222"/><text x="${p - 6}" y="${Y(mx * f) + 4}" fill="#666" font-size="11" text-anchor="end">${fmt(mx * f)}</text>`).join('');
+    const lab = tr.map((d, i) => (n <= 8 || i % 2 === 0) ? `<text x="${X(i)}" y="${H - 10}" fill="#8a8a8a" font-size="11" text-anchor="middle">${d.dt.getDate()}/${d.dt.getMonth() + 1}</text>` : '').join('');
+    const tl = !dailyTarget ? '' : `<polyline points="${tr.map((x, i) => X(i) + ',' + Y(dayT(x))).join(' ')}" fill="none" stroke="#FF1A1A" stroke-width="2" stroke-dasharray="6 5"/>`;
+    const dots = tr.map((d, i) => `<circle cx="${X(i)}" cy="${Y(d.total)}" r="4" fill="#0b0b0b" stroke="#FFC72C" stroke-width="2.5"><title>${fmt(d.total)} ساعة</title></circle>`).join('');
+    $('cTrend').innerHTML = `<div class="flow"><svg viewBox="0 0 ${W} ${H}">${grid}${lab}${tl}<polyline points="${pts}" fill="none" stroke="#FFC72C" stroke-width="3" stroke-linejoin="round"/>${dots}</svg>
+      <div class="legend-line"><span><i style="background:#FFC72C"></i>الساعات المحققة</span>${dailyTarget ? `<span><i style="background:#FF1A1A"></i>التارجت اليومي (${fmt(dailyTarget)} ساعة)</span>` : ''}</div></div>`;
+  }
+
+  // تحقيق تارجت الشهر لكل موظف متابعة (المحقق ÷ التارجت الأول الشهري)
+  const by = {};
+  fuRows.forEach(r => { const o = by[r.name] || (by[r.name] = { h: r.name, v: 0, t: 0 }); o.v += +(r.ach && r.ach.hours) || 0; o.t += +r.t1Monthly || (+r.t1Daily || 0) * 30; });
+  const rowsT = Object.values(by).sort((a, b) => (b.t ? b.v / b.t : 0) - (a.t ? a.v / a.t : 0));
+  $('hubDayTag').textContent = view && view.month ? view.month.slice(5) + '/' + view.month.slice(0, 4) : '';
+  if (!rowsT.length) $('cHubs').innerHTML = empty('لسه مفيش تارجت لتيم المتابعة الشهر ده');
+  else {
+    $('cHubs').innerHTML = '<div class="bars">' + rowsT.map(r => {
+      const pct = r.t ? r.v / r.t * 100 : 0, cls = pct >= 100 ? 'ok' : pct >= 85 ? 'mid' : 'low';
+      return `<div class="dist-item"><div class="dist-top"><span class="d-name">${esc(r.h)}</span>
+        <span class="d-val">${fmt(r.v)} / ${fmt(r.t)} · ${Math.round(pct)}%</span></div>
+        <div class="dist-bar"><div class="dist-fill ${cls}" data-w="${Math.min(pct, 100).toFixed(1)}"></div></div></div>`;
+    }).join('') + '</div>';
+    grow($('cHubs'));
+  }
+
+  /* ---- المناديب ---- */
+  bars($('cHub'), countBy(active, c => c.hub).slice(0, 8).map(([l, v], i) => ({ l, v, c: PAL[i % PAL.length] })));
+  bars($('cSup'), countBy(active.filter(c => clean(c.supervisor)), c => c.supervisor).slice(0, 8).map(([l, v], i) => ({ l, v, c: PAL[i % PAL.length] })));
+  bars($('cVeh'), countBy(active, c => ({ bike: 'مكن (Bike)', bicycle: 'عجل (Bicycle)' })[DB.vehKind(c)] || c.vehicle).map(([l, v], i) => ({ l, v, c: PAL[i % PAL.length] })));
+
+  if (!total) $('cStatus').innerHTML = empty('لا توجد بيانات بعد');
+  else {
+    const st = [{ l: 'شغال', v: active.length, c: '#10b981' }, { l: 'إقالة', v: left.length, c: '#FF1A1A' }];
+    let acc = 0;
+    const grad = st.map(x => { const a = acc, b = acc + x.v / total * 100; acc = b; return `${x.c} ${a}% ${b}%`; }).join(',');
+    $('cStatus').innerHTML = `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${grad})"><div class="donut-c"><b>${fmt(total)}</b><small>مندوب</small></div></div>
+      <div class="legend">${st.map(x => `<span><i style="background:${x.c}"></i>${x.l} — ${fmt(x.v)}</span>`).join('')}</div></div>`;
+  }
+  grow(document.body);
+}
+
+async function loadData(){
+  try {
+    const [c, dh, v] = await Promise.all([DB.get('couriers', []), DB.getList('dailyHours'), Store.request('GET', '/api/mt/view', {}).catch(() => null)]);
+    render(Array.isArray(c) ? c : [], null, v, dh);
+  } catch (err) { console.error(err); $('chartsHint').textContent = 'تعذر قراءة البيانات: ' + err.message; }
+}
+
+let ME = null;
+(async function(){
+  ME = await AuthModule.requireLogin();
+  if (!ME) return;
+  const name = ME.name || ME.username;
+  $('userName').textContent = name;
+  const parts = name.trim().split(/\s+/);
+  $('avatarTxt').textContent = (parts[0]?.[0] || '') + (parts[1]?.[0] || '');
+  $('userRole').textContent = AuthModule.roleLabel(ME.role);
+  loadData();
+})();
+window.addEventListener('focus', () => { if (ME) loadData(); });
+
+async function logout(e){
+  e.preventDefault();
+  await AuthModule.logout();
+  window.location.href = './index.html';
+}
+
+(function(){
+  const d = new Date();
+  const DN = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  $('todayDate').textContent = DN[d.getDay()] + ' ' + P2(d.getDate()) + '/' + P2(d.getMonth() + 1) + '/' + d.getFullYear();
+})();
+</script>
+</body>
+</html>

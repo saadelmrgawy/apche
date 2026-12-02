@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* v24: من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<!-- v21: أبلكيشن على الموبايل (PWA) -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="أباتشي">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/favicon.png">
+<title>الإعدادات — إدارة شركة طلبات - شركة أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --apache-yellow:#FFC72C;
+  --apache-yellow-dark:#E0A800;
+  --apache-red:#D22630;
+  --apache-red-light:#FF1A1A;
+  --apache-black:#000000;
+  --apache-dark:#0f0f0f;
+  --apache-gray:#141414;
+  --apache-border:#262626;
+  --text-light:#ffffff;
+  --text-muted:#8a8a8a;
+  --green:#10b981;
+  --sidebar-w:262px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;}
+html{scroll-behavior:smooth;}
+body{
+  background:#000;color:var(--text-light);min-height:100vh;
+  overflow-x:hidden;position:relative;
+}
+a{text-decoration:none;color:inherit;}
+button,input{font-family:inherit;outline:none;border:none;background:none;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:#0a0a0a;}
+::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--apache-yellow-dark);}
+
+/* ===== BACKGROUND ===== */
+.bg-mesh{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at center,#0d0d0d 0%,#000 100%);}
+.orb{position:absolute;border-radius:50%;filter:blur(110px);opacity:.22;}
+.orb-yellow{width:520px;height:520px;background:var(--apache-yellow);top:-15%;right:-8%;}
+.orb-red{width:560px;height:560px;background:var(--apache-red);bottom:-25%;left:-12%;}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  position:fixed;top:0;right:0;bottom:0;width:var(--sidebar-w);z-index:200;
+  background:linear-gradient(180deg,rgba(14,14,14,.98),rgba(4,4,4,.99));
+  border-left:1px solid var(--apache-border);
+  display:flex;flex-direction:column;padding:20px 14px;
+  transition:transform .35s cubic-bezier(.16,1,.3,1);
+}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 6px 20px;border-bottom:1px solid var(--apache-border);margin-bottom:16px;}
+.brand-mark{
+  width:46px;height:46px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(255,199,44,.18),rgba(210,38,48,.12));
+  border:1px solid rgba(255,199,44,.35);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.brand-mark img{width:36px;height:36px;object-fit:contain;}
+.sidebar-brand h1{font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:2.5px;color:#fff;line-height:1.3;}
+.sidebar-brand small{display:block;font-size:.62rem;color:var(--apache-red-light);font-weight:800;margin-top:2px;}
+
+.nav-label{font-size:.62rem;font-weight:900;letter-spacing:1.5px;color:#555;padding:12px 12px 6px;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;
+  color:#b5b5b5;font-size:.87rem;font-weight:700;cursor:pointer;
+  transition:all .25s;margin-bottom:3px;position:relative;
+}
+.nav-item i{width:20px;text-align:center;font-size:.95rem;color:#6b6b6b;transition:all .25s;}
+.nav-item:hover{background:rgba(255,255,255,.045);color:#fff;}
+.nav-item:hover i{color:var(--apache-yellow);}
+.nav-item.active{background:linear-gradient(270deg,rgba(255,199,44,.16),rgba(255,199,44,.02));color:var(--apache-yellow);}
+.nav-item.active i{color:var(--apache-yellow);}
+.nav-item.active::before{content:'';position:absolute;right:0;top:18%;bottom:18%;width:3px;border-radius:3px;background:var(--apache-yellow);box-shadow:0 0 10px var(--apache-yellow);}
+
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--apache-border);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border);}
+.user-avatar{width:38px;height:38px;border-radius:11px;flex-shrink:0;background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:.85rem;}
+.user-chip .u-name{font-size:.78rem;font-weight:800;color:#fff;line-height:1.2;}
+.user-chip .u-role{font-size:.65rem;color:var(--text-muted);}
+
+/* ===== MAIN ===== */
+.main{margin-right:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:16px;padding:14px 26px;background:rgba(0,0,0,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--apache-border);}
+.burger{display:none;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--apache-border);color:#fff;font-size:1rem;cursor:pointer;align-items:center;justify-content:center;}
+.page-title h2{font-family:'Orbitron','Cairo',sans-serif;font-size:1.05rem;font-weight:800;}
+.page-title p{font-size:.72rem;color:var(--text-muted);margin-top:1px;}
+.topbar-spacer{flex:1;}
+
+/* ===== SETTINGS ===== */
+.content{padding:26px;flex:1}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.card{background:linear-gradient(160deg,rgba(18,18,18,.95),rgba(7,7,7,.95));border:1px solid var(--apache-border);border-radius:20px;padding:26px;position:relative;overflow:hidden}
+.hero{display:flex;align-items:center;gap:22px;padding:28px}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--apache-yellow),var(--apache-red))}
+.hero::after{content:'';position:absolute;top:-90px;left:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,199,44,.16),transparent 70%);pointer-events:none}
+.hero-av{width:88px;height:88px;border-radius:26px;flex-shrink:0;background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:900;color:#000;box-shadow:0 14px 34px rgba(255,199,44,.18)}
+.hero h3{font-size:1.4rem;font-weight:900;line-height:1.3}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:800;padding:5px 13px;border-radius:20px;border:1px solid var(--apache-border);background:rgba(255,255,255,.04);color:#cfcfcf}
+.chip.ltr{direction:ltr}
+.chip.admin{color:var(--apache-yellow);border-color:rgba(255,199,44,.35);background:rgba(255,199,44,.08)}
+.chip.user{color:#7fb0ff;border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.08)}
+.tabs{display:flex;gap:6px;padding:5px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border);border-radius:14px;width:fit-content;max-width:100%;overflow-x:auto}
+.tab{padding:10px 20px;border-radius:10px;font-weight:800;font-size:.85rem;color:#9a9a9a;cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap;transition:.25s}
+.tab:hover{color:#fff}
+.tab.on{background:var(--apache-yellow);color:#000}
+.tab .n{font-size:.68rem;background:rgba(0,0,0,.25);padding:1px 8px;border-radius:20px}
+.pane{display:none}.pane.on{display:block}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--apache-border)}
+.card-head h3{font-size:1rem;font-weight:900;display:flex;align-items:center;gap:9px}
+.card-head h3 .bar{width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,var(--apache-yellow),var(--apache-red))}
+.card-head p{font-size:.75rem;color:var(--text-muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.field label{display:block;font-size:.8rem;font-weight:800;color:#ddd;margin-bottom:8px}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-field{width:100%;background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);padding:13px 44px 13px 14px;border-radius:12px;color:#fff;font-size:.92rem;transition:.25s}
+.input-field.ltr{direction:ltr;text-align:left;padding:13px 14px 13px 44px}
+.input-field:focus{border-color:var(--apache-yellow);box-shadow:0 0 0 3px rgba(255,199,44,.1);background:#000}
+.input-icon{position:absolute;right:15px;color:#666;font-size:.95rem;pointer-events:none;transition:.25s}
+.input-field.ltr ~ .input-icon{right:auto;left:15px}
+.input-field:focus ~ .input-icon{color:var(--apache-yellow)}
+.eye{position:absolute;right:auto;left:12px;color:#777;cursor:pointer;padding:6px;font-size:.9rem}
+.input-field.ltr.pw{padding-left:14px;padding-right:44px}
+.input-field.ltr.pw ~ .input-icon{left:auto;right:15px}
+.eye:hover{color:var(--apache-yellow)}
+.meter{display:flex;gap:5px;margin-top:9px}
+.meter i{flex:1;height:4px;border-radius:4px;background:#222;transition:.3s}
+.hint{font-size:.7rem;color:var(--text-muted);margin-top:7px;min-height:14px}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid var(--apache-border)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 24px;border-radius:12px;font-size:.88rem;font-weight:900;cursor:pointer;transition:.25s;border:1.5px solid transparent}
+.btn-primary{background:var(--apache-yellow);color:#000}
+.btn-primary:hover{background:var(--apache-yellow-dark);transform:translateY(-2px);box-shadow:0 10px 25px rgba(255,199,44,.2)}
+.btn-ghost{border-color:var(--apache-border);color:#ddd;background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:#444}
+.btn-danger{background:var(--apache-red);color:#fff}
+.btn-danger:hover{background:var(--apache-red-light)}
+.users-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.u-card{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid var(--apache-border);border-radius:16px;background:rgba(255,255,255,.025);transition:.25s}
+.u-card:hover{border-color:rgba(255,199,44,.3)}
+.u-card .av{width:46px;height:46px;border-radius:13px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.9rem;color:#000;background:linear-gradient(135deg,var(--apache-yellow),#ff8c00)}
+.u-card .av.user{background:linear-gradient(135deg,#7fb0ff,#3b82f6);color:#fff}
+.u-card .info{flex:1;min-width:0}
+.u-card .nm{font-weight:900;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-card .un{font-size:.7rem;color:var(--text-muted);direction:ltr;text-align:right;margin:2px 0 7px}
+.u-card .chip{padding:2px 10px;font-size:.65rem}
+.del{width:36px;height:36px;border-radius:10px;color:var(--apache-red-light);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.25s;flex-shrink:0}
+.del:hover{background:rgba(255,26,26,.12)}
+.me-tag{font-size:.68rem;font-weight:900;color:var(--apache-yellow)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg input{display:none}
+.seg label{margin:0;padding:12px;text-align:center;border:1.5px solid var(--apache-border);border-radius:12px;cursor:pointer;font-weight:800;font-size:.85rem;color:#aaa;transition:.25s;display:flex;align-items:center;justify-content:center;gap:8px}
+.seg input:checked + label{border-color:var(--apache-yellow);background:rgba(255,199,44,.08);color:var(--apache-yellow)}
+.info-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.info-it{display:flex;gap:13px;align-items:flex-start;padding:16px;border:1px solid var(--apache-border);border-radius:16px;background:rgba(255,255,255,.025)}
+.info-it .ic{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--apache-yellow);background:rgba(255,199,44,.1);border:1px solid rgba(255,199,44,.25)}
+.info-it b{display:block;font-size:.84rem;margin-bottom:4px}
+.info-it span{font-size:.72rem;color:var(--text-muted);line-height:1.7}
+.info-it code{direction:ltr;display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--apache-yellow)}
+.modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:#0f0f0f;border:1px solid var(--apache-border);border-top:3px solid var(--apache-yellow);border-radius:20px;padding:26px;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+.modal-box h4{font-size:1.05rem;font-weight:900;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.modal-box .field{margin-bottom:16px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--apache-gray);border:1px solid var(--apache-border);padding:12px 25px;border-radius:50px;display:flex;align-items:center;gap:10px;z-index:9999;opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success i{color:var(--green)}.toast.error i{color:var(--apache-red-light)}
+.toast span{font-size:.85rem;font-weight:700}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:190;display:none}
+.sidebar-overlay.show{display:block}
+@media(max-width:1024px){.sidebar{transform:translateX(100%)}.sidebar.open{transform:translateX(0)}.main{margin-right:0}.burger{display:flex}}
+@media(max-width:720px){.grid2,.info-list{grid-template-columns:1fr}.hero{flex-direction:column;text-align:center}.chips{justify-content:center}.content{padding:16px}.topbar{padding:12px 16px}.page-title p{display:none}.card{padding:20px}.actions .btn{flex:1}}
+
+/* ---- شريط جانبي مصغّر: بيتعرض كله من غير سحب ---- */
+:root{--sidebar-w:200px}
+.sidebar{padding:10px 8px;overflow-y:auto;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar-brand{gap:9px;padding:0 4px 8px;margin-bottom:4px}
+.brand-mark{width:34px;height:34px;border-radius:10px}
+.brand-mark img{width:26px;height:26px}
+.brand-mark span{font-size:1rem}
+.sidebar-brand h1{font-size:.68rem;letter-spacing:2px}
+.sidebar-brand small{font-size:.56rem;margin-top:1px}
+.nav-label{font-size:.55rem;letter-spacing:1px;padding:8px 10px 3px}
+.nav-item{gap:9px;padding:6px 10px;border-radius:9px;font-size:.78rem;margin-bottom:1px}
+.nav-item i{width:16px;font-size:.82rem}
+.nav-item.active::before{top:22%;bottom:22%}
+.sidebar-foot{padding-top:8px}
+.user-chip{gap:8px;padding:6px 8px;border-radius:11px}
+.user-avatar{width:28px;height:28px;border-radius:8px;font-size:.7rem}
+.user-chip .u-name{font-size:.7rem}
+.user-chip .u-role{font-size:.58rem}
+@media(max-height:560px){.nav-label{display:none}.nav-item{padding:4px 10px}.sidebar-brand{padding-bottom:5px}}
+/* ---- الصلاحيات ---- */
+html.is-viewer .nav-item:not(.v-ok),html.is-viewer .nav-label{display:none}
+.chip.viewer{color:#34d399;border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.08)}
+.u-card .av.viewer{background:linear-gradient(135deg,#34d399,#059669);color:#fff}
+.u-card .scope{font-size:.68rem;color:#9adbc2;margin-top:6px;line-height:1.5}
+.u-card .acts{display:flex;flex-direction:column;gap:4px}
+/* v26: كارت المستخدم — تليفون + باسورد + واتساب */
+.u-card{flex-wrap:wrap;align-items:flex-start}
+.u-bar{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:10px;border-top:1px dashed var(--apache-border)}
+.u-pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border:1px solid var(--apache-border);border-radius:10px;font-size:.72rem;background:rgba(0,0,0,.35);color:#ddd;direction:ltr;max-width:100%}
+.u-pill i{color:var(--text-muted);font-size:.7rem}
+.u-pill code{font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--apache-yellow);letter-spacing:.5px}
+.u-pill.none{color:#777;direction:rtl}
+.u-ib{width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:#aaa;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem}
+.u-ib:hover{background:rgba(255,255,255,.07);color:#fff}
+.wa-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:6px 14px;border-radius:10px;border:0;cursor:pointer;background:#25D366;color:#04210f;font-weight:900;font-size:.76rem;text-decoration:none;font-family:inherit;white-space:nowrap}
+.wa-btn:hover{background:#1ebe5b}
+.wa-btn.off{background:rgba(37,211,102,.1);color:#5fd38f;border:1px dashed rgba(37,211,102,.4)}
+.u-bar .wa-btn{margin-inline-start:auto}
+.pw-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border-radius:10px;border:1px solid var(--apache-border);background:rgba(255,255,255,.03);color:#ddd;font-weight:800;font-size:.72rem;cursor:pointer;font-family:inherit}
+.pw-btn:hover{border-color:var(--apache-yellow);color:var(--apache-yellow)}
+.nid-warn{display:flex;gap:10px;align-items:flex-start;border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.07);color:#fcd38a;border-radius:12px;padding:10px 12px;font-size:.76rem;line-height:1.8;margin-bottom:14px}
+.bk-ph{font-family:'JetBrains Mono',monospace;direction:ltr;font-size:.72rem;color:#ccc;white-space:nowrap}
+.bk-ph.none{color:#666;font-family:inherit}
+@media(max-width:720px){
+  .users-grid{grid-template-columns:1fr}
+  .u-bar .wa-btn{flex:1 1 100%;margin:0}
+  #bulkList table.t thead{display:none}
+  #bulkList table.t,#bulkList table.t tbody,#bulkList table.t tr,#bulkList table.t td{display:block;width:100%}
+  #bulkList table.t tr{border:1px solid var(--apache-border);border-radius:12px;padding:8px 10px;margin-bottom:8px;position:relative}
+  #bulkList table.t td{border:0;padding:3px 0}
+  #bulkList table.t td.bk-ck{position:absolute;top:8px;left:10px;width:auto}
+}
+.edit{width:36px;height:36px;border-radius:10px;color:var(--apache-yellow);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.25s;flex-shrink:0}
+.edit:hover{background:rgba(255,199,44,.12)}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.sel{width:100%;background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);padding:12px 14px;border-radius:12px;color:#fff;font-size:.9rem;font-family:inherit}
+.sel:focus{border-color:var(--apache-yellow)}
+.perm-box{border:1px dashed rgba(255,199,44,.3);background:rgba(255,199,44,.04);border-radius:14px;padding:14px 16px;font-size:.76rem;color:#cfcfcf;line-height:1.9;margin-bottom:18px}
+.perm-box b{color:var(--apache-yellow)}
+.scope-box{border:1px solid rgba(16,185,129,.3);background:rgba(16,185,129,.05);border-radius:14px;padding:14px;margin-bottom:16px}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filter-row .fb{padding:6px 14px;border-radius:20px;border:1px solid var(--apache-border);font-size:.74rem;font-weight:800;color:#aaa;cursor:pointer}
+.filter-row .fb.on{border-color:var(--apache-yellow);color:var(--apache-yellow);background:rgba(255,199,44,.08)}
+.audit-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:620px;overflow:auto}
+.au-it{border:1px solid var(--apache-border);border-radius:12px;padding:10px 14px;font-size:.8rem;background:rgba(255,255,255,.02)}
+.au-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.au-h i{color:var(--apache-yellow)}.au-t{margin-inline-start:auto;color:#888;font-size:.72rem;direction:ltr}
+.au-by{color:#999;font-size:.72rem;margin-top:2px}.au-it ul{margin:6px 0 0;padding-inline-start:18px;line-height:1.8}
+.danger-card{border-color:rgba(255,26,26,.35)!important}
+/* v29: لوحة الشات */
+.ch-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.ch-st{border:1px solid var(--apache-border);border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.02)}
+.ch-st b{display:block;font-size:1.05rem;color:var(--apache-yellow)}.ch-st span{font-size:.68rem;color:#999}
+.ch-st.bad b{color:var(--apache-red-light)}.ch-st.ok b{color:#25D366}
+.ch-u{border:1px solid var(--apache-border);border-radius:12px;padding:9px 12px;margin-bottom:6px;background:rgba(255,255,255,.02)}
+.ch-u .top{display:flex;gap:10px;align-items:center}
+.ch-u .dot{width:9px;height:9px;border-radius:50%;background:#444;flex-shrink:0}.ch-u .dot.on{background:#25D366;box-shadow:0 0 6px #25D366}
+.ch-u .nm{flex:1;min-width:0}.ch-u .nm b{font-size:.82rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch-u .nm small{font-size:.66rem;color:#888;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-u .meta{font-size:.66rem;color:#aaa;text-align:left;white-space:nowrap}
+.ch-fl{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.ch-fl button{font-size:.66rem;font-weight:800;padding:3px 9px;border-radius:14px;border:1px solid #333;color:#777;background:transparent;cursor:pointer;font-family:inherit}
+.ch-fl button.on{border-color:rgba(37,211,102,.5);color:#25D366;background:rgba(37,211,102,.07)}
+.ch-fl button.cus{border-style:dashed}
+.ch-fl button[disabled]{opacity:.5;cursor:default}
+.ch-g{border:1px solid var(--apache-border);border-radius:12px;padding:9px 12px;margin-bottom:6px;font-size:.76rem}
+.ch-g .top{display:flex;gap:8px;align-items:center}.ch-g .top b{flex:1;min-width:0}
+.ch-g small{color:#888;font-size:.66rem;line-height:1.8;display:block}
+</style>
+<link rel="stylesheet" href="compact.css">
+<script src="compact.js" defer></script>
+</head>
+<body>
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark">
+      <img src="./assets/apache.png" alt="APACHE" onerror="this.style.display='none'">
+    </div>
+    <div>
+      <h1>APACHE</h1>
+      <small>إدارة شركة طلبات - شركة أباتشي</small>
+    </div>
+  </div>
+
+  <div class="nav-label">القائمة الرئيسية</div>
+  <a href="./dashboard.html" class="nav-item">
+    <i class="fas fa-chart-pie"></i><span>لوحة التحكم</span>
+  </a>
+
+  <div class="nav-label">طلبات</div>
+  <a href="./couriers.html" class="nav-item"><i class="fas fa-sitemap"></i><span>إدارة طلبات</span></a>
+  <a href="./shifts.html" class="nav-item"><i class="fas fa-file-lines"></i><span>سحبة طلبات</span></a>
+
+  <div class="nav-label">الأهداف والأداء</div>
+  <a href="./supervisors.html" class="nav-item v-ok"><i class="fas fa-ranking-star"></i><span>الأداء</span></a>
+  <a href="./month-targets.html" class="nav-item"><i class="fas fa-bullseye"></i><span>التارجت الشهري</span></a>
+
+  <div class="nav-label">الحجوزات والعهدة</div>
+  <a href="./bookings.html" class="nav-item v-ok"><i class="fas fa-calendar-check"></i><span>إدارة الحجوزات</span></a>
+  <a href="./custody.html" class="nav-item v-ok"><i class="fas fa-boxes-stacked"></i><span>العهدة والمخزن</span></a>
+  <a href="./wallets.html" class="nav-item v-ok"><i class="fas fa-wallet"></i><span>المحافظ الإلكترونية</span></a>
+  <div class="nav-label">النظام</div>
+  <a href="./settings.html" class="nav-item active v-ok"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+  <a href="./index.html" class="nav-item v-ok" onclick="logout(event)"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="user-avatar" id="avatarTxt">س م</div>
+      <div style="flex:1;min-width:0;">
+        <div class="u-name" id="userName">سعد المرجاوي</div>
+        <div class="u-role" id="userRole">—</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>الإعدادات</h2><p>إدارة حسابك والمستخدمين والتخزين</p></div>
+    <div class="topbar-spacer"></div>
+  </header>
+
+  <main class="content"><div class="wrap">
+
+    <section class="card hero">
+      <div class="hero-av" id="heroAv">—</div>
+      <div>
+        <h3 id="heroName">—</h3>
+        <div class="chips">
+          <span class="chip" id="heroRole"><i class="fas fa-shield-halved"></i><span></span></span>
+          <span class="chip ltr"><i class="fas fa-user"></i><span id="heroUser"></span></span>
+          <span class="chip ltr"><i class="fas fa-id-card"></i><span id="heroNid"></span></span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs" id="tabs">
+      <div class="tab on" data-p="account"><i class="fas fa-user-gear"></i> حسابي</div>
+      <div class="tab" data-p="users" id="tabUsers" style="display:none"><i class="fas fa-users-gear"></i> المستخدمون <span class="n" id="usersN">0</span></div>
+      <div class="tab" data-p="storage"><i class="fas fa-database"></i> التخزين</div>
+      <div class="tab" data-p="backup" id="tabBackup" style="display:none"><i class="fas fa-cloud-arrow-down"></i> النسخ الاحتياطي</div>
+      <div class="tab" data-p="audit" id="tabAudit" style="display:none"><i class="fas fa-clock-rotate-left"></i> سجل الحسابات</div>
+      <div class="tab" data-p="chat" id="tabChat" style="display:none"><i class="fas fa-comments"></i> الشات</div>
+      <div class="tab" data-p="reset" id="tabReset" style="display:none;color:var(--apache-red-light)"><i class="fas fa-triangle-exclamation"></i> إعادة الضبط</div>
+    </nav>
+
+    <!-- حسابي -->
+    <section class="pane on" id="pane-account"><form class="card" onsubmit="saveSettings(event)">
+      <div class="card-head"><div><h3><span class="bar"></span> بيانات الدخول</h3><p>تعديل بيانات حسابك الشخصي وكلمة المرور</p></div></div>
+      <div class="nid-warn" id="nidWarn" style="display:none"><i class="fas fa-shield-halved" style="margin-top:4px"></i><div><b>سجّل رقمك القومي.</b> لو نسيت الباسورد في أي وقت، تقدر ترجّعه بنفسك من «نسيت كلمة المرور؟» في صفحة الدخول باسم المستخدم والرقم القومي.</div></div>
+      <div class="grid2">
+        <div class="field"><label>الاسم الكامل</label><div class="input-wrap"><input type="text" id="setFullName" class="input-field"><i class="fas fa-signature input-icon"></i></div></div>
+        <div class="field"><label>اسم المستخدم</label><div class="input-wrap"><input type="text" id="setUsername" class="input-field ltr" required><i class="fas fa-user input-icon"></i></div></div>
+        <div class="field"><label>الرقم القومي (14 رقم)</label><div class="input-wrap"><input type="text" id="setNid" class="input-field ltr" maxlength="14" inputmode="numeric" required><i class="fas fa-id-card input-icon"></i></div>
+          <div class="hint">بيتطلب لو نسيت الباسورد وعايز تغيّره بنفسك من صفحة الدخول.</div></div>
+        <div class="field"><label>رقم الموبايل (واتساب)</label><div class="input-wrap"><input type="tel" id="setPhone" class="input-field ltr" maxlength="16" inputmode="tel" placeholder="01xxxxxxxxx"><i class="fab fa-whatsapp input-icon"></i></div></div>
+        <div class="field"><label>كلمة المرور الجديدة</label>
+          <div class="input-wrap"><input type="password" id="setPassword" class="input-field ltr pw" placeholder="اتركها فارغة بدون تغيير" autocomplete="new-password" oninput="strength(this.value)"><i class="fas fa-lock input-icon"></i><i class="fas fa-eye eye" onclick="toggleEye(this)"></i></div>
+          <div class="meter" id="meter"><i></i><i></i><i></i><i></i></div><div class="hint" id="pwHint"></div></div>
+      </div>
+      <div class="actions"><button type="submit" class="btn btn-primary"><i class="fas fa-floppy-disk"></i> حفظ التعديلات</button></div>
+    </form></section>
+
+    <!-- المستخدمون -->
+    <section class="pane" id="pane-users"><div class="card">
+      <div class="card-head"><div><h3><span class="bar"></span> إدارة المستخدمين والصلاحيات</h3><p>إضافة وتعديل وحذف من يمكنهم الدخول للنظام — الصلاحيات في إيد مدير النظام بس</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" onclick="openBulk()"><i class="fas fa-users-gear"></i> حساب لكل جهة</button>
+        <button class="btn btn-primary" onclick="openAdd()"><i class="fas fa-user-plus"></i> إضافة مستخدم</button></div></div>
+      <div class="perm-box">
+        <b><i class="fas fa-user-shield"></i> مدير النظام:</b> كل حاجة + إدارة المستخدمين والصلاحيات والنسخ الاحتياطي.<br>
+        <b><i class="fas fa-pen-to-square"></i> محرر:</b> يشتغل على السيستم كله (المناديب، السحبة، التارجت...) من غير إدارة المستخدمين.<br>
+        <b><i class="fas fa-eye"></i> حساب جهة (مشاهد):</b> مربوط بجهة (مشرف / مكتب / موظف متابعة / مقر / مدير مقر / محافظة) — بيدخل بنفس اللينك ويشوف <b>تارجته والمحقق منه ومناديبه بس</b>، ومايقدرش يشوف جهة تانية ولا يعدّل حاجة (ده متأمّن من السيرفر نفسه، مش من الشاشة بس).<br>
+        <b><i class="fas fa-users-gear"></i> «حساب لكل جهة»:</b> بيعمل حسابات لكل الجهات اللي في التارجت الشهري مرة واحدة ويطلعلك اليوزر والباسورد لكل واحد.
+      </div>
+      <div class="filter-row" id="userFilter">
+        <span class="fb on" data-r="">الكل</span><span class="fb" data-r="admin">مدير النظام</span><span class="fb" data-r="user">محرر</span><span class="fb" data-r="viewer">مشاهد</span>
+      </div>
+      <div class="users-grid" id="usersList"></div>
+    </div></section>
+
+    <!-- التخزين -->
+    <section class="pane" id="pane-storage"><div class="card">
+      <div class="card-head"><div><h3><span class="bar"></span> التخزين والربط</h3><p>كل بيانات النظام محفوظة في قاعدة بيانات Supabase (أسرع بكتير من جوجل شيت)</p></div></div>
+      <div class="info-list">
+        <div class="info-it"><div class="ic"><i class="fas fa-database"></i></div><div><b>قاعدة البيانات</b><span>Supabase (Postgres) — كل الجداول في <code>apache</code>، ومقفولة على المتصفح: السيرفر بس (Edge Function اسمها <code>api</code>) اللي بيقرا ويكتب.</span></div></div>
+        <div class="info-it"><div class="ic"><i class="fas fa-bolt"></i></div><div><b>السرعة</b><span>الحسابات التقيلة (المحقق والساعات) بتتجمّع جوه قاعدة البيانات نفسها، ونسخة من البيانات بتتحفظ في المتصفح ومش بتتنزل تاني غير لو اتغيرت.</span></div></div>
+        <div class="info-it"><div class="ic"><i class="fas fa-link"></i></div><div><b>الصفحات المرتبطة</b><span>المناديب (<code>couriers</code>) هم مرجع المقر والمشرف، والسحبة (<code>report</code>) مصدر الساعات والمحقق، والتارجت (<code>monthlyTargets</code>) والهيكلة (<code>orgUnits</code>) في جداولهم.</span></div></div>
+        <div class="info-it"><div class="ic"><i class="fas fa-lock"></i></div><div><b>الأمان</b><span>كلمات المرور مشفّرة (PBKDF2) ولا تُحفظ كنص صريح، وكل صلاحية (مدير / محرر / مشاهد لجهة) بتتأكد على السيرفر في كل طلب.</span></div></div>
+      </div>
+    </div></section>
+
+
+    <!-- النسخ الاحتياطي -->
+    <section class="pane" id="pane-backup">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head"><div><h3><span class="bar"></span> تصدير لإكسل / جوجل شيت</h3><p>ملف إكسل فيه تاب لكل جدول + السحبة كلها + الحسابات (من غير الباسوردات). ارفعه على Google Drive ويتفتح كجوجل شيت.</p></div></div>
+        <div class="actions"><span class="hint" id="xlStatus" style="margin:0 auto 0 0"></span><button class="btn btn-primary" id="xlBtn" onclick="doExcel()"><i class="fas fa-file-excel"></i> تصدير لإكسل</button></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head"><div><h3><span class="bar"></span> نقل البيانات من جوجل شيت (السيستم القديم)</h3><p>بيسحب كل حاجة من شيت apache db: الحسابات، المناديب، الهيكلة، التارجت، السحبات، وسجل الحسابات — و<b>بيستبدل</b> البيانات الحالية هنا.</p></div></div>
+        <div class="field"><label>اسم المستخدم (مدير السيستم القديم)</label><div class="input-wrap"><input type="text" id="mgUser" class="input-field ltr" autocomplete="off" value="admin"><i class="fas fa-user input-icon"></i></div></div>
+        <div class="field"><label>الباسورد (القديم)</label><div class="input-wrap"><input type="password" id="mgPass" class="input-field ltr pw" autocomplete="off"><i class="fas fa-key input-icon"></i><i class="fas fa-eye eye" onclick="toggleEye(this)"></i></div></div>
+        <div class="field"><label>رابط السيستم القديم</label><div class="input-wrap"><input type="text" id="mgUrl" class="input-field ltr" autocomplete="off"><i class="fas fa-link input-icon"></i></div><div class="hint">سيبه زي ما هو، ده رابط الـ Apps Script القديم.</div></div>
+        <div class="actions"><span class="hint" id="mgStatus" style="margin:0 auto 0 0"></span><button class="btn btn-danger" id="mgBtn" onclick="doMigrate()"><i class="fas fa-right-left"></i> انقل البيانات</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3><span class="bar"></span> تصدير نسخة احتياطية</h3><p>ملف واحد فيه كل البيانات: الموظفين، المرتبات، السياسات، الإعدادات، المستخدمين، وكل الصور</p></div></div>
+        <div class="field"><label>كلمة سر لحماية الملف (اختياري — موصى بها)</label>
+          <div class="input-wrap"><input type="password" id="bkPass" class="input-field ltr pw" autocomplete="new-password" placeholder="سيبها فاضية لو مش عايز تشفير"><i class="fas fa-lock input-icon"></i><i class="fas fa-eye eye" onclick="toggleEye(this)"></i></div>
+          <div class="hint">الملف فيه بيانات حساسة (مرتبات، أرقام قومية). لو هتبعته على واتساب أو إيميل، الأفضل تحط كلمة سر، وهتتطلب وقت الاستعادة. لو نسيتها الملف مش هيتفتح.</div></div>
+        <div class="actions"><span class="hint" id="bkExpStatus" style="margin:0 auto 0 0"></span><button class="btn btn-primary" id="bkExportBtn" onclick="doExport()"><i class="fas fa-download"></i> تصدير كل البيانات</button></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><div><h3><span class="bar"></span> استعادة من نسخة احتياطية</h3><p>اختار ملف النسخة وهيتم استرجاع كل البيانات والصور والمستخدمين</p></div></div>
+        <input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="onPickBackup(this)">
+        <button class="btn btn-ghost" onclick="$('bkFile').click()"><i class="fas fa-file-import"></i> اختيار ملف النسخة</button>
+        <div class="hint" id="bkStatus" style="margin-top:12px"></div>
+
+        <div class="field" id="bkPassBox" style="display:none;margin-top:18px">
+          <label>كلمة سر الملف</label>
+          <div class="input-wrap"><input type="password" id="bkRestorePass" class="input-field ltr pw" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();openBackupFile()}"><i class="fas fa-key input-icon"></i><i class="fas fa-eye eye" onclick="toggleEye(this)"></i></div>
+          <div class="actions" style="margin-top:14px;padding-top:0;border:none"><button class="btn btn-primary" onclick="openBackupFile()"><i class="fas fa-unlock"></i> فتح الملف</button></div>
+        </div>
+
+        <div id="bkSummary" style="display:none;margin-top:18px">
+          <div class="info-list" id="bkInfo"></div>
+          <div class="actions"><button class="btn btn-danger" onclick="askRestore()"><i class="fas fa-rotate-left"></i> استعادة البيانات</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- v14: سجل الحسابات -->
+    <section class="pane" id="pane-audit"><div class="card">
+      <div class="card-head"><div><h3><span class="bar"></span> سجل التغييرات على الحسابات</h3><p>كل إضافة أو تعديل أو حذف لأي حساب: مين عمله، إمتى، وإيه اللي اتغيّر بالظبط (كلمة المرور بتتسجل إنها اتغيّرت من غير ما تظهر)</p></div>
+        <button class="btn btn-ghost" onclick="loadAudit()"><i class="fas fa-rotate"></i> تحديث</button></div>
+      <div class="filter-row" style="gap:8px;align-items:center">
+        <input class="input-field" id="auQ" placeholder="بحث باسم المستخدم أو الحساب..." style="max-width:260px;padding:8px 12px" oninput="renderAudit()">
+        <span class="fb on" data-a="">الكل</span><span class="fb" data-a="إضافة">إضافة</span><span class="fb" data-a="تعديل">تعديل</span><span class="fb" data-a="كلمة">كلمة المرور</span><span class="fb" data-a="حذف">حذف</span><span class="fb" data-a="ضبط">إعادة ضبط</span>
+      </div>
+      <div id="auditList" class="audit-list"><div class="hint">جاري التحميل...</div></div>
+      <div class="hint" style="margin-top:10px"><i class="fas fa-circle-info"></i> السجل ده مش بيتمسح مع إعادة الضبط، ومحدش يقدر يعدّل فيه. بيظهر لمدير النظام بس.</div>
+    </div></section>
+
+    <!-- v29: لوحة الشات للمدير -->
+    <section class="pane" id="pane-chat"><div class="card">
+      <div class="card-head"><div><h3><span class="bar"></span> لوحة تحكم الشات</h3><p>صلاحيات كل حساب، الجروبات اللي اتعملت، مين بيكلّم مين، ومين متصل — <b style="color:var(--apache-yellow)">من غير أي محتوى رسايل</b>. الشات خاص، ومحدش يقرا محادثة غير لو دخل على الحساب نفسه.</p></div>
+        <button class="btn btn-ghost" onclick="loadChatAdmin()"><i class="fas fa-rotate"></i> تحديث</button></div>
+      <div class="ch-stats" id="chStats"></div>
+      <div class="filter-row" id="chTabs"><span class="fb on" data-c="users">الحسابات والصلاحيات</span><span class="fb" data-c="talks">مين بيكلّم مين</span><span class="fb" data-c="groups">الجروبات</span><span class="fb" data-c="log">السجل</span></div>
+      <div id="chBody"><div class="hint">جاري التحميل...</div></div>
+    </div></section>
+
+    <!-- v14: إعادة ضبط السيستم -->
+    <section class="pane" id="pane-reset"><div class="card danger-card">
+      <div class="card-head"><div><h3><span class="bar" style="background:var(--apache-red)"></span> إعادة ضبط السيستم بالكامل</h3><p>بيمسح <b>كل البيانات</b>: المناديب، الهيكلة (المقرات والزونات والمكاتب والمشرفين والمتابعة)، السحبات، التارجت، والإعدادات — والسيستم يرجع فاضي.</p></div></div>
+      <div class="perm-box" style="border-color:rgba(255,26,26,.35)">
+        <b><i class="fas fa-circle-exclamation" style="color:var(--apache-red-light)"></i> قبل ما تمسح:</b> نزّل نسخة احتياطية من تاب «النسخ الاحتياطي» عشان لو احتجت ترجع. المسح مالوش رجوع.<br>
+        <b>الحسابات:</b> بتفضل زي ما هي، إلا لو علّمت تحت على «امسح الحسابات كمان» (حسابك إنت بيفضل دايماً).<br>
+        <b>سجل الحسابات:</b> بيفضل، وبيتسجل فيه إن السيستم اتعمله إعادة ضبط ومين عملها.
+      </div>
+      <div class="perm-box" id="rsOld" style="display:none;border-color:#f59e0b;color:#f59e0b"><b><i class="fas fa-server"></i> السيرفر محتاج تحديث:</b> المسح بيحصل على السيرفر (Supabase Edge Function اسمها api)، فلازم ملف index.ts الجديد يكون متلصّق فيها ومعمول له <b>Deploy</b>. رفع الصفحات على GitHub لوحده مش كفاية.</div>
+      <label style="display:flex;gap:8px;align-items:center;margin:14px 0;font-size:.85rem"><input type="checkbox" id="rsUsers"> امسح الحسابات كمان (ما عدا حسابي)</label>
+      <div class="field"><label>عشان تأكد، اكتب: <b style="color:var(--apache-red-light)">امسح كل حاجة</b></label>
+        <div class="input-wrap"><input type="text" id="rsWord" class="input-field" autocomplete="off" oninput="$('rsBtn').disabled = !rsOk()"><i class="fas fa-keyboard input-icon"></i></div></div>
+      <div class="actions"><span class="hint" id="rsStatus" style="margin:0 auto 0 0"></span><button class="btn btn-danger" id="rsBtn" disabled onclick="doReset()"><i class="fas fa-trash-can"></i> امسح كل البيانات</button></div>
+    </div></section>
+
+  </div></main>
+</div>
+
+<!-- نافذة إضافة مستخدم -->
+<div class="modal" id="addModal" onclick="if(event.target===this)closeModals()">
+  <form class="modal-box" id="addUserForm" onsubmit="addUser(event)" style="max-width:540px">
+    <h4><i class="fas fa-user-plus" style="color:var(--apache-yellow)" id="uModalIc"></i> <span id="uModalTitle">إضافة مستخدم جديد</span></h4>
+    <div class="field"><label>الاسم الكامل</label><div class="input-wrap"><input type="text" id="newFullName" class="input-field"><i class="fas fa-signature input-icon"></i></div></div>
+    <div class="field"><label>اسم المستخدم</label><div class="input-wrap"><input type="text" id="newUsername" class="input-field ltr" required autocomplete="off"><i class="fas fa-user input-icon"></i></div></div>
+    <div class="field"><label>الرقم القومي (14 رقم) <span id="nidOpt" style="color:#777;font-weight:600"></span></label><div class="input-wrap"><input type="text" id="newNid" class="input-field ltr" maxlength="14" inputmode="numeric"><i class="fas fa-id-card input-icon"></i></div></div>
+    <div class="field"><label>رقم الموبايل (واتساب) <span style="color:#777;font-weight:600">اختياري</span></label><div class="input-wrap"><input type="tel" id="newPhone" class="input-field ltr" maxlength="16" inputmode="tel" placeholder="01xxxxxxxxx"><i class="fab fa-whatsapp input-icon"></i></div></div>
+    <div class="field"><label id="pwLbl">كلمة المرور (6 أحرف على الأقل)</label><div class="input-wrap"><input type="password" id="newPassword" class="input-field ltr pw" autocomplete="new-password"><i class="fas fa-lock input-icon"></i><i class="fas fa-eye eye" onclick="toggleEye(this)"></i></div></div>
+    <div class="field"><label>الصلاحية</label>
+      <div class="seg three"><input type="radio" name="role" id="r3" value="viewer" onchange="roleChanged()"><label for="r3"><i class="fas fa-eye"></i> مشاهد</label>
+        <input type="radio" name="role" id="r1" value="user" checked onchange="roleChanged()"><label for="r1"><i class="fas fa-pen-to-square"></i> محرر</label>
+        <input type="radio" name="role" id="r2" value="admin" onchange="roleChanged()"><label for="r2"><i class="fas fa-user-shield"></i> مدير النظام</label></div></div>
+    <div class="scope-box" id="scopeBox" style="display:none">
+      <div class="field"><label>مربوط بـ</label>
+        <select class="sel" id="scopeType" onchange="fillScopeNames()">
+          <option value="supervisor">مشرف</option><option value="office">مكتب</option>
+          <option value="followup">تيم المتابعة</option><option value="hub">مقر</option>
+          <option value="zone">زون</option><option value="areaManager">مدير مقر</option><option value="governorate">محافظة</option>
+          <option value="ops">مسؤول تشغيل</option><option value="perf">مسؤول أداء</option>
+        </select></div>
+      <div class="field" style="margin-bottom:6px"><label>اسم الجهة (زي ما هو مكتوب في التارجت الشهري) — لو ليها كذا اسم (مكتب ليه كذا فرع) افصل بينهم بـ |</label>
+        <input class="sel" id="scopeName" list="dlScope" autocomplete="off" placeholder="اختار من القائمة أو اكتب الاسم">
+        <datalist id="dlScope"></datalist></div>
+      <div class="hint" id="scopeHint">المشاهد هيشوف بس صفوف التارجت اللي من النوع ده وبنفس الاسم ده.</div>
+    </div>
+    <div class="actions" style="margin-top:20px"><button type="button" class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button type="submit" class="btn btn-primary" id="uSaveBtn"><i class="fas fa-check"></i> إضافة</button></div>
+  </form>
+</div>
+
+
+<!-- v10: حساب لكل جهة -->
+<div class="modal" id="bulkModal" onclick="if(event.target===this&&!BULK.busy)closeModals()">
+  <div class="modal-box" style="max-width:820px">
+    <h4><i class="fas fa-users-gear" style="color:var(--apache-yellow)"></i> حساب يوزر وباسورد لكل جهة</h4>
+    <div class="hint" style="margin-bottom:10px">كل جهة بتاخد حساب يشوف بيه <b>تارجته والمحقق منه ومناديبه بس</b>. المكتب اللي ليه كذا فرع بياخد حساب واحد يشوف كل فروعه، وموظف المتابعة بيشوف كل الزونات بتاعته.
+      الجهات اللي ليها حساب قبل كده مش بتظهر هنا.</div>
+    <div class="filter-row" id="bulkTypes"></div>
+    <div id="bulkList" style="max-height:48vh;overflow:auto;margin-top:10px"></div>
+    <div class="hint" id="bulkMsg" style="margin-top:8px"></div>
+    <div class="actions" style="margin-top:14px"><button type="button" class="btn btn-ghost" id="bulkClose" onclick="closeModals()">إغلاق</button>
+      <button type="button" class="btn btn-ghost" id="bulkCopy" style="display:none" onclick="bulkCopy()"><i class="fas fa-copy"></i> نسخ اليوزرات والباسوردات</button>
+      <button type="button" class="btn btn-ghost" id="bulkCsv" style="display:none" onclick="bulkCsv()"><i class="fas fa-file-excel"></i> تحميل Excel</button>
+      <button type="button" class="btn btn-primary" id="bulkGo" onclick="bulkCreate()"><i class="fas fa-check"></i> عمل الحسابات المختارة</button></div>
+  </div>
+</div>
+<!-- v26: باسورد جديد + رسالة واتساب -->
+<div class="modal" id="pwModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box" style="max-width:440px">
+    <h4><i class="fas fa-key" style="color:var(--apache-yellow)"></i> <span id="pwmTitle">باسورد جديد</span></h4>
+    <div class="hint" id="pwmNote" style="margin-bottom:12px"></div>
+    <div id="pwmForm">
+      <div class="field"><label>الباسورد الجديد (6 أحرف على الأقل)</label><div class="input-wrap"><input type="text" id="pwmPass" class="input-field ltr" autocomplete="off"><i class="fas fa-lock input-icon"></i><i class="fas fa-rotate eye" title="باسورد تاني" onclick="$('pwmPass').value = genPass()"></i></div></div>
+      <div class="field"><label>رقم الموبايل (واتساب)</label><div class="input-wrap"><input type="tel" id="pwmPhone" class="input-field ltr" maxlength="16" inputmode="tel" placeholder="01xxxxxxxxx"><i class="fab fa-whatsapp input-icon"></i></div></div>
+      <div class="actions"><button type="button" class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button type="button" class="btn btn-primary" id="pwmSave" onclick="pwmSave()"><i class="fas fa-floppy-disk"></i> احفظ</button></div>
+    </div>
+    <div id="pwmDone" style="display:none">
+      <div class="u-pill" style="margin-bottom:12px;width:100%;justify-content:space-between"><span><i class="fas fa-user"></i> <code id="pwmU"></code></span><span><i class="fas fa-key"></i> <code id="pwmP"></code></span></div>
+      <div class="actions"><button type="button" class="btn btn-ghost" onclick="closeModals()">تمام</button><a class="wa-btn" id="pwmWa" target="_blank" rel="noopener" onclick="setTimeout(closeModals, 300)"><i class="fab fa-whatsapp"></i> ابعتله على واتساب</a></div>
+    </div>
+  </div>
+</div>
+<!-- نافذة تأكيد الحذف -->
+<div class="modal" id="delModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box" style="max-width:400px;border-top-color:var(--apache-red);text-align:center">
+    <h4 style="justify-content:center"><i class="fas fa-triangle-exclamation" style="color:var(--apache-red-light)"></i> حذف مستخدم</h4>
+    <p id="delText" style="color:#aaa;font-size:.85rem;line-height:1.8"></p>
+    <div class="actions" style="justify-content:center"><button class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button class="btn btn-danger" id="delBtn"><i class="fas fa-trash"></i> حذف</button></div>
+  </div>
+</div>
+
+<!-- نافذة تأكيد الاستعادة -->
+<div class="modal" id="restoreModal" onclick="if(event.target===this && !window._restoring)closeModals()">
+  <div class="modal-box" style="max-width:440px;border-top-color:var(--apache-red);text-align:center">
+    <h4 style="justify-content:center"><i class="fas fa-triangle-exclamation" style="color:var(--apache-red-light)"></i> تأكيد الاستعادة</h4>
+    <p style="color:#aaa;font-size:.85rem;line-height:1.9">كل البيانات الحالية على الجهاز ده (موظفين، مرتبات، مستخدمين، صور) هتتبدل ببيانات النسخة. بعد الانتهاء هتسجل دخول من جديد بحساب من النسخة.</p>
+    <label style="display:flex;gap:9px;align-items:center;justify-content:center;margin:16px 0 4px;font-size:.82rem;color:#ddd;cursor:pointer"><input type="checkbox" id="bkSafety" checked style="width:16px;height:16px;accent-color:#FFC72C;display:inline-block"> نزّل نسخة من البيانات الحالية الأول (أمان)</label>
+    <div class="hint" id="bkRestoreStatus" style="min-height:18px"></div>
+    <div class="actions" style="justify-content:center"><button class="btn btn-ghost" id="bkCancelBtn" onclick="closeModals()">إلغاء</button><button class="btn btn-danger" id="bkRestoreBtn" onclick="doRestore()"><i class="fas fa-rotate-left"></i> استعادة الآن</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="chat.js" defer></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+const roleLabel = r => AuthModule.roleLabel(r);
+const SCOPE_LBL = { zone: 'زون', supervisor: 'مشرف', office: 'مكتب', followup: 'تيم المتابعة', hub: 'مقر', areaManager: 'مدير مقر', governorate: 'محافظة', ops: 'مسؤول تشغيل', perf: 'مسؤول أداء' };
+const scopeText = u => u.role === 'viewer' ? (SCOPE_LBL[u.scopeType] || '—') + ': ' + (u.scopeName === '*' ? 'كل الفريق' : (u.scopeName || '—')) : '';
+/* v26: واتساب — الرقم بصيغة 20XXXXXXXXXX ورسالة ترحيب فيها اليوزر والباسورد */
+const WA_SIGN = 'م. سعد المرجاوي — مطور السيستم\nوإدارة شركة أباتشي — مستر محمود نصار، رئيس مجلس الإدارة';
+const SITE_URL = /^https:/.test(location.protocol) && !/localhost|127\.0\.0\.1/.test(location.host) ? location.origin + location.pathname.replace(/[^/]*$/, '') : 'https://apache-system.vercel.app/';
+function waNum(v) {
+  let t = String(v == null ? '' : v).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x0660).replace(/\D/g, '');
+  if (t.startsWith('00')) t = t.slice(2);
+  if (/^1\d{9}$/.test(t)) t = '20' + t;
+  if (/^01\d{9}$/.test(t)) t = '2' + t;
+  return /^\d{10,15}$/.test(t) ? t : '';
+}
+const showPhone = v => { const n = waNum(v); return /^20(1\d{9})$/.test(n) ? '0' + n.slice(2) : (n ? '+' + n : ''); };
+function waText(name, username, password) {
+  return `أهلاً يا ${name || username} 👋\n` +
+    `مرحباً بيك في سيستم «إدارة شركة طلبات - شركة أباتشي».\n\n` +
+    `👤 اسم المستخدم: ${username}\n🔑 كلمة المرور: ${password}\n🌐 رابط الدخول: ${SITE_URL}\n\n` +
+    `ادخل وغيّر الباسورد زي ما تحب من «الإعدادات ← حسابي»، وسجّل رقمك القومي هناك عشان لو نسيت الباسورد تقدر ترجّعه بنفسك.\n\n` +
+    `مع تحيات\n${WA_SIGN}`;
+}
+const waHref = (phone, name, username, password) => 'https://wa.me/' + waNum(phone) + '?text=' + encodeURIComponent(waText(name, username, password));
+function copyTxt(t, msg) { navigator.clipboard.writeText(t).then(() => showToast(msg || 'اتنسخ'), () => showToast('مقدرتش أنسخ', 'error')); }
+const initials = n => { const p = String(n).trim().split(/\s+/); return (p[0]?.[0] || '') + (p[1]?.[0] || ''); };
+function toggleSidebar() { $('sidebar').classList.toggle('open'); $('sidebarOverlay').classList.toggle('show'); }
+async function logout(e) { e.preventDefault(); await AuthModule.logout(); window.location.href = './index.html'; }
+function showToast(msg, type = 'success') {
+  const t = $('toast'); $('toastMsg').textContent = msg; t.className = 'toast ' + type;
+  t.querySelector('i').className = type === 'error' ? 'fas fa-times-circle' : 'fas fa-check-circle';
+  t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 3000);
+}
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('show')); }
+function toggleEye(el) { const i = el.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; el.className = 'fas eye ' + (i.type === 'password' ? 'fa-eye' : 'fa-eye-slash'); }
+function strength(v) {
+  let sc = 0; if (v.length >= 6) sc++; if (v.length >= 10) sc++; if (/[A-Z]/.test(v) && /[a-z]/.test(v)) sc++; if (/\d/.test(v) && /[^\w]/.test(v)) sc++;
+  if (!v) sc = 0;
+  const cols = ['#FF1A1A', '#f59e0b', '#FFC72C', '#10b981'];
+  document.querySelectorAll('#meter i').forEach((b, i) => b.style.background = i < sc ? cols[sc - 1] : '#222');
+  $('pwHint').textContent = v ? ['ضعيفة', 'مقبولة', 'جيدة', 'قوية'][Math.max(sc - 1, 0)] : '';
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + t.dataset.p));
+  if (t.dataset.p === 'audit' && !AUDIT) loadAudit();
+  if (t.dataset.p === 'chat') loadChatAdmin();
+});
+
+/* ---------- v29: لوحة الشات (المدير بس) — مفيش أي محتوى رسايل هنا ---------- */
+let CHA = null, CHT = 'users', CHQ = '';
+const CH_FL = [['on', 'الشات'], ['grp', 'جروبات'], ['ann', 'إعلانات'], ['media', 'صور وصوت وملفات'], ['all', 'يكلّم كل الحسابات']];
+const chTime = t => { if (!t) return '—'; const d = new Date(t); return d.toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit' }).replace(/[٠-٩]/g, x => x.charCodeAt(0) - 0x0660); };
+const chAgo = t => { if (!t) return 'لسه مدخلش الشات'; const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'من لحظات' : m < 60 ? 'من ' + m + ' دقيقة' : m < 1440 ? 'من ' + Math.round(m / 60) + ' ساعة' : chTime(t); };
+const DEV_L = { android: 'أندرويد', pc: 'برنامج الكمبيوتر', mobile: 'موبايل', web: 'متصفح' };
+async function loadChatAdmin() {
+  $('chBody').innerHTML = '<div class="hint">جاري التحميل...</div>';
+  try { CHA = await Store.chat('GET', '/api/chat/admin'); drawChatAdmin(); }
+  catch (e) { $('chBody').innerHTML = `<div class="hint" style="color:var(--apache-red-light)">${esc(e.message)}${/غير موجود/.test(e.message) ? ' — السيرفر محتاج يتحدّث للنسخة 29' : ''}</div>`; }
+}
+document.getElementById('chTabs').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; CHT = b.dataset.c; document.querySelectorAll('#chTabs .fb').forEach(x => x.classList.toggle('on', x === b)); drawChatAdmin(); });
+function drawChatAdmin() {
+  if (!CHA) return;
+  const on = id => window.ApacheChat && ApacheChat.isOnline(id);
+  const nOn = CHA.users.filter(u => on(u.id)).length, H = CHA.health || {};
+  $('chStats').innerHTML = [
+    ['ok', nOn, 'متصل دلوقتي'], ['', CHA.users.filter(u => u.ls && Date.now() - u.ls < 864e5).length, 'دخلوا الشات النهارده'],
+    ['', CHA.stats.msgs.toLocaleString('en-US'), 'رسالة محفوظة (آخر ' + CHA.days + ' يوم)'], ['', CHA.stats.groups, 'جروب'],
+    ['', CHA.stats.push, 'جهاز عليه إشعارات'], ['', (CHA.stats.bytes / 1048576).toFixed(1) + ' MB', 'حجم الرسايل'],
+    [H.realtime ? 'ok' : 'bad', H.realtime ? 'شغال' : 'ناقص', 'التوصيل اللحظي']].map(x => `<div class="ch-st ${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></div>`).join('');
+  const B = $('chBody');
+  if (CHT === 'users') {
+    const us = CHA.users.slice().sort((a, b) => (on(b.id) - on(a.id)) || (b.ls - a.ls));
+    B.innerHTML = `<div class="filter-row" style="align-items:center"><input class="input-field" id="chQ" placeholder="دوّر بالاسم..." style="max-width:240px;padding:7px 12px" value="${esc(CHQ)}">
+      <span class="hint" style="margin:0">دوس على أي صلاحية تقفلها أو تفتحها (المتقطّع = متغيّر عن الافتراضي)</span></div><div id="chUL"></div>`;
+    const draw = () => {
+      const q = CHQ.trim().toLowerCase();
+      $('chUL').innerHTML = us.filter(u => !q || (u.n + ' ' + u.un + ' ' + u.s).toLowerCase().includes(q)).map(u => `<div class="ch-u"><div class="top"><span class="dot${on(u.id) ? ' on' : ''}"></span>
+        <div class="nm"><b>${esc(u.n)} <small style="display:inline;color:#666">@${esc(u.un)}</small></b><small>${esc(u.s)} · بيكلّم ${u.contacts} حساب${u.under ? ' · تحته ' + u.under : ''}</small></div>
+        <div class="meta">${on(u.id) ? '<b style="color:#25D366">متصل الآن</b>' : 'آخر ظهور ' + chAgo(u.ls)}${u.dev ? '<br>' + (DEV_L[u.dev] || u.dev) : ''}<br>${u.push ? '🔔 ' + u.push + ' جهاز' : '🔕 مفيش إشعارات'} · ${u.sent24} رسالة/24س</div></div>
+        <div class="ch-fl">${CH_FL.map(f => `<button type="button" data-u="${u.id}" data-f="${f[0]}" class="${u.perm[f[0]] ? 'on' : ''}${typeof u.flags[f[0]] === 'boolean' ? ' cus' : ''}"${u.r === 'admin' ? ' disabled' : ''}>${u.perm[f[0]] ? '✓' : '✕'} ${f[1]}</button>`).join('')}
+        ${Object.keys(u.flags || {}).length && u.r !== 'admin' ? `<button type="button" data-u="${u.id}" data-f="reset" style="color:#aaa">↺ الافتراضي</button>` : ''}</div></div>`).join('') || '<div class="hint">مفيش حسابات</div>';
+    };
+    draw();
+    $('chQ').oninput = e => { CHQ = e.target.value; draw(); };
+    $('chUL').onclick = async e => {
+      const b = e.target.closest('button[data-f]'); if (!b || b.disabled) return;
+      const u = CHA.users.find(x => x.id === Number(b.dataset.u)); b.disabled = true;
+      try {
+        if (b.dataset.f === 'reset') await Store.chat('POST', '/api/chat/admin/perm', { user: u.id, reset: true });
+        else await Store.chat('POST', '/api/chat/admin/perm', { user: u.id, flags: { [b.dataset.f]: !u.perm[b.dataset.f] } });
+        showToast('اتحفظت صلاحيات ' + u.n); await loadChatAdmin();
+      } catch (er) { showToast(er.message, 'error'); b.disabled = false; }
+    };
+  } else if (CHT === 'talks') {
+    B.innerHTML = CHA.talks.length ? '<div class="hint" style="margin:0 0 8px">المحادثات اللي فيها رسايل في آخر 24 ساعة: الأطراف وعدد الرسايل والوقت بس.</div>' + CHA.talks.map(t => `<div class="ch-g"><div class="top"><i class="fas ${t.k === 'dm' ? 'fa-user-group' : t.k === 'ann' ? 'fa-bullhorn' : 'fa-users'}" style="color:var(--apache-yellow)"></i><b>${esc(t.t)}</b><span style="color:#aaa;font-size:.68rem">${t.n} رسالة</span></div>
+      <small>آخر رسالة ${chAgo(t.last)}${t.k !== 'dm' ? ' · ' + t.mn + ' عضو · اتكلم: ' + esc(t.who.join('، ')) : ''}</small></div>`).join('') : '<div class="hint">مفيش محادثات في آخر 24 ساعة</div>';
+  } else if (CHT === 'groups') {
+    B.innerHTML = CHA.groups.length ? CHA.groups.map(g => `<div class="ch-g"><div class="top"><i class="fas ${g.k === 'ann' ? 'fa-bullhorn' : 'fa-users'}" style="color:var(--apache-yellow)"></i><b>${esc(g.t)}</b>
+      <button class="btn btn-ghost" style="padding:4px 10px;font-size:.68rem" data-drop="${g.id}"><i class="fas fa-trash-can" style="color:var(--apache-red-light)"></i> امسح</button></div>
+      <small>عمله: <b style="color:#ddd">${esc(g.on)}</b> · ${chTime(g.at)} · ${g.n} عضو · ${g.msgs} رسالة · آخر نشاط ${chAgo(g.last)}</small><small>الأعضاء: ${esc(g.mem.join('، '))}</small></div>`).join('') : '<div class="hint">لسه محدش عمل جروب</div>';
+    B.onclick = async e => {
+      const b = e.target.closest('[data-drop]'); if (!b) return;
+      const g = CHA.groups.find(x => x.id === Number(b.dataset.drop));
+      if (!confirm('تمسح «' + g.t + '» بكل رسايله عند كل الأعضاء؟')) return;
+      try { await Store.chat('POST', '/api/chat/admin/drop', { conv: g.id }); showToast('اتمسح'); loadChatAdmin(); } catch (er) { showToast(er.message, 'error'); }
+    };
+  } else {
+    B.innerHTML = (CHA.log.length ? CHA.log.map(l => `<div class="au-it"><div class="au-h"><i class="fas fa-clock-rotate-left"></i><b>${esc(l.a)}</b> <span>${esc(l.d)}</span><span class="au-t">${chTime(l.at)}</span></div><div class="au-by">بواسطة: ${esc(l.by)}</div></div>`).join('') : '<div class="hint">السجل فاضي</div>')
+      + `<div class="actions"><button class="btn btn-ghost" id="chClean"><i class="fas fa-broom"></i> امسح الرسايل الأقدم من ${CHA.days} يوم دلوقتي</button></div>`;
+    $('chClean').onclick = async () => { try { const r = await Store.chat('POST', '/api/chat/admin/clean'); showToast('اتمسح ' + r.msgs + ' رسالة و' + r.files + ' ملف'); loadChatAdmin(); } catch (er) { showToast(er.message, 'error'); } };
+  }
+}
+document.addEventListener('DOMContentLoaded', () => { if (window.ApacheChat) ApacheChat.on(ev => { if (ev.e === 'pres' && CHA && document.getElementById('pane-chat').classList.contains('on')) drawChatAdmin(); }); });
+/* ---------- v14: سجل الحسابات ---------- */
+let AUDIT = null, AUF = '';
+async function loadAudit() {
+  $('auditList').innerHTML = '<div class="hint">جاري التحميل...</div>';
+  try { AUDIT = (await AuthModule.call('GET', '/api/audit', { limit: 2000 })).rows || []; renderAudit(); }
+  catch (e) { $('auditList').innerHTML = `<div class="hint" style="color:var(--apache-red-light)">${esc(e.message)}</div>`; }
+}
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { AUF = b.dataset.a; document.querySelectorAll('[data-a]').forEach(x => x.classList.toggle('on', x === b)); renderAudit(); });
+function auTime(v) { const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(/[٠-٩]/g, x => x.charCodeAt(0) - 0x0660); }
+const AU_K = { username: 'اسم المستخدم', fullName: 'الاسم', role: 'الصلاحية', nationalId: 'الرقم القومي', phone: 'التليفون', scopeType: 'نوع الجهة', scopeName: 'الجهة' };
+const auPw = v => !v || v === '••••' || v === 'اتغيّرت' ? '' : v;
+const auVal = (k, v) => k === 'role' || k === 'الصلاحية' ? AuthModule.roleLabel(v) : k === 'scopeType' || k === 'نوع الجهة' ? (SCOPE_LBL[v] || v) : k === 'createdAt' || k === 'اتعمل' ? auTime(v) : v;
+function renderAudit() {
+  if (!AUDIT) return;
+  const q = ($('auQ').value || '').trim().toLowerCase();
+  const rows = AUDIT.filter(r => {
+    let det = {}; try { det = JSON.parse(r.details || '{}'); } catch (e) { /* ignore */ }
+    r._d = det;
+    const pw = (det.changes || []).some(c => c.f === 'كلمة المرور');
+    if (AUF === 'كلمة' ? !pw : AUF && !String(r.action).includes(AUF)) return false;
+    return !q || `${r.username} ${r.by} ${r.action} ${r.details}`.toLowerCase().includes(q);
+  });
+  $('auditList').innerHTML = rows.length ? rows.slice(0, 500).map(r => {
+    const d = r._d || {}, ic = /حذف/.test(r.action) ? 'fa-user-minus' : /إضافة/.test(r.action) ? 'fa-user-plus' : /ضبط/.test(r.action) ? 'fa-triangle-exclamation' : 'fa-user-pen';
+    let body = '';
+    if (d.changes) body = d.changes.map(c => `<li><b>${esc(c.f)}:</b> ${c.f === 'كلمة المرور' ? (auPw(c.to) ? `${auPw(c.from) ? `<s style="color:#888" dir="ltr">${esc(c.from)}</s> ← ` : ''}<code dir="ltr" style="color:#f59e0b">${esc(c.to)}</code>` : '<span style="color:#f59e0b">اتغيّرت</span>') : `<s style="color:#888">${esc(auVal(c.f, c.from) || '—')}</s> ← <span style="color:var(--apache-yellow)">${esc(auVal(c.f, c.to) || '—')}</span>`}</li>`).join('');
+    else body = Object.keys(d).filter(k => d[k] !== '' && d[k] != null).map(k => `<li><b>${esc(AU_K[k] || k)}:</b> ${esc(typeof d[k] === 'object' ? JSON.stringify(d[k]) : auVal(k, d[k]))}</li>`).join('');
+    return `<div class="au-it"><div class="au-h"><i class="fas ${ic}"></i> <b>${esc(r.action)}</b> — حساب <b>${esc(r.username || '—')}</b><span class="au-t">${auTime(r.at)}</span></div>
+      <div class="au-by">اتعمل بواسطة: ${esc(r.by || '—')}</div>${body ? `<ul>${body}</ul>` : ''}</div>`;
+  }).join('') : '<div class="hint">مفيش تغييرات مسجلة.</div>';
+}
+/* ---------- v14: إعادة ضبط السيستم ---------- */
+// «حاجه» أو «حاجة» أو مسافات زيادة = نفس الكلمة
+const rsNorm = s => String(s || '').replace(/[ةه]/g, 'ه').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim();
+const rsOk = () => rsNorm($('rsWord').value) === rsNorm('امسح كل حاجة');
+// السيرفر لازم يكون متحدّث (Code.gs نسخة 15 ومعمول له New version) وإلا المسح مش هيشتغل
+async function serverVer() { try { return (await AuthModule.call('GET', '/api/version', {})).ver || 0; } catch (e) { return 0; } }
+const OLD_SERVER = 'السيرفر لسه على نسخة قديمة، عشان كده المسح مش بيشتغل. افتح Supabase ← Edge Functions ← api ← Code، والصق ملف index.ts الجديد ودوس Deploy، وجرّب تاني.';
+/* ---------- v22: تصدير لإكسل + نقل من جوجل شيت ---------- */
+async function doExcel() {
+  const btn = $('xlBtn'); btn.disabled = true;
+  try { const r = await Store.exportExcel(t => setSt('xlStatus', t)); setSt('xlStatus', `تم — ${r.sheets} تاب و${r.reportRows.toLocaleString('en-US')} صف سحبة`); showToast('اتنزل ملف ' + r.name); }
+  catch (e) { setSt('xlStatus', e.message, true); }
+  btn.disabled = false;
+}
+async function doMigrate() {
+  const u = $('mgUser').value.trim(), p = $('mgPass').value;
+  if (!u || !p) return setSt('mgStatus', 'اكتب اسم المستخدم والباسورد بتوع السيستم القديم', true);
+  if (!confirm('البيانات الحالية هنا هتتستبدل باللي في جوجل شيت. متأكد؟')) return;
+  const btn = $('mgBtn'); btn.disabled = true;
+  try {
+    const r = await Store.migrateFromSheet({ url: $('mgUrl').value, username: u, password: p, onProgress: t => setSt('mgStatus', t + ' — متقفلش الصفحة') });
+    setSt('mgStatus', '✅ ' + Store.migrateSummary(r)); $('mgPass').value = ''; showToast('البيانات اتنقلت لـ Supabase'); AUDIT = null; loadUsers();
+  } catch (e) { setSt('mgStatus', e.message, true); }
+  btn.disabled = false;
+}
+if (document.getElementById('mgUrl')) document.getElementById('mgUrl').value = Store.OLD_GAS_URL || '';
+async function doReset() {
+  if (!rsOk()) return;
+  const w = $('rsWord').value.trim();
+  const btn = $('rsBtn'); btn.disabled = true; setSt('rsStatus', 'جاري التأكد من السيرفر...');
+  if ((await serverVer()) < 15) { setSt('rsStatus', OLD_SERVER, true); $('rsOld').style.display = ''; btn.disabled = false; return; }
+  setSt('rsStatus', 'جاري المسح... متقفلش الصفحة');
+  try {
+    const r = await AuthModule.call('POST', '/api/admin/reset', { confirm: w, users: $('rsUsers').checked });
+    try { await Store.clearCache(); } catch (e) { /* ignore */ }
+    setSt('rsStatus', `تم — اتمسح ${r.collections || 0} جدول${r.users ? ` و${r.users} حساب` : ''}. السيستم دلوقتي فاضي.`);
+    showToast('السيستم اتعمله إعادة ضبط — ابدأ بتسجيل الهيكلة من صفحة إدارة طلبات');
+    $('rsWord').value = ''; AUDIT = null; if ($('rsUsers').checked) loadUsers();
+  } catch (e) { setSt('rsStatus', /غير موجود/.test(e.message) ? OLD_SERVER : e.message, true); btn.disabled = false; }
+}
+
+let ME = null;
+function renderUser(u, acc) {
+  const name = u.name || u.username;
+  $('userName').textContent = name; $('avatarTxt').textContent = initials(name);
+  $('userRole').textContent = roleLabel(u.role);
+  $('heroAv').textContent = initials(name); $('heroName').textContent = (acc && acc.fullName) || name;
+  $('heroRole').className = 'chip ' + (u.role === 'admin' ? 'admin' : u.role === 'viewer' ? 'viewer' : 'user');
+  $('heroRole').querySelector('span').textContent = roleLabel(u.role);
+  $('heroUser').textContent = u.username;
+  if (acc) $('heroNid').textContent = acc.nationalId ? '••••••••' + String(acc.nationalId).slice(-4) : 'الرقم القومي مش متسجّل';
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  ME = await AuthModule.requireLogin(); if (!ME) return;
+  renderUser(ME);
+  try {
+    const acc = await AuthModule.call('GET', '/api/account');
+    $('setFullName').value = acc.fullName || ''; $('setUsername').value = acc.username; $('setNid').value = acc.nationalId || '';
+    $('setPhone').value = showPhone(acc.phone); $('nidWarn').style.display = /^\d{14}$/.test(acc.nationalId || '') ? 'none' : 'flex';
+    renderUser(ME, acc);
+  } catch (err) { showToast(err.message, 'error'); }
+  if (ME.role === 'admin') { $('tabUsers').style.display = 'flex'; $('tabBackup').style.display = 'flex'; $('tabAudit').style.display = 'flex'; $('tabChat').style.display = 'flex'; $('tabReset').style.display = 'flex'; loadUsers(); }
+});
+
+async function saveSettings(e) {
+  e.preventDefault();
+  const nid = $('setNid').value.trim(), pw = $('setPassword').value;
+  if (!/^\d{14}$/.test(nid)) return showToast('الرقم القومي يجب أن يكون 14 رقماً', 'error');
+  if (pw && pw.length < 6) return showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error');
+  const ph = $('setPhone').value.trim();
+  if (ph && !waNum(ph)) return showToast('رقم الموبايل مش صحيح (مثال: 01012345678)', 'error');
+  try {
+    const out = await AuthModule.call('POST', '/api/account', { username: $('setUsername').value.trim(), fullName: $('setFullName').value.trim(), nationalId: nid, phone: waNum(ph), newPassword: pw });
+    ME = out.user; renderUser(ME, { fullName: $('setFullName').value.trim(), nationalId: nid }); $('nidWarn').style.display = 'none';
+    $('setPassword').value = ''; strength('');
+    showToast('تم حفظ التعديلات بنجاح');
+    if (ME.role === 'admin') loadUsers();
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+/* ---------- v10: حساب لكل جهة ---------- */
+const BULK = { busy: false, items: [], made: null, types: new Set(['ops', 'perf', 'followup', 'zone', 'supervisor', 'office', 'hub']) };
+const BPFX = { ops: 'ops', perf: 'perf', zone: 'zn', supervisor: 'sup', office: 'off', followup: 'fu', hub: 'hub', areaManager: 'am', governorate: 'gov' };
+const kN = s => String(s == null ? '' : s).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْـ]/g, '').replace(/[\s:：_\-.,،()]+/g, '');
+const kS = s => String(s == null ? '' : s).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْـ]/g, '')
+  .replace(/[:：_\-.,،()|\/]+/g, ' ').split(/\s+/).filter(Boolean).map(w => w.length > 3 ? w.replace(/^ال/, '') : w).filter(w => w !== 'مكتب' && w !== 'مقر' && w !== 'و').join('').replace(/[اوي]/g, '');
+const personOf = s => { const t = String(s || ''), i = t.search(/[:：]/); return (i > 0 ? t.slice(0, i) : t).trim(); };
+function genPass() { const a = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint32Array(8)); return [...r].map(x => a[x % a.length]).join(''); }
+async function openBulk() {
+  BULK.made = null; BULK.items = [];
+  $('bulkMsg').textContent = 'جاري تحميل الجهات...'; $('bulkList').innerHTML = '';
+  ['bulkCopy', 'bulkCsv'].forEach(i => $(i).style.display = 'none'); $('bulkGo').style.display = ''; $('bulkGo').disabled = true;
+  $('bulkModal').classList.add('show');
+  let V, ORGU = [], SEEN0 = null;
+  try {
+    [V, ORGU, SEEN0] = await Promise.all([AuthModule.call('GET', '/api/mt/view', {}).catch(() => ({ rows: [], month: '' })), loadOrg(),
+      Store.request('GET', '/api/data/bulkSeen').then(r => r && r.value).catch(() => null), loadUsers().catch(() => null)]);
+  } catch (e) { $('bulkMsg').textContent = e.message; return; }
+  // v33: الجهات اللي اتعرضت في «حساب لكل جهة» قبل كده — المرة الجاية بيتعلّم بس على الجديد
+  BULK.seen = new Set(Array.isArray(SEEN0) ? SEEN0 : []); BULK.firstRun = !Array.isArray(SEEN0);
+  const users = USERS.filter(u => u.role === 'viewer'), taken = new Set(USERS.map(u => String(u.username).toLowerCase()));
+  const pk = (type, n) => type === 'office' || type === 'supervisor' ? kS(personOf(n)) : kN(n);
+  const has = (type, names) => users.some(u => u.scopeType === type && (u.scopeName === '*' || String(u.scopeName).split('|').some(n => names.some(m => kN(m) === kN(n) || (pk(type, m) && pk(type, m) === pk(type, n))))));
+  const groups = new Map();
+  (V.rows || []).forEach(r => {
+    if (!BPFX[r.type]) return;
+    const own = r.type === 'office' || r.type === 'supervisor' ? kS(personOf(r.name)) : kN(r.name);
+    const key = r.type + '|' + own;
+    const g = groups.get(key) || groups.set(key, { type: r.type, names: [], hasT: false, hours: 0 }).get(key);
+    if (!g.names.includes(r.name)) g.names.push(r.name);
+    if (!r.noTarget) g.hasT = true;
+    g.hours += +(r.ach && r.ach.hours) || 0;
+  });
+  // v26: كل اللي متسجّل في «إدارة طلبات» (المشرفين، المكاتب، المتابعة، مديرين المقرات، التشغيل والأداء) حتى لو مالوش تارجت، ومعاه رقمه
+  ORGU.forEach(u => {
+    if (!BPFX[u.type] || !u.name || u.type === 'zone' || u.type === 'governorate') return;
+    const own = u.type === 'office' || u.type === 'supervisor' ? kS(personOf(u.name)) : kN(u.name);
+    const key = u.type + '|' + own;
+    const g = groups.get(key) || groups.set(key, { type: u.type, names: [u.name], hasT: false, hours: 0 }).get(key);
+    const m36 = /^o([0-9a-z]{8})/.exec(String(u.id || '')), ts = m36 ? parseInt(m36[1], 36) : 0;   // وقت إضافة الجهة (من الكود بتاعها)
+    if (ts > 1.6e12 && ts < 4e12) g.ts = Math.max(g.ts || 0, ts);
+    const ph = waNum(u.type === 'hub' ? u.managerPhone : u.phone);
+    if (ph && !g.phone) g.phone = ph;
+    if (!g.person) g.person = (u.type === 'hub' || u.type === 'office') ? (u.manager || '') : u.name;
+  });
+  // أول مرة بعد التحديث: «الجديد» = اللي اتضاف في إدارة طلبات بعد آخر حساب مشاهد اتعمل
+  const lastAcc = Math.max(0, ...users.map(u => Date.parse(u.createdAt) || 0));
+  const cnt = {};
+  BULK.items = [...groups.values()].filter(g => !has(g.type, g.names)).map(g => {
+    const p = personOf(g.names[0]);
+    const title = g.type === 'office' ? (/مكتب/.test(p) ? p : 'مكتب ' + p) : g.type === 'hub' ? (/مقر/.test(g.names[0]) ? g.names[0] : 'مقر ' + g.names[0]) : g.names.length > 1 && (g.type === 'supervisor') ? p : g.names[0];
+    let n = (cnt[g.type] || 0) + 1, un; do { un = BPFX[g.type] + n++; } while (taken.has(un)); cnt[g.type] = n - 1; taken.add(un);
+    const key = g.type + '|' + pk(g.type, g.names[0]), old = BULK.firstRun ? !(lastAcc ? (g.ts || 0) > lastAcc : true) : BULK.seen.has(key);
+    return { ...g, key, old, title, person: g.person || '', phone: g.phone || '', username: un, pick: !old };
+  }).sort((a, b) => (a.old - b.old) || Object.keys(BPFX).indexOf(a.type) - Object.keys(BPFX).indexOf(b.type) || (!!b.phone - !!a.phone) || (b.hasT - a.hasT) || a.title.localeCompare(b.title, 'ar'));
+  const nPh = BULK.items.filter(x => x.phone).length;
+  const nNew = BULK.items.filter(x => !x.old).length;
+  $('bulkMsg').textContent = BULK.items.length ? `الجديد من آخر مرة: ${nNew} جهة (متعلّم عليهم لوحدهم). ` + `${BULK.items.length} جهة من غير حساب (${nPh} منهم متسجّل ليهم رقم موبايل). اللي كانوا موجودين قبل كده ومعملتلهمش حساب مش متعلّم عليهم (تقدر تعلّم عليهم بإيدك). شيل أو حط علامة براحتك، وتقدر تغيّر اسم المستخدم.` : 'كل الجهات ليها حسابات بالفعل.';
+  renderBulk();
+}
+function renderBulk() {
+  const TL = { followup: 'تيم المتابعة', zone: 'الزونات', supervisor: 'المشرفين', office: 'المكاتب', hub: 'المقرات', areaManager: 'مديرين المقرات', governorate: 'المحافظات', ops: 'مسؤولين التشغيل', perf: 'مسؤولين الأداء' };
+  const present = Object.keys(TL).filter(t => BULK.items.some(x => x.type === t));
+  $('bulkTypes').innerHTML = BULK.made ? '' : present.map(t => `<span class="fb ${BULK.types.has(t) ? 'on' : ''}" data-t="${t}">${TL[t]} (${BULK.items.filter(x => x.type === t).length})</span>`).join('');
+  $('bulkTypes').querySelectorAll('.fb').forEach(b => b.onclick = () => { const t = b.dataset.t; BULK.types.has(t) ? BULK.types.delete(t) : BULK.types.add(t); renderBulk(); });
+  const list = BULK.made || BULK.items.filter(x => BULK.types.has(x.type));
+  $('bulkList').innerHTML = list.length ? `<table class="t" style="width:100%;font-size:.78rem"><thead><tr>${BULK.made ? '' : '<th></th>'}<th>الجهة</th><th>الموبايل</th><th>اسم المستخدم</th>${BULK.made ? '<th>كلمة المرور</th><th></th>' : '<th>هيشوف</th>'}</tr></thead><tbody>${list.map((x, i) => `<tr>
+    ${BULK.made ? '' : `<td class="bk-ck"><input type="checkbox" data-i="${BULK.items.indexOf(x)}" ${x.pick ? 'checked' : ''}></td>`}
+    <td><b>${esc(x.title)}</b>${x.person && x.person !== x.title ? ` <small style="color:#bbb">(${esc(x.person)})</small>` : ''}<br><small style="color:#888">${SCOPE_LBL[x.type]}</small>${BULK.made ? '' : x.old ? ' <small style="color:#777">· اتعرض قبل كده</small>' : ' <small style="color:var(--green);font-weight:800">· جديد</small>'}</td>
+    <td>${x.phone ? `<span class="bk-ph">${esc(showPhone(x.phone))}</span>` : '<span class="bk-ph none">مفيش رقم</span>'}</td>
+    <td>${BULK.made ? `<code>${esc(x.username)}</code>` : `<input class="input-field ltr" style="padding:4px 8px;width:110px" data-u="${BULK.items.indexOf(x)}" value="${esc(x.username)}">`}</td>
+    ${BULK.made ? `<td><code>${esc(x.password)}</code></td><td>${x.phone ? `<a class="wa-btn" target="_blank" rel="noopener" href="${esc(waHref(x.phone, x.person || x.title, x.username, x.password))}"><i class="fab fa-whatsapp"></i> واتساب</a>` : ''}</td>` : `<td><small>${esc(x.names.join(' | '))}</small></td>`}</tr>`).join('')}</tbody></table>` : '<div class="hint">مفيش جهات في الأنواع المختارة.</div>';
+  $('bulkList').querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = () => { BULK.items[+c.dataset.i].pick = c.checked; bulkCount(); });
+  $('bulkList').querySelectorAll('input[data-u]').forEach(c => c.oninput = () => { BULK.items[+c.dataset.u].username = c.value.trim(); });
+  bulkCount();
+}
+function bulkCount() {
+  if (BULK.made) return;
+  const n = BULK.items.filter(x => x.pick && BULK.types.has(x.type)).length;
+  $('bulkGo').disabled = !n; $('bulkGo').innerHTML = `<i class="fas fa-check"></i> عمل ${n} حساب`;
+}
+async function bulkCreate() {
+  const pick = BULK.items.filter(x => x.pick && BULK.types.has(x.type));
+  if (!pick.length || BULK.busy) return;
+  BULK.busy = true; $('bulkGo').disabled = true;
+  pick.forEach(x => { x.password = genPass(); });
+  try {
+    const out = await AuthModule.call('POST', '/api/users/bulk', { users: pick.map(x => ({ username: x.username, fullName: x.person && x.person !== x.title ? x.person + ' — ' + x.title : x.title, password: x.password, phone: x.phone || '', scopeType: x.type, scopeName: x.names.join(' | ') })),
+      onProgress: (i, n) => { $('bulkMsg').textContent = `جاري تشفير الباسوردات... ${i} من ${n}`; } });
+    const ok = new Set(out.made || []);
+    BULK.made = pick.filter(x => ok.has(x.username));
+    $('bulkMsg').innerHTML = `<b style="color:var(--green)">اتعمل ${BULK.made.length} حساب.</b> ${(out.skipped || []).length ? `اتساب ${out.skipped.length}: ${esc(out.skipped.map(s => s.username + ' (' + s.why + ')').join('، '))}. ` : ''}دوس <b style="color:#25D366">واتساب</b> جنب كل واحد عشان تبعتله اليوزر والباسورد ورسالة الترحيب. والباسوردات هتفضل ظاهرة ليك في كارت كل مستخدم.`;
+    $('bulkGo').style.display = 'none'; ['bulkCopy', 'bulkCsv'].forEach(i => $(i).style.display = '');
+    renderBulk(); loadUsers();
+    // v33: نحفظ كل الجهات اللي اتعرضت دلوقتي — المرة الجاية بيتعلّم بس على اللي اتضاف بعد كده
+    try { const all = new Set(BULK.seen); BULK.items.forEach(x => all.add(x.key)); await Store.request('PUT', '/api/data/bulkSeen', { value: [...all].slice(-3000) }); } catch (e) { console.warn('bulkSeen', e); }
+  } catch (e) { $('bulkMsg').textContent = e.message; $('bulkGo').disabled = false; }
+  BULK.busy = false;
+}
+function bulkRows() { return [['الجهة', 'النوع', 'الاسم', 'الموبايل', 'اسم المستخدم', 'كلمة المرور', 'هيشوف']].concat((BULK.made || []).map(x => [x.title, SCOPE_LBL[x.type], x.person || '', showPhone(x.phone), x.username, x.password, x.names.join(' | ')])); }
+function bulkCopy() { navigator.clipboard.writeText(bulkRows().map(r => r.join('\t')).join('\n')).then(() => showToast('اتنسخ — الصقه في Excel'), () => showToast('مقدرتش أنسخ', 'error')); }
+function bulkCsv() {
+  const r = bulkRows();
+  ApacheXL.save('حسابات الجهات', [{ name: 'الحسابات', rows: [['حسابات الجهات — أباتشي']].concat(r) }]).catch(e => showToast(e.message, 'error'));
+}
+
+let USERS = [], UFILTER = '', ENT = null, EDIT_ID = null, ORG = null, PWU = null;
+async function loadOrg() {
+  if (ORG) return ORG;
+  try { const v = (await AuthModule.call('GET', '/api/data/orgUnits')).value; ORG = Array.isArray(v) ? v : []; } catch (e) { ORG = []; }
+  return ORG;
+}
+// رقم الموبايل: المتسجّل في الحساب، ولو مفيش بنجيبه من «إدارة طلبات» حسب الجهة المربوط بيها
+function userPhone(u) {
+  if (u.phone) return waNum(u.phone);
+  if (u.role !== 'viewer' || !ORG || !u.scopeName || u.scopeName === '*') return '';
+  const names = String(u.scopeName).split('|').map(x => x.trim()).filter(Boolean);
+  const keyOf = (t, n) => t === 'office' || t === 'supervisor' ? kS(personOf(n)) : kN(n);
+  const want = new Set(names.map(n => keyOf(u.scopeType, n)));
+  for (const o of ORG) {
+    if (u.scopeType === 'areaManager' && o.type === 'hub' && o.manager && names.some(n => kN(n) === kN(o.manager)) && waNum(o.managerPhone)) return waNum(o.managerPhone);
+    if (o.type === u.scopeType && want.has(keyOf(o.type, o.name))) { const p = waNum(o.type === 'hub' ? o.managerPhone : o.phone); if (p) return p; }
+  }
+  return '';
+}
+const ROLE_IC = { admin: 'fa-user-shield', user: 'fa-pen-to-square', viewer: 'fa-eye' };
+async function loadUsers() {
+  try {
+    const { users } = await AuthModule.call('GET', '/api/users');
+    await loadOrg();
+    USERS = users; $('usersN').textContent = users.length; renderUsers();
+  } catch (err) { showToast(err.message, 'error'); }
+}
+function renderUsers() {
+  const list = USERS.filter(u => !UFILTER || u.role === UFILTER);
+  $('usersList').innerHTML = list.map(u => {
+    const nm = u.fullName || u.username, cls = u.role === 'admin' ? 'admin' : u.role === 'viewer' ? 'viewer' : 'user';
+    return `<div class="u-card"><div class="av ${cls === 'admin' ? '' : cls}">${esc(initials(nm))}</div>
+      <div class="info"><div class="nm">${esc(nm)}</div><div class="un">${esc(u.username)}</div>
+      <span class="chip ${cls}"><i class="fas ${ROLE_IC[u.role] || 'fa-user'}"></i>${roleLabel(u.role)}</span>
+      ${u.role === 'viewer' ? `<div class="scope"><i class="fas fa-link"></i> ${esc(scopeText(u))}</div>` : ''}</div>
+      <div class="acts">${u.id === ME.id ? '<span class="me-tag">أنت</span>' : ''}
+        <div class="edit" title="تعديل الصلاحية / كلمة المرور" onclick="openEdit(${Number(u.id)})"><i class="fas fa-pen"></i></div>
+        ${u.id === ME.id ? '' : `<div class="del" title="حذف" onclick="askDel(${Number(u.id)}, this.dataset.n)" data-n="${esc(nm)}"><i class="fas fa-trash"></i></div>`}</div>
+      ${userBar(u, nm)}</div>`;
+  }).join('') || '<div class="hint">مفيش مستخدمين بالصلاحية دي</div>';
+}
+function userBar(u, nm) {
+  const ph = userPhone(u), id = Number(u.id);
+  const pw = u.pw ? `<span class="u-pill"><i class="fas fa-key"></i><code data-pw="${id}">••••••</code>
+      <button class="u-ib" title="إظهار" onclick="pwShow(${id}, this)"><i class="fas fa-eye"></i></button><button class="u-ib" title="نسخ" onclick="pwCopy(${id})"><i class="fas fa-copy"></i></button></span>`
+    : `<button class="pw-btn" onclick="openPw(${id})" title="الباسورد القديم مش محفوظ — اعمل واحد جديد"><i class="fas fa-key"></i> باسورد جديد</button>`;
+  const phone = ph ? `<span class="u-pill"><i class="fas fa-phone"></i>${esc(showPhone(ph))}</span>` : `<span class="u-pill none"><i class="fas fa-phone-slash"></i> مفيش رقم</span>`;
+  const wa = ph && u.pw ? `<a class="wa-btn" target="_blank" rel="noopener" href="${esc(waHref(ph, nm, u.username, u.pw))}"><i class="fab fa-whatsapp"></i> واتساب</a>`
+    : `<button class="wa-btn off" onclick="openPw(${id})"><i class="fab fa-whatsapp"></i> واتساب</button>`;
+  return `<div class="u-bar">${phone}${pw}${wa}</div>`;
+}
+function pwShow(id, btn) {
+  const u = USERS.find(x => x.id === id), c = document.querySelector(`[data-pw="${id}"]`); if (!u || !c) return;
+  const on = c.textContent !== u.pw; c.textContent = on ? u.pw : '••••••'; btn.innerHTML = `<i class="fas ${on ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+}
+function pwCopy(id) { const u = USERS.find(x => x.id === id); if (u && u.pw) copyTxt(u.pw, 'الباسورد اتنسخ'); }
+// باسورد جديد (للي الباسورد بتاعه مش محفوظ أو مالوش رقم) وبعدين زرار واتساب
+function openPw(id) {
+  const u = USERS.find(x => x.id === id); if (!u) return;
+  PWU = u; const ph = userPhone(u);
+  $('pwmTitle').textContent = 'باسورد ورسالة واتساب — ' + (u.fullName || u.username);
+  $('pwmNote').innerHTML = u.pw ? 'اكتب رقم الموبايل اللي هتبعتله عليه، وتقدر تغيّر الباسورد كمان.'
+    : 'الباسورد الحالي مش محفوظ عندنا (الحساب ده اتعمل قبل التحديث). اعمل له باسورد جديد عشان يتبعتله في رسالة الترحيب. <b>الباسورد القديم هيبطل.</b>';
+  $('pwmPass').value = u.pw || genPass(); $('pwmPhone').value = showPhone(ph);
+  $('pwmForm').style.display = ''; $('pwmDone').style.display = 'none'; $('pwmSave').disabled = false;
+  $('pwModal').classList.add('show');
+}
+async function pwmSave() {
+  const u = PWU; if (!u) return;
+  const pass = $('pwmPass').value.trim(), phRaw = $('pwmPhone').value.trim(), ph = waNum(phRaw);
+  if (pass.length < 6) return showToast('الباسورد لازم 6 أحرف على الأقل', 'error');
+  if (phRaw && !ph) return showToast('رقم الموبايل مش صحيح (مثال: 01012345678)', 'error');
+  const body = { role: u.role, scopeType: u.scopeType || '', scopeName: u.scopeName || '' };
+  if (pass !== u.pw) body.password = pass;
+  if (ph !== waNum(u.phone)) body.phone = ph;
+  $('pwmSave').disabled = true;
+  try {
+    if (body.password || body.phone !== undefined) await AuthModule.call('PUT', '/api/users/' + u.id, body);
+    $('pwmU').textContent = u.username; $('pwmP').textContent = pass;
+    $('pwmForm').style.display = 'none'; $('pwmDone').style.display = '';
+    const a = $('pwmWa');
+    if (ph) { a.style.display = ''; a.href = waHref(ph, u.fullName || u.username, u.username, pass); } else a.style.display = 'none';
+    showToast(body.password ? 'الباسورد الجديد اتحفظ' : 'اتحفظ'); AUDIT = null; loadUsers();
+  } catch (e) { showToast(e.message, 'error'); $('pwmSave').disabled = false; }
+}
+document.querySelectorAll('#userFilter .fb').forEach(b => b.onclick = () => {
+  UFILTER = b.dataset.r; document.querySelectorAll('#userFilter .fb').forEach(x => x.classList.toggle('on', x === b)); renderUsers();
+});
+
+async function loadEntities() {
+  if (ENT) return ENT;
+  try { ENT = await AuthModule.call('GET', '/api/mt/entities'); } catch (e) { ENT = { targets: {} }; }
+  return ENT;
+}
+async function fillScopeNames() {
+  const t = $('scopeType').value, e = await loadEntities();
+  const reg = { supervisor: e.supervisor, office: (e.offices || []).map(o => o.name).concat(e.office || []), followup: e.followUp, zone: e.zone, hub: e.hub, areaManager: e.areaManager, governorate: e.governorate }[t] || [];
+  const tg = (e.targets && e.targets[t]) || [];
+  const seen = new Set(), opts = [];
+  if (t === 'followup') opts.push(['*', 'كل فريق المتابعة (يشوف كل صفوف المتابعة)']);
+  tg.forEach(n => { if (!seen.has(n)) { seen.add(n); opts.push([n, 'من إدارة طلبات / التارجت']); } });
+  reg.forEach(n => { if (!seen.has(n)) { seen.add(n); opts.push([n, 'من بيانات المناديب']); } });
+  $('dlScope').innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  $('scopeHint').textContent = t === 'followup'
+    ? 'اكتب اسم موظف المتابعة زي ما هو في التارجت (مثلاً: حنان)، أو * عشان يشوف تارجت فريق المتابعة كله.'
+    : 'المشاهد هيشوف بس أداء وتارجت الجهة دي (في كل الشهور) ومناديبها.';
+}
+function roleChanged() {
+  const v = document.querySelector('input[name=role]:checked').value === 'viewer';
+  if (!EDIT_ID) $('nidOpt').textContent = v ? '(اختياري لحساب الجهة)' : '';
+  $('scopeBox').style.display = v ? 'block' : 'none';
+  if (v) fillScopeNames();
+}
+function setRole(r) { document.querySelectorAll('input[name=role]').forEach(i => i.checked = i.value === r); roleChanged(); }
+
+function openAdd() {
+  EDIT_ID = null; $('addUserForm').reset(); setRole('user');
+  $('uModalTitle').textContent = 'إضافة مستخدم جديد'; $('uModalIc').className = 'fas fa-user-plus';
+  $('pwLbl').textContent = 'كلمة المرور (6 أحرف على الأقل)'; $('nidOpt').textContent = '';
+  $('uSaveBtn').innerHTML = '<i class="fas fa-check"></i> إضافة';
+  $('addModal').classList.add('show'); setTimeout(() => $('newFullName').focus(), 50);
+}
+function openEdit(id) {
+  const u = USERS.find(x => x.id === id); if (!u) return;
+  EDIT_ID = id; $('addUserForm').reset();
+  $('newFullName').value = u.fullName || ''; $('newUsername').value = u.username; $('newPhone').value = showPhone(u.phone || userPhone(u));
+  $('scopeType').value = u.scopeType || 'supervisor'; setRole(u.role); $('scopeName').value = u.scopeName || '';
+  $('uModalTitle').textContent = 'تعديل المستخدم والصلاحية'; $('uModalIc').className = 'fas fa-user-pen';
+  $('pwLbl').textContent = 'كلمة مرور جديدة (سيبها فاضية لو مش عايز تغيّرها)'; $('nidOpt').textContent = '(سيبه فاضي بدون تغيير)';
+  $('uSaveBtn').innerHTML = '<i class="fas fa-floppy-disk"></i> حفظ';
+  $('addModal').classList.add('show');
+}
+async function addUser(e) {
+  e.preventDefault();
+  const role = document.querySelector('input[name=role]:checked').value;
+  const body = { fullName: $('newFullName').value.trim(), username: $('newUsername').value.trim(),
+    nationalId: $('newNid').value.trim(), password: $('newPassword').value, role, phone: waNum($('newPhone').value),
+    scopeType: role === 'viewer' ? $('scopeType').value : '', scopeName: role === 'viewer' ? $('scopeName').value.trim() : '' };
+  if (role === 'viewer' && !body.scopeName) return showToast('اختار الجهة اللي المشاهد هيشوف تارجتها', 'error');
+  if ($('newPhone').value.trim() && !body.phone) return showToast('رقم الموبايل مش صحيح (مثال: 01012345678)', 'error');
+  try {
+    if (EDIT_ID) {
+      if (!body.nationalId) delete body.nationalId;
+      if (!body.password) delete body.password;
+      await AuthModule.call('PUT', '/api/users/' + EDIT_ID, body);
+      showToast('تم حفظ التعديلات');
+    } else {
+      if (role === 'viewer' && !body.nationalId) delete body.nationalId;      // حساب جهة: الرقم القومي اختياري (الباسورد بيتغيّر من المدير)
+      else if (!/^\d{14}$/.test(body.nationalId)) return showToast('الرقم القومي يجب أن يكون 14 رقماً', 'error');
+      await AuthModule.call('POST', '/api/users', body);
+      showToast('تمت إضافة المستخدم');
+    }
+    closeModals(); loadUsers();
+  } catch (err) { showToast(err.message, 'error'); }
+}
+function askDel(id, name) {
+  $('delText').textContent = `هل أنت متأكد من حذف "${name}"؟ لن يتمكن من الدخول للنظام بعد ذلك.`;
+  $('delBtn').onclick = async () => {
+    try { await AuthModule.call('DELETE', '/api/users/' + id); closeModals(); showToast('تم حذف المستخدم'); loadUsers(); }
+    catch (err) { closeModals(); showToast(err.message, 'error'); }
+  };
+  $('delModal').classList.add('show');
+}
+
+/* ===== النسخ الاحتياطي والاستعادة ===== */
+const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.ceil(n / 1024)) + ' KB';
+const fmtDT = s => { const d = new Date(s); return isNaN(d) ? '—' : d.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }); };
+function setSt(id, txt, bad) { const e = $(id); e.textContent = txt || ''; e.style.color = bad ? 'var(--apache-red-light)' : ''; }
+
+async function doExport() {
+  const btn = $('bkExportBtn'); btn.disabled = true; setSt('bkExpStatus', 'جاري التجهيز...');
+  try {
+    const r = await Store.exportBackup($('bkPass').value, (i, n) => setSt('bkExpStatus', 'جاري تجميع الصور ' + i + ' / ' + n));
+    setSt('bkExpStatus', '');
+    showToast('تم التصدير: ' + r.name + ' (' + fmtSize(r.size) + ')' + (r.encrypted ? ' — مشفّر' : ''));
+    if (r.missing.length) setTimeout(() => showToast('تنبيه: ' + r.missing.length + ' صورة مش موجودة في الفولدر ومتضافتش للنسخة', 'error'), 3200);
+  } catch (err) { setSt('bkExpStatus', ''); showToast(err.message, 'error'); }
+  btn.disabled = false;
+}
+
+let bkFileObj = null;
+async function onPickBackup(inp) {
+  bkFileObj = inp.files[0] || null; inp.value = '';
+  $('bkRestorePass').value = '';
+  await openBackupFile(true);
+}
+async function openBackupFile(first) {
+  $('bkSummary').style.display = 'none';
+  if (!bkFileObj) return;
+  setSt('bkStatus', 'جاري قراءة الملف...');
+  try {
+    const s = await Store.inspectBackup(bkFileObj, $('bkRestorePass').value);
+    $('bkPassBox').style.display = 'none'; setSt('bkStatus', '');
+    const it = (ic, t, v) => '<div class="info-it"><div class="ic"><i class="fas ' + ic + '"></i></div><div><b>' + esc(t) + '</b><span>' + esc(v) + '</span></div></div>';
+    $('bkInfo').innerHTML =
+      it('fa-calendar-check', 'تاريخ النسخة', s.createdAt ? fmtDT(s.createdAt) : '—') +
+      it('fa-user-shield', 'تم التصدير بواسطة', s.createdBy || '—') +
+      (s.employees !== null ? it('fa-users', 'عدد الموظفين', s.employees) : it('fa-layer-group', 'مجموعات البيانات', s.collections)) +
+      it('fa-users-gear', 'عدد المستخدمين', s.users) +
+      it('fa-images', 'الصور', s.images) +
+      it('fa-file', 'حجم الملف', fmtSize(s.size) + (s.encrypted ? ' — مشفّر' : ''));
+    $('bkSummary').style.display = 'block';
+  } catch (err) {
+    if (err.needPassword) {
+      $('bkPassBox').style.display = 'block'; setSt('bkStatus', first === true ? 'الملف محمي بكلمة سر، اكتبها واضغط فتح الملف' : '');
+      setTimeout(() => $('bkRestorePass').focus(), 50);
+    } else { $('bkPassBox').style.display = $('bkRestorePass').value ? 'block' : 'none'; setSt('bkStatus', err.message, true); }
+  }
+}
+function askRestore() { setSt('bkRestoreStatus', ''); $('restoreModal').classList.add('show'); }
+async function doRestore() {
+  const rb = $('bkRestoreBtn'), cb = $('bkCancelBtn'); rb.disabled = cb.disabled = true; window._restoring = true;
+  try {
+    if ($('bkSafety').checked) {
+      setSt('bkRestoreStatus', 'جاري تنزيل نسخة أمان من البيانات الحالية...');
+      await Store.exportBackup($('bkPass').value, null, 'before-restore');
+    }
+    const r = await Store.applyBackup((i, n) => setSt('bkRestoreStatus', 'جاري استرجاع الصور ' + i + ' / ' + n));
+    setSt('bkRestoreStatus', 'تمت الاستعادة بنجاح. جاري التحويل لتسجيل الدخول...');
+    showToast('تمت استعادة البيانات بنجاح');
+    setTimeout(() => { window.location.href = './index.html'; }, 1800);
+  } catch (err) {
+    window._restoring = false; rb.disabled = cb.disabled = false;
+    setSt('bkRestoreStatus', err.message, true);
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!window._restoring) closeModals(); }; });
+</script>
+</body>
+</html>

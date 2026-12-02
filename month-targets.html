@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* v24: من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<!-- v21: أبلكيشن على الموبايل (PWA) -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="أباتشي">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/favicon.png">
+<title>التارجت الشهري — إدارة شركة طلبات - شركة أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --apache-yellow:#FFC72C;
+  --apache-yellow-dark:#E0A800;
+  --apache-red:#D22630;
+  --apache-red-light:#FF1A1A;
+  --apache-black:#000000;
+  --apache-dark:#0f0f0f;
+  --apache-gray:#141414;
+  --apache-border:#262626;
+  --text-light:#ffffff;
+  --text-muted:#8a8a8a;
+  --green:#10b981;
+  --sidebar-w:262px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;}
+html{scroll-behavior:smooth;}
+body{
+  background:#000;color:var(--text-light);min-height:100vh;
+  overflow-x:hidden;position:relative;
+}
+a{text-decoration:none;color:inherit;}
+button,input{font-family:inherit;outline:none;border:none;background:none;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:#0a0a0a;}
+::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--apache-yellow-dark);}
+
+/* ===== BACKGROUND ===== */
+.bg-mesh{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at center,#0d0d0d 0%,#000 100%);}
+.orb{position:absolute;border-radius:50%;filter:blur(110px);opacity:.22;}
+.orb-yellow{width:520px;height:520px;background:var(--apache-yellow);top:-15%;right:-8%;}
+.orb-red{width:560px;height:560px;background:var(--apache-red);bottom:-25%;left:-12%;}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  position:fixed;top:0;right:0;bottom:0;width:var(--sidebar-w);z-index:200;
+  background:linear-gradient(180deg,rgba(14,14,14,.98),rgba(4,4,4,.99));
+  border-left:1px solid var(--apache-border);
+  display:flex;flex-direction:column;padding:20px 14px;
+  transition:transform .35s cubic-bezier(.16,1,.3,1);
+}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 6px 20px;border-bottom:1px solid var(--apache-border);margin-bottom:16px;}
+.brand-mark{
+  width:46px;height:46px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(255,199,44,.18),rgba(210,38,48,.12));
+  border:1px solid rgba(255,199,44,.35);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.brand-mark img{width:36px;height:36px;object-fit:contain;}
+.sidebar-brand h1{font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:2.5px;color:#fff;line-height:1.3;}
+.sidebar-brand small{display:block;font-size:.62rem;color:var(--apache-red-light);font-weight:800;margin-top:2px;}
+
+.nav-label{font-size:.62rem;font-weight:900;letter-spacing:1.5px;color:#555;padding:12px 12px 6px;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;
+  color:#b5b5b5;font-size:.87rem;font-weight:700;cursor:pointer;
+  transition:all .25s;margin-bottom:3px;position:relative;
+}
+.nav-item i{width:20px;text-align:center;font-size:.95rem;color:#6b6b6b;transition:all .25s;}
+.nav-item:hover{background:rgba(255,255,255,.045);color:#fff;}
+.nav-item:hover i{color:var(--apache-yellow);}
+.nav-item.active{background:linear-gradient(270deg,rgba(255,199,44,.16),rgba(255,199,44,.02));color:var(--apache-yellow);}
+.nav-item.active i{color:var(--apache-yellow);}
+.nav-item.active::before{content:'';position:absolute;right:0;top:18%;bottom:18%;width:3px;border-radius:3px;background:var(--apache-yellow);box-shadow:0 0 10px var(--apache-yellow);}
+
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--apache-border);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border);}
+.user-avatar{width:38px;height:38px;border-radius:11px;flex-shrink:0;background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:.85rem;}
+.user-chip .u-name{font-size:.78rem;font-weight:800;color:#fff;line-height:1.2;}
+.user-chip .u-role{font-size:.65rem;color:var(--text-muted);}
+
+/* ===== MAIN ===== */
+.main{margin-right:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:16px;padding:14px 26px;background:rgba(0,0,0,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--apache-border);}
+.burger{display:none;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--apache-border);color:#fff;font-size:1rem;cursor:pointer;align-items:center;justify-content:center;}
+.page-title h2{font-family:'Orbitron','Cairo',sans-serif;font-size:1.05rem;font-weight:800;}
+.page-title p{font-size:.72rem;color:var(--text-muted);margin-top:1px;}
+.topbar-spacer{flex:1;}
+
+.modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:#0f0f0f;border:1px solid var(--apache-border);border-top:3px solid var(--apache-yellow);border-radius:20px;padding:26px;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+.modal-box h4{font-size:1.05rem;font-weight:900;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.modal-box .field{margin-bottom:16px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--apache-gray);border:1px solid var(--apache-border);padding:12px 25px;border-radius:50px;display:flex;align-items:center;gap:10px;z-index:9999;opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success i{color:var(--green)}.toast.error i{color:var(--apache-red-light)}
+.toast span{font-size:.85rem;font-weight:700}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:190;display:none}
+.sidebar-overlay.show{display:block}
+@media(max-width:1024px){.sidebar{transform:translateX(100%)}.sidebar.open{transform:translateX(0)}.main{margin-right:0}.burger{display:flex}}
+@media(max-width:720px){.grid2,.info-list{grid-template-columns:1fr}.hero{flex-direction:column;text-align:center}.chips{justify-content:center}.content{padding:16px}.topbar{padding:12px 16px}.page-title p{display:none}.card{padding:20px}.actions .btn{flex:1}}
+
+/* ---- شريط جانبي مصغّر: بيتعرض كله من غير سحب ---- */
+:root{--sidebar-w:200px}
+.sidebar{padding:10px 8px;overflow-y:auto;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar-brand{gap:9px;padding:0 4px 8px;margin-bottom:4px}
+.brand-mark{width:34px;height:34px;border-radius:10px}
+.brand-mark img{width:26px;height:26px}
+.brand-mark span{font-size:1rem}
+.sidebar-brand h1{font-size:.68rem;letter-spacing:2px}
+.sidebar-brand small{font-size:.56rem;margin-top:1px}
+.nav-label{font-size:.55rem;letter-spacing:1px;padding:8px 10px 3px}
+.nav-item{gap:9px;padding:6px 10px;border-radius:9px;font-size:.78rem;margin-bottom:1px}
+.nav-item i{width:16px;font-size:.82rem}
+.nav-item.active::before{top:22%;bottom:22%}
+.sidebar-foot{padding-top:8px}
+.user-chip{gap:8px;padding:6px 8px;border-radius:11px}
+.user-avatar{width:28px;height:28px;border-radius:8px;font-size:.7rem}
+.user-chip .u-name{font-size:.7rem}
+.user-chip .u-role{font-size:.58rem}
+@media(max-height:560px){.nav-label{display:none}.nav-item{padding:4px 10px}.sidebar-brand{padding-bottom:5px}}
+
+/* ===== التارجت الشهري ===== */
+button,input,select,textarea{font-family:inherit}
+.content{padding:22px;flex:1}
+.wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.card{background:linear-gradient(160deg,rgba(18,18,18,.95),rgba(7,7,7,.95));border:1px solid var(--apache-border);border-radius:18px;padding:20px;position:relative}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:11px;font-size:.82rem;font-weight:900;cursor:pointer;transition:.25s;border:1.5px solid transparent;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--apache-yellow);color:#000}
+.btn-primary:hover{background:var(--apache-yellow-dark)}
+.btn-ghost{border-color:var(--apache-border);color:#ddd;background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:#555;color:#fff}
+.btn-danger{background:var(--apache-red);color:#fff}
+.btn-sm{padding:7px 12px;font-size:.74rem;border-radius:9px}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.month-sel{background:#000;border:1.5px solid var(--apache-border);color:#fff;border-radius:11px;padding:9px 12px;font-weight:800;font-size:.85rem;direction:ltr}
+.month-sel:focus{border-color:var(--apache-yellow);outline:none}
+.basis-line{font-size:.76rem;color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.basis-line b{color:#ddd}
+.basis-line .pill{padding:3px 11px;border-radius:20px;border:1px solid var(--apache-border);background:rgba(255,255,255,.03)}
+.tabs{display:flex;gap:6px;padding:5px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border);border-radius:14px;width:fit-content;max-width:100%;overflow-x:auto}
+.tab{padding:9px 16px;border-radius:10px;font-weight:800;font-size:.82rem;color:#9a9a9a;cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap;transition:.25s}
+.tab:hover{color:#fff}
+.tab.on{background:var(--apache-yellow);color:#000}
+.tab .n{font-size:.68rem;background:rgba(0,0,0,.25);padding:1px 8px;border-radius:20px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpi{background:rgba(255,255,255,.025);border:1px solid var(--apache-border);border-radius:16px;padding:14px 16px}
+.kpi .l{font-size:.7rem;color:var(--text-muted);font-weight:800}
+.kpi .v{font-size:1.35rem;font-weight:900;margin-top:4px;direction:ltr;text-align:right}
+.kpi .s{font-size:.68rem;color:#888;margin-top:2px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.sec-h h3{font-size:.95rem;font-weight:900;display:flex;align-items:center;gap:9px}
+.sec-h h3 .bar{width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,var(--apache-yellow),var(--apache-red))}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--apache-border);border-radius:14px}
+table.t{width:100%;border-collapse:collapse;font-size:.78rem;min-width:1080px}
+table.t th small{font-weight:600;color:#777;font-size:.64rem}
+table.t th{background:#0b0b0b;color:#bdbdbd;font-weight:800;padding:10px 8px;text-align:center;border-bottom:1px solid var(--apache-border);position:sticky;top:0;white-space:nowrap}
+table.t th.g1{color:var(--apache-yellow)}
+table.t th.g2{color:#fb923c}
+table.t td{padding:9px 8px;border-bottom:1px solid #1b1b1b;text-align:center;white-space:nowrap}
+table.t td.nm{text-align:right;font-weight:800;white-space:normal;min-width:170px}
+table.t td.nm small{display:block;color:var(--text-muted);font-weight:600;font-size:.68rem}
+table.t tr.row{cursor:pointer;transition:.15s}
+table.t tr.row:hover td{background:rgba(255,199,44,.04)}
+table.t tfoot td{background:#0b0b0b;font-weight:900;color:var(--apache-yellow)}
+.num{direction:ltr;display:inline-block}
+.prog{position:relative;height:9px;border-radius:9px;background:#1f1f1f;min-width:120px;overflow:visible}
+.prog .f{position:absolute;inset:0 0 0 auto;border-radius:9px;max-width:100%}
+.prog .mk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fb923c;border-radius:2px}
+.pp{font-size:.72rem;font-weight:900;margin-top:4px;direction:ltr;display:block}
+.st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:800;border:1px solid}
+.st.t2{color:#fb923c;border-color:rgba(251,146,60,.4);background:rgba(251,146,60,.1)}
+.st.t1{color:var(--green);border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.1)}
+.st.ok{color:#7fb0ff;border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.1)}
+.st.near{color:var(--apache-yellow);border-color:rgba(255,199,44,.4);background:rgba(255,199,44,.08)}
+.st.bad{color:var(--apache-red-light);border-color:rgba(255,26,26,.4);background:rgba(255,26,26,.08)}
+.st.na{color:#888;border-color:#333}
+.ic-btn{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#aaa;transition:.2s}
+.ic-btn:hover{background:rgba(255,255,255,.06);color:var(--apache-yellow)}
+.ic-btn.del:hover{color:var(--apache-red-light);background:rgba(255,26,26,.1)}
+.warn-i{color:#f59e0b;margin-inline-start:6px}
+.empty{padding:40px 20px;text-align:center;color:var(--text-muted);font-size:.85rem;line-height:2}
+.empty i{font-size:2rem;color:#333;display:block;margin-bottom:10px}
+.unm{font-size:.76rem;color:#ccc}
+.unm summary{cursor:pointer;font-weight:800;color:#f59e0b;padding:4px 0}
+.unm .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.unm .chips span{padding:4px 10px;border-radius:20px;border:1px solid #333;background:rgba(255,255,255,.03);font-size:.7rem}
+/* modal */
+.modal-box{max-width:760px}
+.modal-box.wide{max-width:1000px}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fgrid .full{grid-column:1/-1}
+.fgrid .two{grid-column:span 2}
+.f label{display:block;font-size:.74rem;font-weight:800;color:#cfcfcf;margin-bottom:6px}
+.f input,.f select,.f textarea{width:100%;background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);padding:10px 12px;border-radius:10px;color:#fff;font-size:.86rem}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--apache-yellow);outline:none}
+.f input.n{direction:ltr;text-align:right}
+.f .h{font-size:.68rem;color:var(--text-muted);margin-top:5px;line-height:1.6}
+.tier{border:1px solid var(--apache-border);border-radius:14px;padding:12px;margin-top:4px}
+.tier h5{font-size:.8rem;font-weight:900;margin-bottom:10px}
+.tier.t1 h5{color:var(--apache-yellow)}.tier.t2 h5{color:#fb923c}
+.chips-in{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips-in span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:rgba(255,199,44,.08);border:1px solid rgba(255,199,44,.3);font-size:.72rem;color:var(--apache-yellow)}
+.chips-in span i{cursor:pointer;color:#aaa}
+.chips-in span i:hover{color:var(--apache-red-light)}
+.add-row{display:flex;gap:8px}
+.add-row input{flex:1}
+.err-line{color:var(--apache-red-light);font-size:.78rem;font-weight:800;min-height:18px;margin-top:10px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--apache-border);flex-wrap:wrap}
+/* detail */
+.d-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.d-head h4{margin:0!important}
+.ring{width:118px;height:118px;flex-shrink:0;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .c b{font-size:1.4rem;font-weight:900;direction:ltr}
+.ring .c span{font-size:.62rem;color:var(--text-muted)}
+.d-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:1;min-width:260px}
+.d-kpis .kpi{padding:10px 12px}
+.d-kpis .kpi .v{font-size:1.05rem}
+.chart{margin:12px 0;border:1px solid var(--apache-border);border-radius:14px;padding:10px;background:#070707}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.68rem;color:#aaa;margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-left:5px}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.tiers .tc{border:1px solid var(--apache-border);border-radius:14px;padding:12px;font-size:.76rem;line-height:1.9}
+.tiers .tc b{font-size:.82rem}
+.tiers .tc.t1{border-color:rgba(255,199,44,.35)}.tiers .tc.t2{border-color:rgba(251,146,60,.35)}
+.tiers .tc.got{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.5)}
+/* viewer */
+.v-cards{display:flex;flex-direction:column;gap:16px}
+.v-hello{font-size:.9rem;color:#ccc}
+.v-hello b{color:var(--apache-yellow)}
+html.is-viewer .nav-item:not(.v-ok),html.is-viewer .nav-label{display:none}
+html.is-viewer .ed-only{display:none!important}
+.ed-only{}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}.fgrid{grid-template-columns:1fr 1fr}.d-kpis{grid-template-columns:repeat(2,1fr)}.tiers{grid-template-columns:1fr}.content{padding:14px}}
+/* print */
+@media print{
+  body{background:#fff!important;color:#000}
+  .sidebar,.topbar,.bg-mesh,.toolbar,.tabs,.no-print,.ed-only,.toast,.sidebar-overlay{display:none!important}
+  .main{margin:0!important}
+  .card,.kpi,.tbl-wrap{background:#fff!important;border-color:#ccc!important;color:#000}
+  table.t th,table.t tfoot td{background:#eee!important;color:#000!important}
+  table.t td{color:#000;border-color:#ddd}
+  .kpi .v,.sec-h h3{color:#000}
+  .print-title{display:block!important}
+  body.print-modal .main{display:none!important}
+  body.print-modal .modal.show{position:static;background:#fff;display:block;padding:0}
+  body.print-modal .modal-box{max-height:none;border:none;background:#fff;color:#000;box-shadow:none}
+  body.print-modal .modal-actions{display:none}
+}
+.print-title{display:none;font-weight:900;font-size:1.1rem;margin-bottom:10px}
+</style>
+<link rel="stylesheet" href="compact.css">
+<script src="compact.js" defer></script>
+</head>
+<body>
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark"><img src="./assets/apache.png" alt="APACHE" onerror="this.style.display='none'"></div>
+    <div><h1>APACHE</h1><small>إدارة شركة طلبات - شركة أباتشي</small></div>
+  </div>
+  <div class="nav-label">القائمة الرئيسية</div>
+  <a href="./dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>لوحة التحكم</span></a>
+  <div class="nav-label">طلبات</div>
+  <a href="./couriers.html" class="nav-item"><i class="fas fa-sitemap"></i><span>إدارة طلبات</span></a>
+  <a href="./shifts.html" class="nav-item"><i class="fas fa-file-lines"></i><span>سحبة طلبات</span></a>
+  <div class="nav-label">الأهداف والأداء</div>
+  <a href="./supervisors.html" class="nav-item v-ok"><i class="fas fa-ranking-star"></i><span>الأداء</span></a>
+  <a href="./month-targets.html" class="nav-item active"><i class="fas fa-bullseye"></i><span>التارجت الشهري</span></a>
+  <div class="nav-label">الحجوزات والعهدة</div>
+  <a href="./bookings.html" class="nav-item v-ok"><i class="fas fa-calendar-check"></i><span>إدارة الحجوزات</span></a>
+  <a href="./custody.html" class="nav-item v-ok"><i class="fas fa-boxes-stacked"></i><span>العهدة والمخزن</span></a>
+  <a href="./wallets.html" class="nav-item v-ok"><i class="fas fa-wallet"></i><span>المحافظ الإلكترونية</span></a>
+  <div class="nav-label">النظام</div>
+  <a href="./settings.html" class="nav-item v-ok"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+  <a href="./index.html" class="nav-item v-ok" onclick="logout(event)"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="user-avatar" id="avatarTxt">—</div>
+      <div style="flex:1;min-width:0;"><div class="u-name" id="userName">—</div><div class="u-role" id="userRole">—</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>التارجت الشهري</h2><p id="subTitle">تارجت كل جهة في إدارة طلبات شهر بشهر (بإيدك) — والمحقق من سحبة طلبات</p></div>
+    <div class="topbar-spacer"></div>
+    <div class="toolbar">
+      <select class="month-sel" id="monthSel" title="الشهر"></select>
+      <button class="btn btn-ghost btn-sm" onclick="exportExcel()"><i class="fas fa-file-excel"></i> تصدير إكسيل</button>
+      <button class="btn btn-ghost btn-sm" onclick="printPage()"><i class="fas fa-print"></i> طباعة</button>
+    </div>
+  </header>
+
+  <main class="content"><div class="wrap">
+    <div class="print-title" id="printTitle"></div>
+
+    <!-- شريط المحرر -->
+    <div class="card ed-only" id="edBar" style="display:none;padding:14px 18px">
+      <div class="toolbar" style="justify-content:space-between">
+        <div class="basis-line" id="basisLine"></div>
+        <div class="toolbar">
+          <button class="btn btn-primary btn-sm" onclick="openPaste()" data-s="لصق جدول"><i class="fas fa-paste"></i> لصق جدول تارجت</button>
+          <button class="btn btn-ghost btn-sm" onclick="openEdit()" data-s="إضافة"><i class="fas fa-plus"></i> إضافة تارجت</button>
+          <button class="btn btn-ghost btn-sm" onclick="copyPrev()" data-s="نسخ السابق"><i class="fas fa-copy"></i> نسخ تارجت الشهر اللي فات</button>
+          <a class="btn btn-ghost btn-sm" href="./supervisors.html" data-s="الأداء"><i class="fas fa-ranking-star"></i> متابعة الأداء</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- المشاهد -->
+    <div id="viewerArea" style="display:none">
+      <div class="card" style="padding:14px 18px;margin-bottom:16px"><div class="v-hello" id="vHello"></div><div class="basis-line" id="vBasis" style="margin-top:6px"></div></div>
+      <div class="v-cards" id="vCards"></div>
+    </div>
+
+    <!-- المحرر / المدير -->
+    <div id="editorArea" style="display:none">
+      <nav class="tabs" id="tabs"></nav>
+      <div class="kpis" id="kpis" style="margin-top:16px"></div>
+      <div class="explain" id="kpiExp"><i class="fas fa-circle-info"></i>المربعات دي ملخص الشهر: التارجت كله، حققنا كام ساعة لحد دلوقتي، والنسبة. <b>المحقق = ساعات الشغل الفعلية</b> من السحبة للمناديب المربوطين بكل جهة.</div>
+      <div id="sections" style="margin-top:16px;display:flex;flex-direction:column;gap:16px"></div>
+      <div class="card unm no-print" id="unmBox" style="display:none;margin-top:16px"></div>
+    </div>
+    <div class="card empty" id="loading"><i class="fas fa-spinner fa-spin"></i>جاري التحميل...</div>
+  </div></main>
+</div>
+
+<!-- إضافة / تعديل تارجت -->
+<div class="modal" id="editModal" onclick="if(event.target===this)closeModals()">
+  <form class="modal-box" onsubmit="saveTarget(event)">
+    <h4><i class="fas fa-bullseye" style="color:var(--apache-yellow)"></i> <span id="eTitle">إضافة تارجت</span></h4>
+    <div class="fgrid">
+      <div class="f"><label>النوع</label>
+        <select id="e_type" onchange="typeChanged()">
+          <option value="supervisor">مشرف</option><option value="office">مكتب</option>
+          <option value="followup">تيم المتابعة</option><option value="zone">زون</option><option value="hub">مقر</option>
+          <option value="areaManager">مدير مقر</option><option value="governorate">محافظة</option>
+          <option value="ops">مسؤول تشغيل (ساعات الشركة كلها)</option><option value="perf">مسؤول أداء (UTR الشركة)</option>
+        </select></div>
+      <div class="f two"><label id="e_nameLbl">الاسم</label><input id="e_name" list="dlName" required autocomplete="off"><div class="h" id="e_nameHint"></div></div>
+      <div class="f"><label>المقر</label><input id="e_hub" list="dlHub" autocomplete="off"></div>
+      <div class="f" id="zoneBox"><label>الزون / المنطقة</label><input id="e_zone" list="dlZone" autocomplete="off"></div>
+      <div class="f"><label>الشهر</label><input id="e_month" type="month" class="n" required></div>
+      <div class="f two"><label>عدد المناديب</label><div class="h" style="padding:8px 0;color:#aaa"><i class="fas fa-wand-magic-sparkles"></i> بيتحسب لوحده من إدارة طلبات والسحبة — إنت بتكتب التارجت والبونص بس</div>
+        <input id="e_couriers" type="hidden"><input id="e_couriersNet" type="hidden"><span id="netBox" style="display:none"></span></div>
+      <div class="f full" id="linkBox" style="display:none">
+        <label>المحقق بيتحسب من مناديب (ربط الجهة بإدارة طلبات)</label>
+        <div class="add-row">
+          <select id="e_linkBy" style="max-width:170px" onchange="fillLinkList()">
+            <option value="supervisor">المشرف</option><option value="hub">المقر</option>
+            <option value="followUp">المتابعة</option><option value="zone">الزون</option>
+            <option value="areaManager">مدير المقر</option><option value="governorate">المحافظة</option><option value="office">المكتب</option>
+          </select>
+          <input id="e_linkIn" list="dlLink" placeholder="اختار من إدارة طلبات ودوس إضافة" autocomplete="off">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="addLink()"><i class="fas fa-plus"></i> إضافة</button>
+        </div>
+        <div class="chips-in" id="e_links"></div>
+        <div class="h">لو سبتها فاضية، الربط بيبقى بالاسم نفسه (المكتب بعمود «المكتب» في بيانات المناديب). تقدر تضيف أكتر من قيمة (مثلاً مكتب بمشرفينه: «مكتب خالد هلال : مصر الجديده» و«مكتب خالد هلال : عين شمس»).</div>
+      </div>
+      <div class="full" id="e_autoInfo" style="display:none;font-size:.76rem;line-height:1.8;color:#bbb;background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.3);border-radius:10px;padding:8px 12px"></div>
+      <div class="full tier t1"><h5><i class="fas fa-flag"></i> التارجت الأول</h5>
+        <div class="fgrid">
+          <div class="f"><label>ساعات يومي</label><input id="e_t1Daily" type="number" min="0" step="any" class="n" oninput="autoMonthly(1)"></div>
+          <div class="f"><label>ساعات شهري</label><input id="e_t1Monthly" type="number" min="0" step="any" class="n" placeholder="اليومي × 30"></div>
+          <div class="f"><label>أوردرات يومي</label><input id="e_o1Daily" type="number" min="0" step="any" class="n" oninput="autoMonthlyO(1)"></div>
+          <div class="f"><label>أوردرات شهري</label><input id="e_o1Monthly" type="number" min="0" step="any" class="n" placeholder="اليومي × أيام الشهر"></div>
+          <div class="f"><label>البونص (ج)</label><input id="e_bonus1" type="number" min="0" step="any" class="n"></div>
+        </div></div>
+      <div class="full tier t2"><h5><i class="fas fa-flag-checkered"></i> التارجت التاني (اختياري)</h5>
+        <div class="fgrid">
+          <div class="f"><label>ساعات يومي</label><input id="e_t2Daily" type="number" min="0" step="any" class="n" oninput="autoMonthly(2)"></div>
+          <div class="f"><label>ساعات شهري</label><input id="e_t2Monthly" type="number" min="0" step="any" class="n" placeholder="اليومي × 30"></div>
+          <div class="f"><label>أوردرات يومي</label><input id="e_o2Daily" type="number" min="0" step="any" class="n" oninput="autoMonthlyO(2)"></div>
+          <div class="f"><label>أوردرات شهري</label><input id="e_o2Monthly" type="number" min="0" step="any" class="n" placeholder="اليومي × أيام الشهر"></div>
+          <div class="f"><label>البونص (ج)</label><input id="e_bonus2" type="number" min="0" step="any" class="n"></div>
+        </div></div>
+      <div class="f full"><label>ملاحظات</label><input id="e_note" autocomplete="off"></div>
+    </div>
+    <div class="err-line" id="eErr"></div>
+    <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button type="submit" class="btn btn-primary" id="eSave"><i class="fas fa-floppy-disk"></i> حفظ</button></div>
+  </form>
+</div>
+
+<!-- تفاصيل / تقرير جهة -->
+<div class="modal" id="detailModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box wide" id="detailBox"></div>
+</div>
+
+<!-- تأكيد -->
+<div class="modal" id="confirmModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box" style="max-width:420px;text-align:center;border-top-color:var(--apache-red)">
+    <h4 style="justify-content:center"><i class="fas fa-triangle-exclamation" style="color:var(--apache-red-light)"></i> <span id="cTitle">تأكيد</span></h4>
+    <p id="cText" style="color:#aaa;font-size:.85rem;line-height:1.8"></p>
+    <div class="modal-actions" style="justify-content:center"><button class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button class="btn btn-danger" id="cBtn">تأكيد</button></div>
+  </div>
+</div>
+
+<!-- لصق جدول تارجت -->
+<div class="modal" id="pasteModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box wide">
+    <h4><i class="fas fa-paste" style="color:var(--apache-yellow)"></i> لصق جدول تارجت</h4>
+    <div class="f .h" style="font-size:.74rem;color:#aaa;line-height:1.8;margin-bottom:10px">
+      افتح شيت التارجت، حدّد الجدول <b>مع صف العناوين</b> (المقرات، اسم الموظف/المكتب، عدد المناديب، التارجت اليومي والشهري والبونص)، اعمل Ctrl+C والصقه هنا.
+      النظام بيعرف كل عمود من اسمه ويوزّع الأرقام. التارجت الأول هو أول يومي/شهري، والتاني هو اللي بعده.
+    </div>
+    <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+      <div class="f"><label>نوع الجدول</label><select id="p_type"><option value="auto">تلقائي من العناوين</option>
+        <option value="followup">تيم المتابعة</option><option value="zone">الزونات</option><option value="office">المكاتب</option><option value="supervisor">المشرفين</option><option value="hub">المقرات</option>
+        <option value="areaManager">مديرين المقرات</option><option value="governorate">المحافظات</option>
+        <option value="ops">مسؤولين التشغيل</option><option value="perf">مسؤولين الأداء</option></select></div>
+      <div class="f" id="p_blockF" style="display:none"><label>الجدول فيه كذا جدول جنب بعض — أنهي واحد؟</label><select id="p_block"></select></div>
+      <div class="f"><label>الشهر</label><input id="p_month" type="month" class="n"></div>
+    </div>
+    <div class="f" style="margin-top:10px"><textarea id="p_text" rows="6" spellcheck="false" style="direction:ltr;text-align:left;font-family:monospace;font-size:.72rem;white-space:pre" placeholder="الصق هنا (Ctrl+V)"></textarea></div>
+    <div id="p_prev" style="margin-top:10px"></div>
+    <div class="err-line" id="pErr"></div>
+    <div class="modal-actions"><button type="button" class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button type="button" class="btn btn-primary" id="pSave" disabled onclick="savePaste()"><i class="fas fa-floppy-disk"></i> حفظ التارجت</button></div>
+  </div>
+</div>
+
+<datalist id="dlName"></datalist><datalist id="dlHub"></datalist><datalist id="dlZone"></datalist><datalist id="dlLink"></datalist>
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="chat.js" defer></script>
+<script src="targets.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+const n0 = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+const fmt = (v, d = 0) => (Math.round(n0(v) * 10 ** d) / 10 ** d).toLocaleString('en-US', { maximumFractionDigits: d });
+const pctTxt = p => p == null ? '—' : Math.round(p * 100) + '%';
+const TYPES = [
+  { k: 'supervisor', l: 'المشرفين', one: 'مشرف', ic: 'fa-user-tie', nameL: 'اسم المشرف' },
+  { k: 'office', l: 'المكاتب', one: 'مكتب', ic: 'fa-building', nameL: 'اسم المكتب' },
+  { k: 'followup', l: 'تيم المتابعة', one: 'متابعة', ic: 'fa-headset', nameL: 'اسم الموظف' },
+  { k: 'zone', l: 'الزونات', one: 'زون', ic: 'fa-map-location-dot', nameL: 'اسم الزون' },
+  { k: 'hub', l: 'المقرات', one: 'مقر', ic: 'fa-warehouse', nameL: 'اسم المقر' },
+  { k: 'areaManager', l: 'مديرين المقرات', one: 'مدير مقر', ic: 'fa-user-shield', nameL: 'اسم مدير المقر' },
+  { k: 'governorate', l: 'المحافظات', one: 'محافظة', ic: 'fa-map', nameL: 'اسم المحافظة' },
+  { k: 'ops', l: 'مسؤولين التشغيل', one: 'مسؤول تشغيل', ic: 'fa-gears', nameL: 'اسم مسؤول التشغيل' },
+  { k: 'perf', l: 'مسؤولين الأداء', one: 'مسؤول أداء', ic: 'fa-gauge-high', nameL: 'اسم مسؤول الأداء' }
+];
+const TORDER = ['ops', 'perf', 'followup', 'zone', 'supervisor', 'office', 'hub', 'areaManager', 'governorate'];
+const ALL_T = { ops: 1, perf: 1 };   // v17: تارجتهم على الشركة كلها (مش مربوطين بجهة)
+const TY = Object.fromEntries(TYPES.map(t => [t.k, t]));
+const LINK_DEFAULT = { zone: 'zone', supervisor: 'supervisor', office: 'office', followup: 'zone', hub: 'hub', areaManager: 'areaManager', governorate: 'governorate', ops: 'all', perf: 'all' };
+const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const monthName = m => { const [y, mo] = String(m).split('-'); return (AR_MONTHS[+mo - 1] || m) + ' ' + y; };
+const dayLbl = d => { const p = String(d).split('-'); return +p[2] + '/' + +p[1]; };
+const curMonth = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const shiftMonth = (m, k) => { let [y, mo] = m.split('-').map(Number); mo += k; while (mo < 1) { mo += 12; y--; } while (mo > 12) { mo -= 12; y++; } return y + '-' + String(mo).padStart(2, '0'); };
+const initials = n => { const p = String(n).trim().split(/\s+/); return (p[0]?.[0] || '') + (p[1]?.[0] || ''); };
+function toggleSidebar() { $('sidebar').classList.toggle('open'); $('sidebarOverlay').classList.toggle('show'); }
+async function logout(e) { e.preventDefault(); await AuthModule.logout(); window.location.href = './index.html'; }
+function showToast(msg, type = 'success') {
+  const t = $('toast'); $('toastMsg').textContent = msg; t.className = 'toast ' + type;
+  t.querySelector('i').className = type === 'error' ? 'fas fa-times-circle' : 'fas fa-check-circle';
+  t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('show')); document.body.classList.remove('print-modal'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
+
+// v33: الأنواع دي تارجتها بيتجمع من الزونات (السيرفر) — البونص بس بيتكتب
+const AUTO_T = { followup: 1, hub: 1, areaManager: 1, governorate: 1, ops: 1 };
+const TGT_KEYS = ['t1Daily', 't1Monthly', 't2Daily', 't2Monthly', 'o1Daily', 'o1Monthly', 'o2Daily', 'o2Monthly'];
+let ME = null, EDITOR = false, VIEW = null, MONTH = '', TAB = 'all', ENT = null, SHOW = 'all';
+
+/* ---------- الحسابات (نفس المنطق للمدير والمشاهد) ---------- */
+const matchWarn = () => ''; // v21: التحقق من الأسماء اتشال
+// v17: مسؤول الأداء: بيتحاسب على متوسط UTR للشركة كلها = التوصيلات المكتملة ÷ ساعات الشغل الفعلية
+function calcPerf(r) {
+  const a = r.ach || { hours: 0, days: 0, riders: 0, m: {} }, m = a.m || {};
+  const utr = n0(m.worked) > 0 ? n0(m.delivDone) / n0(m.worked) : null;
+  const t1 = n0(r.t1Daily), t2 = n0(r.t2Daily);
+  const dates = (VIEW && VIEW.dates) || [], days = dates.length, dim = (VIEW && VIEW.daysInMonth) || 30;
+  const lastDay = days ? +String(dates[days - 1]).slice(8, 10) : 0;
+  const pct1 = t1 > 0 && utr != null ? utr / t1 : null, pct2 = t2 > 0 && utr != null ? utr / t2 : null;
+  let st = 'na', stL = 'مفيش تارجت', bonus = 0;
+  if (t1 > 0 && !days) stL = 'مفيش سحبة للشهر';
+  else if (t2 > 0 && utr >= t2) { st = 't2'; stL = 'حقق التارجت التاني'; bonus = n0(r.bonus2) || n0(r.bonus1); }
+  else if (t1 > 0 && utr >= t1) { st = 't1'; stL = 'حقق التارجت الأول'; bonus = n0(r.bonus1); }
+  else if (t1 > 0 && pct1 >= 0.95) { st = 'near'; stL = 'قريب'; }
+  else if (t1 > 0) { st = 'bad'; stL = 'تحت التارجت'; }
+  return { a, perf: true, utr, deliv: n0(m.delivDone), worked: n0(m.worked), t1D: t1, t1M: 0, t2D: t2, t2M: 0, hours: n0(a.hours), pct1, pct2, due: 0, pace: pct1,
+    projected: 0, daysLeft: Math.max(0, dim - lastDay), rem1: 0, rem2: 0, need1: 0, need2: 0, st, stL, bonus, days, dim };
+}
+const utrTxt = v => v == null ? '—' : (Math.round(v * 100) / 100).toFixed(2);
+function calc(r) {   // v33: تارجت ساعات + أوردرات (targets.js)
+  if (r.type === 'perf') return calcPerf(r);
+  return Tgt.calc(r, VIEW);
+}
+// نفس منطق الربط اللي على السيرفر (عشان يتعرض للمستخدم)
+const LINK_LBL = { supervisor: 'المشرف', hub: 'المقر', followUp: 'المتابعة', zone: 'الزون', areaManager: 'مدير المقر', governorate: 'المحافظة', office: 'المكتب', all: 'كل الشركة' };
+function linksOf(r) {
+  if (ALL_T[r.type]) return 'كل مناديب الشركة';
+  if (r.match && (r.match.names || []).length) return (LINK_LBL[r.match.by] || '') + ': ' + r.match.names.join('، ');
+  let by = LINK_LBL[r.linkBy] ? r.linkBy : LINK_DEFAULT[r.type];
+  let arr = (Array.isArray(r.links) ? r.links : []).filter(Boolean);
+  if (!arr.length) {
+    if (by === 'zone' && String(r.zone || '').trim()) arr = [r.zone];
+    else if (by === 'zone' && r.type === 'followup') { by = 'followUp'; arr = [r.name]; }
+    else arr = [r.name];
+  }
+  return LINK_LBL[by] + ': ' + arr.join(' | ');
+}
+const progColor = p => p == null ? '#444' : p >= 1 ? 'var(--green)' : p >= 0.85 ? 'var(--apache-yellow)' : 'var(--apache-red-light)';
+function progHtml(c) {
+  const p = c.pct1 == null ? 0 : Math.min(1, c.pct1), m2 = c.t2M > 0 && c.t1M > 0 ? Math.min(1, c.t1M / c.t2M) : null;
+  const base = c.t2M > c.t1M ? c.t2M : c.t1M, fill = base > 0 ? Math.min(1, c.hours / base) : p;   // مسؤول الأداء: النسبة = UTR ÷ المطلوب
+  const mk = c.t2M > c.t1M && c.t1M > 0 ? `<i class="mk" style="right:${(c.t1M / c.t2M * 100).toFixed(1)}%" title="التارجت الأول"></i>` : '';
+  return `<div class="prog"><i class="f" style="width:${(fill * 100).toFixed(1)}%;background:${progColor(c.pace != null ? c.pace : c.pct1)}"></i>${mk}</div>
+    <span class="pp" style="color:${progColor(c.pct1)}">${pctTxt(c.pct1)}${c.pct2 != null ? ' <small style="color:#fb923c">/ ' + pctTxt(c.pct2) + '</small>' : ''}</span>`;
+}
+const stHtml = c => `<span class="st ${c.st}">${esc(c.stL)}</span>`;
+
+/* ---------- التحميل ---------- */
+window.addEventListener('DOMContentLoaded', async () => {
+  ME = await AuthModule.requireLogin(); if (!ME) return;
+  EDITOR = ME.role === 'admin' || ME.role === 'user';
+  const nm = ME.name || ME.username;
+  $('userName').textContent = nm; $('avatarTxt').textContent = initials(nm); $('userRole').textContent = AuthModule.roleLabel(ME.role);
+  if (EDITOR) $('edBar').style.display = '';
+  $('monthSel').onchange = () => load($('monthSel').value);
+  await load('');
+});
+
+async function load(month) {
+  $('loading').style.display = '';
+  try {
+    VIEW = await AuthModule.call('GET', '/api/mt/view', { month }); ENT = null;
+    MONTH = VIEW.month;
+    fillMonths();
+    $('loading').style.display = 'none';
+    if (EDITOR) renderEditor();
+  } catch (e) {
+    $('loading').innerHTML = '<i class="fas fa-triangle-exclamation"></i>' + esc(e.message);
+  }
+}
+function fillMonths() {
+  const set = new Set(VIEW.months || []);
+  set.add(MONTH);
+  if (EDITOR) set.add(curMonth());   // v20: الشهور = اللي فيها سحبة أو تارجت + الشهر الحالي
+  const list = [...set].sort().reverse();
+  $('monthSel').innerHTML = list.map(m => `<option value="${m}" ${m === MONTH ? 'selected' : ''}>${monthName(m)}</option>`).join('');
+}
+function basisHtml() {
+  const d = VIEW.dates || [];
+  const per = d.length ? `<span class="pill"><i class="fas fa-calendar-days"></i> السحبة: <b>${d.length}</b> يوم (من ${dayLbl(d[0])} لـ ${dayLbl(d[d.length - 1])})</span>` : '<span class="pill" style="color:#f59e0b"><i class="fas fa-circle-exclamation"></i> لسه مفيش سحبة مترفوعة للشهر ده</span>';
+  return `<span class="pill"><i class="fas fa-calendar"></i> <b>${monthName(MONTH)}</b> (${VIEW.daysInMonth} يوم)</span>${per}
+    <span class="pill"><i class="fas fa-clock"></i> المحقق = ساعات الشغل الفعلية</span>`;
+}
+
+/* ---------- عرض المدير / المحرر ---------- */
+function rowsOf(type) { return (VIEW.rows || []).filter(r => !type || r.type === type); }
+// v11: كام اسم محتاج مراجعة (الربط التلقائي/مش لاقي الاسم) — التصليح من صفحة الأداء
+function namesPill() {
+  return ''; // v21: مراجعة الأسماء اتشالت
+  const rs = (VIEW.rows || []).filter(r => !r.noTarget && r.match), n = rs.filter(r => (r.match.auto || []).length || (r.match.miss || []).length || r.match.dup).length;
+  return n ? `<a class="pill" href="./supervisors.html#unmBox" style="color:#f59e0b;border-color:#f59e0b55"><i class="fas fa-spell-check"></i> ${n} اسم محتاج مراجعة — دوس هنا</a>` : '';
+}
+function renderEditor() {
+  $('editorArea').style.display = '';
+  $('basisLine').innerHTML = `<span class="pill"><i class="fas fa-calendar"></i> تارجت شهر <b>${monthName(MONTH)}</b> (${VIEW.daysInMonth} يوم)</span>
+${namesPill()}`;
+  $('printTitle').textContent = 'التارجت الشهري — ' + monthName(MONTH);
+  const all = VIEW.rows || [];
+  $('tabs').innerHTML = [{ k: 'all', l: 'الكل', ic: 'fa-layer-group' }, ...TORDER.map(k => TY[k])].map(t =>
+    `<div class="tab ${TAB === t.k ? 'on' : ''}" data-k="${t.k}"><i class="fas ${t.ic}"></i> ${t.l} <span class="n">${t.k === 'all' ? all.length : rowsOf(t.k).length}</span></div>`).join('')
+    + `<select id="showSel" style="margin-right:8px;background:#000;border:1px solid var(--apache-border);border-radius:10px;padding:6px 10px;color:#ddd;font-family:inherit;font-weight:700;font-size:.78rem">
+        <option value="all">كل جهات إدارة طلبات</option><option value="t">اللي ليهم تارجت بس</option><option value="n">اللي مالهمش تارجت</option></select>`;
+  $('tabs').querySelectorAll('.tab').forEach(x => x.onclick = () => { TAB = x.dataset.k; renderEditor(); });
+  $('showSel').value = SHOW; $('showSel').onchange = () => { SHOW = $('showSel').value; renderEditor(); };
+  renderKpis(TAB === 'all' ? all : rowsOf(TAB));
+  const flt = rs => rs.filter(r => SHOW === 'all' || (SHOW === 't' ? !r.noTarget : r.noTarget));
+  const types = TAB === 'all' ? TORDER.map(k => TY[k]) : [TY[TAB]];
+  const html = types.map(t => sectionHtml(t, flt(rowsOf(t.k)))).filter(Boolean).join('');
+  $('sections').innerHTML = html || (all.length ? `<div class="card empty"><i class="fas fa-bullseye"></i>مفيش جهات في التاب ده لشهر ${monthName(MONTH)}.</div>` : emptyHtml());
+}
+// v20: الصفحة فاضية = نقول السبب بالظبط (من غير ما حد يخمّن)
+function emptyHtml() {
+  const st = VIEW.stats || null, d = s => s ? s.split('-').reverse().join('/') : '';
+  if (!st || st.ver < 20) return `<div class="card empty"><i class="fas fa-triangle-exclamation" style="color:#f59e0b"></i><b>السيرفر لسه نسخة قديمة.</b><br>
+    افتح Supabase ← Edge Functions ← api ← Code، والصق ملف index.ts الجديد ودوس Deploy. وبعدها Ctrl+F5.</div>`;
+  const line = (ok, txt, href, btn) => `<div style="display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0">
+    <i class="fas ${ok ? 'fa-circle-check' : 'fa-circle-xmark'}" style="color:${ok ? 'var(--green)' : 'var(--apache-red-light)'}"></i><span>${txt}</span>${!ok && href ? `<a class="btn btn-primary btn-sm" href="${href}">${btn}</a>` : ''}</div>`;
+  return `<div class="card" style="padding:22px;text-align:center;font-size:.85rem;line-height:1.9">
+    <h3 style="margin-bottom:10px">الصفحة فاضية لأن قاعدة البيانات لسه فاضية</h3>
+    ${line(st.reportDays > 0, st.reportDays ? `السحبة: ${st.reportDays} يوم (من ${d(st.firstDay)} لـ ${d(st.lastDay)})` : 'مفيش ولا سحبة مترفوعة — والشهور في القايمة بتيجي من السحبة', './shifts.html', 'ارفع السحبة')}
+    ${line(st.orgUnits > 0, st.orgUnits ? `إدارة طلبات: ${st.orgUnits} جهة متسجّلة` : 'مفيش ولا جهة متسجّلة في إدارة طلبات (محافظات، مقرات، زونات، مكاتب، مشرفين، متابعة...)', './couriers.html#governorate', 'سجّل الجهات')}
+    ${line(st.couriers > 0, st.couriers ? `المناديب: ${st.couriers}` : 'مفيش مناديب متسجّلين', './couriers.html#couriers', 'سجّل المناديب')}
+    <div class="explain" style="margin-top:12px"><i class="fas fa-circle-info"></i>أول ما تسجّل الجهات في إدارة طلبات هتظهر هنا لوحدها، كل واحدة مستنية التارجت والبونص. ولو إنت متأكد إنك رفعت سحبة وهي مش ظاهرة هنا، يبقى الصفحة مربوطة بشيت تاني غير اللي رفعت عليه — اتأكد من رابط السيرفر في storage.js.</div></div>`;
+}
+function renderKpis(rows) {
+  let t1 = 0, t2 = 0, b1 = 0, b2 = 0, c = 0, h = 0, ht = 0;
+  rows = rows.filter(r => r.type !== 'perf');   // UTR مش ساعات — مش بيدخل في إجماليات الساعات
+  rows.forEach(r => { const x = calc(r); t1 += x.t1M; t2 += x.t2M; b1 += n0(r.bonus1); b2 += n0(r.bonus2); c += n0(r.couriers); if (!r.noTarget) ht += x.hours; });
+  const k = (l, v, s, col) => `<div class="kpi"><div class="l">${l}</div><div class="v" style="${col ? 'color:' + col : ''}">${v}</div><div class="s">${s || ''}</div></div>`;
+  if (!rows.length && TAB === 'perf') {   // تبويب مسؤولين الأداء: مؤشرات UTR
+    const tt = (VIEW.total || {}).m || {}, u = n0(tt.worked) > 0 ? n0(tt.delivDone) / n0(tt.worked) : null;
+    const ps = rowsOf('perf'), b = ps.reduce((x, r) => x + calc(r).bonus, 0);
+    $('kpis').innerHTML = k('مسؤولين الأداء', ps.length, '') + k('UTR الشركة', utrTxt(u), 'توصيلة لكل ساعة شغل', 'var(--green)') +
+      k('التوصيلات', fmt(tt.delivDone), 'مكتملة') + k('بونص مستحق لحد دلوقتي', fmt(b) + ' ج', '', 'var(--apache-yellow)');
+    return;
+  }
+  const TTf = (VIEW.typeTot || {}).followup;
+  if (TAB === 'followup' && SHOW === 'all' && TTf) ht = TTf.hours;   // v17: النهاري والليلي على نفس الزون = الساعات مرة واحدة
+  const nt = rows.filter(r => r.noTarget).length;
+  const k0 = (l, v, s, col) => `<div class="kpi"><div class="l">${l}</div><div class="v" style="${col ? 'color:' + col : ''}">${v}</div><div class="s">${s || ''}</div></div>`;
+  const cnt = t => rows.filter(r => r.type === t).length;
+  $('kpis').innerHTML =
+    k0('عدد الجهات', rows.length, nt ? `<span style="color:#f59e0b">${nt} من غير تارجت للشهر ده</span>` : 'كلهم ليهم تارجت') +
+    k0('المحقق (ساعات)', fmt(ht), t1 ? `${pctTxt(ht / t1)} من التارجت الأول` : 'من السحبة', 'var(--green)') +
+    k0('التارجت الأول (شهري)', fmt(t1), 'بونص ' + fmt(b1) + ' ج', 'var(--apache-yellow)') +
+    k0('التارجت التاني (شهري)', fmt(t2), 'بونص ' + fmt(b2) + ' ج', '#fb923c');
+}
+function perfSectionHtml(t, rows) {
+  const body = rows.map((r, i) => { const c = calc(r);
+    return `<tr class="row" onclick="openEdit('${esc(r.id)}')" title="كل مناديب الشركة">
+      <td>${i + 1}</td><td class="nm">${esc(r.name)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</td>
+      <td><b class="num">${utrTxt(c.t1D)}</b></td><td><span class="num">${fmt(r.bonus1)}</span></td>
+      <td>${c.t2D ? `<b class="num">${utrTxt(c.t2D)}</b>` : '—'}</td><td><span class="num">${c.t2D ? fmt(r.bonus2) : '—'}</span></td>
+      <td><b class="num" style="color:var(--green)">${utrTxt(c.utr)}</b><small style="color:#888;display:block">${fmt(c.deliv)} توصيلة ÷ ${fmt(c.worked)} ساعة</small></td><td>${progHtml(c)}</td>
+      <td class="no-print" onclick="event.stopPropagation()" style="white-space:nowrap">
+        <span class="ic-btn" title="تعديل" onclick="openEdit('${esc(r.id)}')"><i class="fas fa-pen"></i></span>
+        <span class="ic-btn del" title="حذف" onclick="askDelete('${esc(r.id)}')"><i class="fas fa-trash"></i></span></td></tr>`; }).join('');
+  return `<div class="card">
+    <div class="sec-h"><h3><span class="bar"></span><i class="fas ${t.ic}" style="color:var(--apache-yellow)"></i> تارجت وأداء ${t.l} — ${monthName(MONTH)}</h3>
+      <button class="btn btn-ghost btn-sm no-print" onclick="TAB='${t.k}';openEdit()"><i class="fas fa-plus"></i> إضافة ${t.one}</button></div>
+    <div class="tbl-wrap"><table class="t">
+      <thead><tr><th>#</th><th>${t.nameL}</th><th class="g1">UTR مطلوب 1</th><th class="g1">بونص 1</th><th class="g2">UTR مطلوب 2</th><th class="g2">بونص 2</th><th>UTR المحقق</th><th>نسبة التحقيق</th><th class="no-print"></th></tr></thead>
+      <tbody>${body}</tbody></table></div>
+    <div class="explain"><i class="fas fa-circle-info"></i>مسؤول الأداء بيتحاسب على متوسط UTR بتاع الشركة كلها = التوصيلات المكتملة ÷ ساعات الشغل الفعلية من أول الشهر لحد آخر سحبة. لو الرقم وصل للـ UTR المطلوب ياخد البونص.</div></div>`;
+}
+function sectionHtml(t, rows) {
+  if (!rows.length) return '';
+  if (t.k === 'perf') return perfSectionHtml(t, rows);
+  const fu = t.k === 'followup', ops = t.k === 'ops';
+  rows = rows.slice().sort((a, b) => String(a.hub || '').localeCompare(String(b.hub || ''), 'ar') || String(a.name).localeCompare(String(b.name), 'ar'));
+  const T = { c: 0, cn: 0, t1D: 0, t1M: 0, b1: 0, t2D: 0, t2M: 0, b2: 0, h: 0, r: 0 };
+  const e = v => v === '' || v == null ? '—' : fmt(v, 1);
+  const body = rows.map((r, i) => {
+    const c = calc(r);
+    T.c += n0(r.couriers); T.cn += n0(r.couriersNet); T.t1D += c.t1D; T.t1M += c.t1M; T.b1 += n0(r.bonus1); T.t2D += c.t2D; T.t2M += c.t2M; T.b2 += n0(r.bonus2);
+    T.h += c.hours; T.r += n0(c.a.riders);
+    const nt = r.noTarget, d = '<span style="color:#555">—</span>';
+    const sub = ops ? 'كل مناديب الشركة' : [r.hub, fu ? r.zone : '', fu && r.shift ? 'وردية ' + r.shift : ''].filter(Boolean).join(' · ');
+    return `<tr class="row" onclick="openEdit('${esc(r.id)}')" ${nt ? 'style="opacity:.82"' : ''} title="${esc(linksOf(r))}">
+      <td>${i + 1}</td><td class="nm">${esc(r.name)}${r.auto ? ' <small style="display:inline;color:#60a5fa" title="التارجت مجموع تارجت الزونات: ' + esc((r.autoZones || []).join('، ')) + '"><i class="fas fa-wand-magic-sparkles"></i> من الزونات</small>' : ''}${sub ? `<small>${esc(sub)}</small>` : ''}${r.note ? `<small>${esc(r.note)}</small>` : ''}${matchWarn(r)}</td>
+      <td><span class="num" title="مناديب إدارة طلبات المربوطين بالجهة (من غير المقالين)">${fmt(r.couriers || 0)}</span> <small style="color:#888" title="اشتغلوا في السحبة الشهر ده">· اشتغل ${fmt((r.ach || {}).riders || 0)}</small></td>
+      ${nt ? `<td colspan="4" class="no-print" style="text-align:center">${r.auto ? `<small style="color:#f59e0b">بيتجمع من الزونات — لسه مفيش تارجت لزوناته</small>` : `<span class="btn btn-primary btn-sm" style="display:inline-flex" onclick="event.stopPropagation();openEdit('${esc(r.id)}')">حدد التارجت</span>`}</td>`
+      : `<td><span class="num">${fmt(c.t1D, 1)}</span> <small style="color:#777">/</small> <b class="num">${fmt(c.t1M)}</b>${Tgt.ordT(c.o1D, c.o1M)}</td><td><span class="num">${e(r.bonus1)}</span></td>
+      <td>${c.t2M ? `<span class="num">${fmt(c.t2D, 1)}</span> <small style="color:#777">/</small> <b class="num">${fmt(c.t2M)}</b>${Tgt.ordT(c.o2D, c.o2M)}` : '—'}</td><td><span class="num">${c.t2M ? e(r.bonus2) : '—'}</span></td>`}
+      <td><b class="num" style="color:var(--green)">${fmt(c.hours)}</b>${Tgt.ordA(c)}</td><td>${nt ? d : progHtml(c)}</td>
+      <td class="no-print" onclick="event.stopPropagation()" style="white-space:nowrap">
+        <span class="ic-btn" title="${nt ? 'حدد التارجت' : 'تعديل'}" onclick="openEdit('${esc(r.id)}')"><i class="fas fa-pen"></i></span>
+        ${nt ? '' : `<span class="ic-btn del" title="حذف" onclick="askDelete('${esc(r.id)}')"><i class="fas fa-trash"></i></span>`}</td>
+    </tr>`;
+  }).join('');
+  // v17: المتابعة النهاري والليلي ممكن يمسكوا نفس الزونات — الإجمالي بيحسب المندوب مرة واحدة
+  const TT = (VIEW.typeTot || {})[t.k], dedup = fu && TT && SHOW === 'all';
+  if (dedup) { T.h = TT.hours; T.c = TT.couriers; }
+  return `<div class="card">
+    <div class="sec-h"><h3><span class="bar"></span><i class="fas ${t.ic}" style="color:var(--apache-yellow)"></i> تارجت وأداء ${t.l} — ${monthName(MONTH)}</h3>
+      <button class="btn btn-ghost btn-sm no-print" onclick="TAB='${t.k}';openEdit()"><i class="fas fa-plus"></i> إضافة ${t.one}</button></div>
+    <div class="tbl-wrap"><table class="t">
+      <thead><tr><th>#</th><th>${t.nameL}</th><th>المناديب <small style="color:#888;font-weight:400">(تلقائي)</small></th>
+        <th class="g1">تارجت 1<br><small>ساعات يومي / شهري<br>+ أوردرات</small></th><th class="g1">بونص 1</th>
+        <th class="g2">تارجت 2<br><small>ساعات يومي / شهري<br>+ أوردرات</small></th><th class="g2">بونص 2</th><th>المحقق<br><small>ساعات + أوردرات</small></th><th>نسبة التحقيق</th><th class="no-print"></th></tr></thead>
+      <tbody>${body}</tbody>
+      <tfoot><tr><td></td><td class="nm">الإجمالي</td><td><span class="num">${fmt(T.c)}</span></td>
+        <td><span class="num">${fmt(T.t1D)} / ${fmt(T.t1M)}</span></td><td><span class="num">${fmt(T.b1)}</span></td>
+        <td><span class="num">${fmt(T.t2D)} / ${fmt(T.t2M)}</span></td><td><span class="num">${fmt(T.b2)}</span></td>
+        <td><span class="num">${fmt(T.h)}</span></td><td></td><td class="no-print"></td></tr></tfoot>
+    </table></div>
+    <div class="explain"><i class="fas fa-circle-info"></i>${ops ? 'مسؤول التشغيل تارجته على إجمالي ساعات الشغل الفعلية لكل مناديب الشركة (يومي وشهري). لو الإجمالي وصل للتارجت ياخد البونص.'
+      : 'كل سطر = جهة: التارجت بتاعها في الشهر، وحققت كام ساعة لحد آخر سحبة، والنسبة = المحقق ÷ التارجت الأول. المحقق بيتربط لوحده بالاسم من إدارة طلبات (المكتب بمشرفينه والمتابعة بزوناتها).'}${dedup ? ' موظف المتابعة النهاري والليلي بيشوفوا نفس ساعات الزون، فالإجمالي تحت محسوب من غير تكرار.' : ''}</div></div>`;
+}
+function printPage() { closeModals(); window.print(); }
+
+/* ---------- الإضافة والتعديل (المحرر والمدير بس — والسيرفر بيرفض المشاهد) ---------- */
+let EDIT = null, LINKS = [];
+async function entities() {
+  if (ENT) return ENT;
+  try { ENT = await AuthModule.call('GET', '/api/mt/entities'); } catch (e) { ENT = { supervisor: [], hub: [], followUp: [], zone: [], targets: {} }; }
+  return ENT;
+}
+const dl = (id, list) => { $(id).innerHTML = [...new Set(list || [])].map(v => `<option value="${esc(v)}">`).join(''); };
+async function typeChanged(keepLink) {
+  const t = $('e_type').value, e = await entities();
+  $('e_nameLbl').textContent = TY[t].nameL;
+  $('zoneBox').style.display = t === 'followup' ? '' : 'none';
+  if (t === 'zone') $('e_zone').value = '';
+  $('e_hub').closest('.f').style.display = t === 'governorate' ? 'none' : '';
+  $('netBox').style.display = t === 'followup' ? '' : 'none';
+  // v17: مسؤول التشغيل/الأداء = الشركة كلها (من غير مقر ولا ربط)، ومسؤول الأداء تارجته UTR مش ساعات
+  const all = !!ALL_T[t], pf = t === 'perf';
+  /* v18: خانة الربط اتشالت — المحقق بيتربط لوحده بالاسم من إدارة طلبات (المكتب بمشرفينه، والمتابعة بزوناتها) */ $('e_couriers').closest('.f').style.display = pf ? 'none' : ''; if (all) { LINKS = []; renderLinks(); }
+  if (all) $('e_hub').closest('.f').style.display = 'none';
+  [1, 2].forEach(k => { $('e_t' + k + 'Daily').previousElementSibling.textContent = pf ? 'UTR مطلوب (توصيلة/ساعة)' : 'ساعات يومي';
+    $('e_t' + k + 'Daily').step = 'any'; $('e_t' + k + 'Monthly').closest('.f').style.display = pf ? 'none' : ''; });
+  const names = { supervisor: e.supervisor, office: (e.offices || []).map(o => o.name).concat(e.office || []), followup: e.followUp, zone: e.zone, hub: e.hub, areaManager: e.areaManager, governorate: e.governorate }[t] || [];
+  dl('dlName', (e.org || {})[t] || []);   // v19: أسماء إدارة طلبات بس
+  dl('dlHub', e.hub); dl('dlZone', e.zone);
+  $('e_nameHint').textContent = t === 'ops' ? 'اسم مسؤول التشغيل — المحقق = إجمالي ساعات الشغل الفعلية لكل مناديب الشركة' : pf ? 'اسم مسؤول الأداء — المحقق = متوسط UTR للشركة كلها (التوصيلات المكتملة ÷ ساعات الشغل)' : t === 'zone' ? 'اكتب اسم الزون زي ما هو مكتوب في سحبة طلبات بالظبط (اختاره من القائمة) — المحقق = ساعات كل مناديب الزون ده' : t === 'followup' ? 'اسم موظف المتابعة — بيتربط بالزونات المسجلة له في إدارة طلبات، أو بالزون اللي تكتبه هنا' : t === 'office' ? 'اختار المكتب من إدارة طلبات: مشرفينه بيتضافوا للربط تلقائياً' : 'يفضل تختاره من القائمة (من إدارة طلبات) عشان يتربط بالمناديب صح';
+  if (!keepLink) { $('e_linkBy').value = LINK_DEFAULT[t]; }
+  fillLinkList();
+}
+// اسم مكتب/متابعة من إدارة طلبات -> الربط بمشرفينه/زوناته تلقائياً (لو الربط فاضي)
+async function nameChanged() {
+  const t = $('e_type').value, e = await entities(), nm = nkey($('e_name').value);
+  if (LINKS.length || !nm) return;
+  if (t === 'office') { const o = (e.offices || []).find(x => nkey(x.name) === nm); if (o && o.supervisors.length) { $('e_linkBy').value = 'supervisor'; LINKS = o.supervisors.slice(); if (!$('e_hub').value) $('e_hub').value = o.hub || ''; renderLinks(); fillLinkList(); } }
+  if (t === 'followup') { const o = (e.followups || []).find(x => nkey(x.name) === nm); if (o && o.zones.length) { $('e_linkBy').value = 'zone'; LINKS = o.zones.slice(); renderLinks(); fillLinkList(); } }
+}
+$('e_name').addEventListener('change', nameChanged);
+async function fillLinkList() { const e = await entities(); dl('dlLink', e[$('e_linkBy').value] || []); }
+function renderLinks() { $('e_links').innerHTML = LINKS.map((v, i) => `<span>${esc(v)} <i class="fas fa-xmark" onclick="LINKS.splice(${i},1);renderLinks()"></i></span>`).join(''); }
+function addLink() { const v = $('e_linkIn').value.trim(); if (v && !LINKS.includes(v)) LINKS.push(v); $('e_linkIn').value = ''; renderLinks(); }
+$('e_linkIn') && $('e_linkIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addLink(); } });
+function autoMonthlyO(k) { const d = n0($('e_o' + k + 'Daily').value); $('e_o' + k + 'Monthly').placeholder = d ? 'تلقائي: ' + fmt(d * 30) : 'اليومي × 30'; }
+function autoMonthly(k) { const d = n0($('e_t' + k + 'Daily').value); $('e_t' + k + 'Monthly').placeholder = d ? 'تلقائي: ' + fmt(d * 30) : 'اليومي × 30'; }
+async function openEdit(id) {
+  closeModals();
+  const r = id ? (VIEW.rows || []).find(x => String(x.id) === String(id)) : null;
+  EDIT = r && !String(r.id).startsWith('e:') ? r.id : null;
+  $('eTitle').textContent = r ? (r.noTarget ? 'تحديد تارجت — ' + r.name + ' (' + monthName(MONTH) + ')' : 'تعديل تارجت — ' + r.name) : 'إضافة تارجت جديد';
+  const t = r ? r.type : (TAB !== 'all' ? TAB : 'supervisor');
+  $('e_type').value = t;
+  $('e_type').disabled = !!r; $('e_name').readOnly = !!r;   // v19: سطر جاي من إدارة طلبات = بتكتب التارجت والبونص بس
+  ['name', 'hub', 'zone', 'couriers', 'couriersNet', 't1Daily', 't1Monthly', 'o1Daily', 'o1Monthly', 'bonus1', 't2Daily', 't2Monthly', 'o2Daily', 'o2Monthly', 'bonus2', 'note'].forEach(k => $('e_' + k).value = r && r[k] != null ? r[k] : '');
+  $('e_month').value = r ? r.month : MONTH;
+  LINKS = r && Array.isArray(r.links) ? r.links.slice() : [];
+  renderLinks(); $('eErr').textContent = '';
+  await typeChanged(!!r);
+  if (r) { $('e_linkBy').value = r.linkBy || LINK_DEFAULT[r.type]; fillLinkList(); }
+  autoMonthly(1); autoMonthly(2);
+  // v33: المتابعة والمقرات ومديرين المقرات والمحافظات والتشغيل = مجموع الزونات (البونص بس اللي بيتكتب)
+  const der = !!(AUTO_T[t]);
+  ['t1Daily', 't1Monthly', 't2Daily', 't2Monthly', 'o1Daily', 'o1Monthly', 'o2Daily', 'o2Monthly'].forEach(k => { $('e_' + k).readOnly = der; $('e_' + k).style.opacity = der ? .65 : 1; });
+  ['o1Daily', 'o1Monthly', 'o2Daily', 'o2Monthly'].forEach(k => { $('e_' + k).closest('.f').style.display = t === 'perf' ? 'none' : ''; });
+  $('e_autoInfo').style.display = der ? '' : 'none';
+  $('e_autoInfo').innerHTML = der ? `<i class="fas fa-wand-magic-sparkles"></i> <b>التارجت هنا بيتحسب لوحده</b> = مجموع تارجت ${t === 'ops' ? 'كل الزونات' : 'الزونات اللي تحته'}${r && (r.autoZones || []).length ? ': ' + esc(r.autoZones.join('، ')) : ''}. لو عايز تغيّره، غيّر تارجت الزونات. <b>إنت بتكتب البونص بس.</b>` : '';
+  if (der && r && !r.auto) $('e_autoInfo').innerHTML += `<div style="color:#f87171;margin-top:4px"><i class="fas fa-triangle-exclamation"></i> <b>السيرفر لسه على النسخة القديمة</b>، عشان كده الأرقام فاضية. اعمل Deploy لملف index.ts في Supabase (Edge Functions ← api ← Code) وبعدين Ctrl+F5.</div>`;
+  else if (der && r && !(r.autoZonesAll > 0)) $('e_autoInfo').innerHTML += `<div style="color:#f59e0b;margin-top:4px"><i class="fas fa-circle-info"></i> مفيش زونات مربوطة بالجهة دي في إدارة طلبات${t === 'followup' ? ' (افتح موظف المتابعة في إدارة طلبات واختار زوناته)' : ''}.</div>`;
+  else if (der && r && (r.autoMissing || []).length) $('e_autoInfo').innerHTML += `<div style="color:#f59e0b;margin-top:4px"><i class="fas fa-circle-info"></i> زونات لسه مالهاش تارجت الشهر ده: <b>${esc(r.autoMissing.join('، '))}</b> — حط تارجتها من تاب الزونات والرقم هنا هيتجمع لوحده.</div>`;
+  $('editModal').classList.add('show');
+  setTimeout(() => $(r && der ? 'e_bonus1' : r && r.noTarget ? 'e_t1Daily' : 'e_name').focus(), 60);
+}
+async function getAllTargets() {
+  const r = await Store.request('GET', '/api/data/monthlyTargets');
+  return Array.isArray(r.value) ? r.value : [];
+}
+async function putAllTargets(list) { await Store.request('PUT', '/api/data/monthlyTargets', { value: list.length ? list : null }); }
+const newId = () => 'mt' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const nkey = s => String(s == null ? '' : s).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْـ]/g, '').replace(/[\s:：_\-.,،()]+/g, '');
+// نفس مطابقة السيرفر: «سامح الشبل : مهندسين» = «سامح شبل : المهندسيين» ، «بافلي» = «بافيلي» ، «Alexandria» = «الاسكندرية»
+const PLACE_ALIAS = { alexandria: 'سكندره', alex: 'سكندره' };
+const skel = s => { const t = String(s == null ? '' : s).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْـ]/g, '')
+  .replace(/[:：_\-.,،()|\/]+/g, ' ').split(/\s+/).filter(Boolean).map(w => w.length > 3 ? w.replace(/^ال/, '') : w)
+  .filter(w => w !== 'مكتب' && w !== 'مقر' && w !== 'و').join('').replace(/[اوي]/g, ''); return PLACE_ALIAS[t] || t; };
+const person = s => { const t = String(s == null ? '' : s), i = t.search(/[:：]/); return i > 0 ? t.slice(0, i) : t; };
+function nameFinder(list) {
+  const ex = new Map(), sk = new Map(), pe = new Map();
+  const add = (m, k, v) => { if (k) (m.get(k) || m.set(k, []).get(k)).push(v); };
+  (list || []).forEach(v => { ex.set(nkey(v), v); add(sk, skel(v), v); add(pe, skel(person(v)), v); });
+  return name => { const k = nkey(name); if (!k) return []; if (ex.has(k)) return [ex.get(k)];
+    const s1 = skel(name); if (sk.has(s1)) return sk.get(s1); if (!/[:：]/.test(name) && pe.has(s1)) return pe.get(s1); return []; };
+}
+const numOrEmpty = v => { const s = String(v).trim(); if (s === '') return ''; const x = parseFloat(s); return isFinite(x) ? x : ''; };
+function cleanRow(o) {
+  const out = { id: o.id || newId(), month: o.month, type: o.type, name: String(o.name || '').trim(), hub: String(o.hub || '').trim(), zone: String(o.zone || '').trim(),
+    linkBy: o.linkBy || LINK_DEFAULT[o.type], links: (o.links || []).filter(Boolean) };
+  ['couriers', 'couriersNet', 't1Daily', 't1Monthly', 'bonus1', 't2Daily', 't2Monthly', 'bonus2', 'o1Daily', 'o1Monthly', 'o2Daily', 'o2Monthly'].forEach(k => { out[k] = numOrEmpty(o[k] == null ? '' : o[k]); });
+  if (AUTO_T[o.type]) TGT_KEYS.forEach(k => { out[k] = ''; });   // v33: بيتجمع من الزونات على السيرفر
+  if (ALL_T[o.type]) { out.hub = ''; out.zone = ''; out.links = []; out.linkBy = 'all'; }
+  if (o.type === 'perf') { out.t1Monthly = ''; out.t2Monthly = ''; }
+  else ['t1', 't2', 'o1', 'o2'].forEach(t => { if (out[t + 'Daily'] !== '' && out[t + 'Monthly'] === '') out[t + 'Monthly'] = Math.round(out[t + 'Daily'] * 30 * 100) / 100;
+    if (out[t + 'Monthly'] !== '' && out[t + 'Daily'] === '') out[t + 'Daily'] = Math.round(out[t + 'Monthly'] / 30 * 100) / 100; });
+  out.note = String(o.note || '').trim();
+  return out;
+}
+// v19: التارجت بيتضاف بس لجهات متسجّلة في «إدارة طلبات»
+const ORG_TAB = { areaManager: 'hub' };
+const orgHit = (e, type, name) => nameFinder(((e && e.org) || {})[type] || [])(name)[0] || '';
+const addOrgLink = (type, name) => './couriers.html#orgadd=' + (ORG_TAB[type] || type) + ':' + encodeURIComponent(type === 'areaManager' ? '' : name);
+const notInOrg = (type, name) => `«${esc(name)}» مش متسجّل في إدارة طلبات (${esc(TY[type].l)}) — ضيفه هناك الأول، وبعدها هيظهر هنا لوحده وتحط تارجته.
+  <a class="btn btn-ghost btn-sm" style="display:inline-flex;margin-top:6px" href="${addOrgLink(type, name)}"><i class="fas fa-plus"></i> ${type === 'areaManager' ? 'سجّل مدير المقر في تاب المقرات' : 'ضيفه في إدارة طلبات'}</a>`;
+async function saveTarget(e) {
+  e.preventDefault();
+  addLink();
+  const row = cleanRow({ id: EDIT, month: $('e_month').value, type: $('e_type').value, name: $('e_name').value, hub: $('e_hub').value, zone: $('e_type').value === 'followup' ? $('e_zone').value : '',
+    linkBy: $('e_linkBy').value, links: LINKS, couriers: '', couriersNet: '',
+    t1Daily: $('e_t1Daily').value, t1Monthly: $('e_t1Monthly').value, bonus1: $('e_bonus1').value,
+    t2Daily: $('e_t2Daily').value, t2Monthly: $('e_t2Monthly').value, bonus2: $('e_bonus2').value, note: $('e_note').value,
+    o1Daily: $('e_o1Daily').value, o1Monthly: $('e_o1Monthly').value, o2Daily: $('e_o2Daily').value, o2Monthly: $('e_o2Monthly').value });
+  if (!/^\d{4}-\d{2}$/.test(row.month)) return $('eErr').textContent = 'اختار الشهر';
+  if (!row.name) return $('eErr').textContent = 'الاسم مطلوب';
+  { const en = await entities(), hit = orgHit(en, row.type, row.name); if (!hit) return $('eErr').innerHTML = notInOrg(row.type, row.name); row.name = hit; }
+  if (!AUTO_T[row.type] && row.t1Monthly === '' && row.t1Daily === '') return $('eErr').textContent = row.type === 'perf' ? 'اكتب الـ UTR المطلوب' : 'اكتب التارجت الأول (يومي أو شهري)';
+  $('eSave').disabled = true; $('eErr').textContent = '';
+  try {
+    const list = await getAllTargets();
+    const dup = list.find(x => x.id !== row.id && x.month === row.month && x.type === row.type && nkey(x.name) === nkey(row.name) && nkey(x.zone) === nkey(row.zone));
+    if (dup) throw new Error('الجهة دي ليها تارجت في نفس الشهر بالفعل — عدّله بدل ما تضيف واحد جديد');
+    const i = list.findIndex(x => x.id === row.id);
+    if (i >= 0) list[i] = row; else list.push(row);
+    await putAllTargets(list);
+    closeModals(); showToast('تم حفظ التارجت');
+    await load(row.month);
+  } catch (err) { $('eErr').textContent = err.message; }
+  $('eSave').disabled = false;
+}
+function confirmBox(title, text, btn, fn) {
+  $('cTitle').textContent = title; $('cText').textContent = text; $('cBtn').textContent = btn;
+  $('cBtn').onclick = async () => { $('cBtn').disabled = true; try { await fn(); } catch (e) { showToast(e.message, 'error'); } $('cBtn').disabled = false; closeModals(); };
+  $('confirmModal').classList.add('show');
+}
+function askDelete(id) {
+  const r = (VIEW.rows || []).find(x => String(x.id) === String(id)); if (!r) return;
+  confirmBox('حذف تارجت', `هتحذف تارجت «${r.name}» لشهر ${monthName(r.month)}. متأكد؟`, 'حذف', async () => {
+    const list = (await getAllTargets()).filter(x => x.id !== r.id);
+    await putAllTargets(list); showToast('تم الحذف'); await load(MONTH);
+  });
+}
+function copyPrev() {
+  const prev = shiftMonth(MONTH, -1);
+  confirmBox('نسخ تارجت ' + monthName(prev), `هيتنسخ كل تارجت شهر ${monthName(prev)} لشهر ${monthName(MONTH)} (الجهات اللي ليها تارجت في ${monthName(MONTH)} بالفعل مش هتتغير). بعد كده عدّل الأرقام اللي محتاجة.`, 'نسخ', async () => {
+    const list = await getAllTargets();
+    const have = new Set(list.filter(x => x.month === MONTH).map(x => x.type + '|' + nkey(x.name) + '|' + nkey(x.zone)));
+    const src = list.filter(x => x.month === prev && !have.has(x.type + '|' + nkey(x.name) + '|' + nkey(x.zone)));
+    if (!src.length) throw new Error('مفيش تارجت في ' + monthName(prev) + ' ينفع يتنسخ');
+    src.forEach(x => list.push(cleanRow({ ...x, id: null, month: MONTH })));
+    await putAllTargets(list); showToast('اتنسخ ' + src.length + ' تارجت'); await load(MONTH);
+  });
+}
+
+/* ---------- لصق جدول تارجت (من شيت التارجت) ---------- */
+const toEnN = s => String(s == null ? '' : s).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x0660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x06F0).replace(/٫/g, '.');
+const pNum = v => { const t = toEnN(v).replace(/[,\s٬]/g, '').trim(); if (t === '' || t === '-') return ''; const x = parseFloat(t); return isFinite(x) ? x : ''; };
+function parseTsv(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
+    if (ch === '"' && cell === '') q = true;
+    else if (ch === '\t') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => c.trim())).filter(r => r.some(c => c !== ''));
+}
+// اسم العمود -> الحقل (بعد التنظيف من الهمزات والتاء المربوطة والمسافات)
+const hk = s => nkey(toEnN(s));
+function colKind(h) {
+  const k = hk(h); if (!k) return null;
+  if (/بونص|bonus|حافز/.test(k)) return /2|التاني|الثاني/.test(k) ? 'bonus2' : /1|الاول/.test(k) ? 'bonus1' : 'bonus';
+  if (/اوردر|طلبات|طلب|orders?/.test(k) && !/مناديب/.test(k)) return /شهري|شهرى|monthly/.test(k) ? 'omonthly' : 'odaily';   // v33: تارجت الأوردرات
+  if (/يومي|يومى|daily/.test(k)) return 'daily';
+  if (/شهري|شهرى|monthly/.test(k)) return 'monthly';
+  if (/بعدالاجاز|بعدالاجازات|net/.test(k)) return 'couriersNet';
+  if (/عدد|مناديب|riders|couriers/.test(k)) return 'couriers';
+  if (/زون|zone|منطق/.test(k)) return 'zone';
+  if (/مقر|hub/.test(k)) return 'hub';
+  if (/محافظ/.test(k)) return 'governorate';
+  if (/مديرالمنطق|مديرين/.test(k)) return 'areaManager';
+  if (/مكتب/.test(k)) return 'office';
+  if (/مشرف/.test(k)) return 'supervisor';
+  if (/موظف|متابع|الاسم|اسم|name/.test(k)) return 'name';
+  if (/ملاحظ|note/.test(k)) return 'note';
+  return null;
+}
+let PASTE = null;
+function openPaste() {
+  closeModals(); $('p_month').value = MONTH; $('p_text').value = ''; $('p_type').value = 'auto'; $('p_block').innerHTML = ''; $('p_blockF').style.display = 'none';
+  $('p_prev').innerHTML = ''; $('pErr').textContent = ''; $('pSave').disabled = true; PASTE = null;
+  $('pasteModal').classList.add('show'); setTimeout(() => $('p_text').focus(), 60);
+}
+function analyzePaste() {
+  PASTE = null; $('pSave').disabled = true; $('pErr').textContent = ''; $('p_prev').innerHTML = '';
+  const rows = parseTsv($('p_text').value);
+  if (!rows.length) return;
+  // صف العناوين = الصف اللي فيه أكتر أعمدة معروفة
+  let hi = -1, best = 0;
+  rows.slice(0, 8).forEach((r, i) => { const n = r.filter(c => colKind(c)).length; if (n > best) { best = n; hi = i; } });
+  if (hi < 0 || best < 3) return $('pErr').textContent = 'مش لاقي صف العناوين. انسخ الجدول مع صف العناوين (المقرات، الاسم، التارجت اليومي ...).';
+  // جدولين جنب بعض (بينهم عمود فاضي) = كل واحد لوحده، والمستخدم يختار
+  const W = Math.max(...rows.map(r => r.length)), sep = j => rows.slice(hi).every(r => !String(r[j] || '').trim());
+  const blocks = []; let b0 = -1;
+  for (let j = 0; j <= W; j++) { const s = j === W || sep(j); if (!s && b0 < 0) b0 = j; if (s && b0 >= 0) { blocks.push([b0, j - 1]); b0 = -1; } }
+  const useful = blocks.filter(([a, z]) => { const ks = rows[hi].slice(a, z + 1).map(colKind); return ks.some(k => ['name', 'office', 'supervisor', 'zone', 'hub', 'areaManager', 'governorate'].includes(k)) && ks.some(k => k === 'daily' || k === 'monthly'); });
+  let bi = +($('p_block').value || 0); if (!(bi < useful.length)) bi = 0;
+  if (useful.length > 1) {
+    $('p_blockF').style.display = '';
+    const lbl = ([a, z]) => { const nm = rows[hi].slice(a, z + 1).find(c => ['name', 'office', 'supervisor'].includes(colKind(c))) || 'جدول'; const ex = rows.slice(hi + 1).map(r => r.slice(a, z + 1).find(c => /[\u0600-\u06FF]/.test(c))).filter(Boolean).slice(0, 2).join('، '); return `«${nm}» (${ex}...)`; };
+    const html = useful.map((b, i) => `<option value="${i}" ${i === bi ? 'selected' : ''}>${i === 0 ? 'الجدول اللي على اليمين' : 'الجدول ' + (i + 1)}: ${esc(lbl(b))}</option>`).join('');
+    if ($('p_block').innerHTML !== html) $('p_block').innerHTML = html;
+  } else $('p_blockF').style.display = 'none';
+  const [cA, cZ] = useful.length ? useful[bi] : [0, W];
+  const head = rows[hi].map((c, j) => j >= cA && j <= cZ ? colKind(c) : null), map = {}, seen = { daily: 0, monthly: 0, bonus: 0, odaily: 0, omonthly: 0 };
+  head.forEach((k, j) => {
+    if (!k) return;
+    if (k === 'daily' || k === 'monthly') { const n = ++seen[k]; map[(n === 1 ? 't1' : 't2') + (k === 'daily' ? 'Daily' : 'Monthly')] = map[(n === 1 ? 't1' : 't2') + (k === 'daily' ? 'Daily' : 'Monthly')] ?? j; return; }
+    if (k === 'odaily' || k === 'omonthly') { const n = ++seen[k], f = (n === 1 ? 'o1' : 'o2') + (k === 'odaily' ? 'Daily' : 'Monthly'); if (map[f] == null) map[f] = j; return; }
+    if (k === 'bonus') { const n = ++seen.bonus; if (map['bonus' + n] == null) map['bonus' + n] = j; return; }
+    if (map[k] == null) map[k] = j;
+  });
+  // نوع الجدول
+  let type = $('p_type').value;
+  if (type === 'auto') type = map.zone != null && (map.name != null || map.couriersNet != null) ? 'followup'
+    : map.zone != null && map.office == null && map.supervisor == null && map.areaManager == null ? 'zone' : map.office != null ? 'office' : map.supervisor != null ? 'supervisor'
+    : map.areaManager != null ? 'areaManager' : map.governorate != null && map.hub == null ? 'governorate' : map.name != null ? 'supervisor' : map.hub != null ? 'hub' : '';
+  if (!type) return $('pErr').textContent = 'مش قادر أعرف نوع الجدول — اختاره من «نوع الجدول».';
+  const nameCol = ({ zone: ['zone', 'name'], followup: ['name'], office: ['office', 'name', 'supervisor'], supervisor: ['supervisor', 'name', 'office'], hub: ['hub', 'name'], areaManager: ['areaManager', 'name'], governorate: ['governorate', 'name'], ops: ['name'], perf: ['name'] }[type])
+    .map(k => map[k]).find(j => j != null);
+  // عنوان «اسم المكتب» بس الأسماء نفسها مشرفين (مفيهاش كلمة مكتب) = جدول مشرفين
+  if ($('p_type').value === 'auto' && type === 'office' && nameCol != null) {
+    const nm = rows.slice(hi + 1).map(r => String(r[nameCol] || '').trim()).filter(Boolean);
+    if (nm.length && nm.filter(x => /مكتب/.test(x)).length < nm.length * 0.3) type = 'supervisor';
+  }
+  if (nameCol == null) return $('pErr').textContent = 'مش لاقي عمود الاسم في الجدول.';
+  if (map.t1Daily == null && map.t1Monthly == null) return $('pErr').textContent = 'مش لاقي عمود التارجت (اليومي أو الشهري).';
+  const cell = (r, k) => map[k] == null ? '' : (r[map[k]] || '');
+  const month = $('p_month').value;
+  const out = [], skip = [];
+  rows.slice(hi + 1).forEach(r => {
+    const name = String(r[nameCol] || '').trim();
+    const t1D = pNum(cell(r, 't1Daily')), t1M = pNum(cell(r, 't1Monthly'));
+    if (!name || (t1D === '' && t1M === '')) { if (name || r.some(c => /\d/.test(c))) skip.push(name || r.join(' ').slice(0, 40)); return; }
+    out.push(cleanRow({ month, type, name, hub: type === 'hub' ? '' : cell(r, 'hub'), zone: type === 'followup' ? cell(r, 'zone') : '',
+      couriers: '', couriersNet: '',
+      t1Daily: t1D, t1Monthly: t1M, bonus1: pNum(cell(r, 'bonus1')), t2Daily: pNum(cell(r, 't2Daily')), t2Monthly: pNum(cell(r, 't2Monthly')), bonus2: pNum(cell(r, 'bonus2')),
+      o1Daily: pNum(cell(r, 'o1Daily')), o1Monthly: pNum(cell(r, 'o1Monthly')), o2Daily: pNum(cell(r, 'o2Daily')), o2Monthly: pNum(cell(r, 'o2Monthly')),
+      note: cell(r, 'note') }));
+  });
+  if (!out.length) return $('pErr').textContent = 'مفيش صفوف فيها اسم وتارجت.';
+  // نفس الاسم (ونفس الزون) مكرر في الجدول = بيتحفظ مرة واحدة بس (آخر صف)، فلازم ننبّه
+  const seenK = new Map(); out.forEach(r => { const k = nkey(r.name) + '|' + nkey(r.zone); seenK.set(k, (seenK.get(k) || 0) + 1); });
+  const dupN = [...seenK.values()].filter(n => n > 1).length;
+  if (dupN) skip.dup = out.filter(r => seenK.get(nkey(r.name) + '|' + nkey(r.zone)) > 1).map(r => r.name);
+  PASTE = { type, month, rows: out };
+  renderPastePrev(skip);
+}
+async function renderPastePrev(skip) {
+  const P = PASTE, list = await getAllTargets().catch(() => []);
+  const key = x => x.type + '|' + nkey(x.name) + '|' + nkey(x.zone);
+  const have = new Map(list.filter(x => x.month === P.month).map(x => [key(x), x]));
+  const en = await entities();
+  const find = nameFinder((en.org || {})[P.type] || []);   // v19: لازم الاسم يبقى متسجّل في إدارة طلبات
+    let nNew = 0, nUpd = 0, nUnk = 0;
+  const fu = P.type === 'followup', e = v => v === '' ? '—' : fmt(v, 1);
+  const body = P.rows.map(r => {
+    const old = have.get(key(r)), hit = find(r.name), unk = !hit.length;
+    r._unk = unk; if (unk) nUnk++; else { if (nkey(hit[0]) !== nkey(r.name)) r._as = hit[0]; old ? nUpd++ : nNew++; }
+    return `<tr ${unk ? 'style="opacity:.75"' : ''}><td class="nm">${esc(r.name)}${unk ? `<small style="color:#f59e0b">مش متسجّل في إدارة طلبات — مش هيتحفظ. <a href="${addOrgLink(P.type, r.name)}" style="color:var(--apache-yellow)">ضيفه هناك</a></small>` : r._as ? `<small style="color:#888">هيتحفظ باسم: ${esc(r._as)}</small>` : ''}</td><td>${esc(r.hub || '—')}</td>${fu ? `<td>${esc(r.zone || '—')}</td>` : ''}
+<td>${e(r.t1Daily)}</td><td>${e(r.t1Monthly)}</td><td>${e(r.bonus1)}</td><td>${e(r.t2Daily)}</td><td>${e(r.t2Monthly)}</td><td>${e(r.bonus2)}</td>
+      <td>${unk ? '<span style="color:#f59e0b">مش هيتحفظ</span>' : old ? '<span style="color:var(--apache-yellow)">تحديث</span>' : '<span style="color:var(--green)">جديد</span>'}</td></tr>`;
+  }).join('');
+  $('p_prev').innerHTML = `<div style="font-size:.78rem;font-weight:800;margin-bottom:8px">${TY[P.type].l} — ${monthName(P.month)}: <span style="color:var(--green)">${nNew} جديد</span> · <span style="color:var(--apache-yellow)">${nUpd} هيتحدّث</span>${nUnk ? ` · <span style="color:#f59e0b">${nUnk} اسم مش متسجّل في إدارة طلبات (مش هيتحفظوا — ضيفهم هناك الأول)</span>` : ''}${skip.length ? ` · <span style="color:#888">${skip.length} صف اتجاهل (من غير تارجت)</span>` : ''}</div>
+    ${skip.dup ? `<div style="font-size:.74rem;color:#f59e0b;margin-bottom:8px"><i class="fas fa-triangle-exclamation"></i> الاسم ده متكرر في الجدول: ${esc([...new Set(skip.dup)].join('، '))} — هيتحفظ آخر صف بس. لو هما اتنين مختلفين غيّر الاسم في الشيت.</div>` : ''}
+    <div class="tbl-wrap" style="max-height:42vh;overflow:auto"><table class="t"><thead><tr><th>${TY[P.type].nameL}</th><th>المقر</th>${fu ? '<th>الزون</th>' : ''}
+      <th class="g1">يومي 1</th><th class="g1">شهري 1</th><th class="g1">بونص 1</th><th class="g2">يومي 2</th><th class="g2">شهري 2</th><th class="g2">بونص 2</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+  $('pSave').disabled = nNew + nUpd === 0;
+}
+let pT; $('p_text').addEventListener('input', () => { clearTimeout(pT); pT = setTimeout(analyzePaste, 250); });
+$('p_type').addEventListener('change', analyzePaste); $('p_month').addEventListener('change', analyzePaste); $('p_block').addEventListener('change', analyzePaste);
+async function savePaste() {
+  if (!PASTE) return;
+  $('pSave').disabled = true; $('pErr').textContent = '';
+  try {
+    const list = await getAllTargets();
+    const key = x => x.month + '|' + x.type + '|' + nkey(x.name) + '|' + nkey(x.zone);
+    const idx = new Map(list.map((x, i) => [key(x), i]));
+    const ok = PASTE.rows.filter(r => !r._unk).map(r => { const o = { ...r, name: r._as || r.name }; delete o._unk; delete o._as; return o; });
+    ok.forEach(r => {
+      const i = idx.get(key(r));
+      if (i != null) { const old = list[i]; list[i] = cleanRow({ ...r, id: old.id, linkBy: old.linkBy, links: old.links, note: r.note || old.note }); }
+      else { list.push(r); idx.set(key(r), list.length - 1); }
+    });
+    await putAllTargets(list);
+    closeModals(); showToast('اتحفظ ' + ok.length + ' تارجت' + (ok.length < PASTE.rows.length ? ` — ${PASTE.rows.length - ok.length} اسم مش متسجّل في إدارة طلبات اتساب` : ''));
+    TAB = PASTE.type; await load(PASTE.month);
+  } catch (err) { $('pErr').textContent = err.message; $('pSave').disabled = false; }
+}
+
+/* ---------- Excel ---------- */
+const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+function loadXlsx() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = XLSX_URL; s.onload = res; s.onerror = () => rej(new Error('تعذر تحميل مكتبة Excel (محتاجة إنترنت)')); document.head.append(s); });
+}
+const nE = v => v === '' || v == null ? '' : n0(v);
+const r1 = v => Math.round(n0(v) * 10) / 10, rp = p => p == null ? '' : Math.round(p * 1000) / 10;
+async function exportExcel() {
+  try { await loadXlsx(); } catch (e) { return showToast(e.message, 'error'); }
+  const rows = VIEW.rows || [];
+  if (!rows.length) return showToast('مفيش بيانات للشهر ده', 'error');
+  const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+  TORDER.map(k => TY[k]).forEach(t => {
+    const rs = rows.filter(r => r.type === t.k); if (!rs.length) return;
+    const fu = t.k === 'followup';
+    const head = ['المقرات', t.nameL, ...(fu ? ['زونات'] : []), 'عدد المناديب (إدارة طلبات)',
+      'تارجت 1 يومي', 'تارجت 1 شهري', 'بونص 1', 'تارجت 2 يومي', 'تارجت 2 شهري', 'بونص 2', 'المحقق (ساعة)', 'نسبة تارجت 1 %', 'مناديب اشتغلوا', 'الربط', 'ملاحظات'];
+    const aoa = [[`تارجت ${t.l} — ${monthName(MONTH)}`], head];
+    rs.forEach(r => { const c = calc(r);
+      aoa.push([r.hub || '', r.name, ...(fu ? [r.zone || ''] : []), nE(r.couriers),
+        r.noTarget ? '' : (c.perf ? utrTxt(c.t1D) : r1(c.t1D)), r.noTarget || c.perf ? '' : r1(c.t1M), nE(r.bonus1), c.perf ? (c.t2D ? utrTxt(c.t2D) : '') : c.t2M ? r1(c.t2D) : '', c.t2M ? r1(c.t2M) : '', c.t2M || (c.perf && c.t2D) ? nE(r.bonus2) : '',
+        c.perf ? 'UTR ' + utrTxt(c.utr) : r1(c.hours), rp(c.pct1), n0(c.a.riders), linksOf(r), r.noTarget ? 'مالوش تارجت' : (r.note || '')]); });
+    const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = head.map((h, i) => ({ wch: i === 1 ? 30 : i === head.length - 2 ? 40 : 14 }));
+    ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 6 } }];
+    XLSX.utils.book_append_sheet(wb, ws, ('تارجت ' + t.l).slice(0, 31));
+  });
+  XLSX.writeFile(wb, `التارجت الشهري ${MONTH}.xlsx`);
+}
+</script>
+</body>
+</html>

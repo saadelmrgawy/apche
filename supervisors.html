@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* v24: من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<!-- v21: أبلكيشن على الموبايل (PWA) -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="أباتشي">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/favicon.png">
+<title>الأداء — إدارة شركة طلبات - شركة أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --apache-yellow:#FFC72C;
+  --apache-yellow-dark:#E0A800;
+  --apache-red:#D22630;
+  --apache-red-light:#FF1A1A;
+  --apache-black:#000000;
+  --apache-dark:#0f0f0f;
+  --apache-gray:#141414;
+  --apache-border:#262626;
+  --text-light:#ffffff;
+  --text-muted:#8a8a8a;
+  --green:#10b981;
+  --sidebar-w:262px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;}
+html{scroll-behavior:smooth;}
+body{
+  background:#000;color:var(--text-light);min-height:100vh;
+  overflow-x:hidden;position:relative;
+}
+a{text-decoration:none;color:inherit;}
+button,input{font-family:inherit;outline:none;border:none;background:none;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:#0a0a0a;}
+::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--apache-yellow-dark);}
+
+/* ===== BACKGROUND ===== */
+.bg-mesh{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at center,#0d0d0d 0%,#000 100%);}
+.orb{position:absolute;border-radius:50%;filter:blur(110px);opacity:.22;}
+.orb-yellow{width:520px;height:520px;background:var(--apache-yellow);top:-15%;right:-8%;}
+.orb-red{width:560px;height:560px;background:var(--apache-red);bottom:-25%;left:-12%;}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  position:fixed;top:0;right:0;bottom:0;width:var(--sidebar-w);z-index:200;
+  background:linear-gradient(180deg,rgba(14,14,14,.98),rgba(4,4,4,.99));
+  border-left:1px solid var(--apache-border);
+  display:flex;flex-direction:column;padding:20px 14px;
+  transition:transform .35s cubic-bezier(.16,1,.3,1);
+}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 6px 20px;border-bottom:1px solid var(--apache-border);margin-bottom:16px;}
+.brand-mark{
+  width:46px;height:46px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(255,199,44,.18),rgba(210,38,48,.12));
+  border:1px solid rgba(255,199,44,.35);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.brand-mark img{width:36px;height:36px;object-fit:contain;}
+.sidebar-brand h1{font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:2.5px;color:#fff;line-height:1.3;}
+.sidebar-brand small{display:block;font-size:.62rem;color:var(--apache-red-light);font-weight:800;margin-top:2px;}
+
+.nav-label{font-size:.62rem;font-weight:900;letter-spacing:1.5px;color:#555;padding:12px 12px 6px;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;
+  color:#b5b5b5;font-size:.87rem;font-weight:700;cursor:pointer;
+  transition:all .25s;margin-bottom:3px;position:relative;
+}
+.nav-item i{width:20px;text-align:center;font-size:.95rem;color:#6b6b6b;transition:all .25s;}
+.nav-item:hover{background:rgba(255,255,255,.045);color:#fff;}
+.nav-item:hover i{color:var(--apache-yellow);}
+.nav-item.active{background:linear-gradient(270deg,rgba(255,199,44,.16),rgba(255,199,44,.02));color:var(--apache-yellow);}
+.nav-item.active i{color:var(--apache-yellow);}
+.nav-item.active::before{content:'';position:absolute;right:0;top:18%;bottom:18%;width:3px;border-radius:3px;background:var(--apache-yellow);box-shadow:0 0 10px var(--apache-yellow);}
+
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--apache-border);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border);}
+.user-avatar{width:38px;height:38px;border-radius:11px;flex-shrink:0;background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:.85rem;}
+.user-chip .u-name{font-size:.78rem;font-weight:800;color:#fff;line-height:1.2;}
+.user-chip .u-role{font-size:.65rem;color:var(--text-muted);}
+
+/* ===== MAIN ===== */
+.main{margin-right:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:16px;padding:14px 26px;background:rgba(0,0,0,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--apache-border);}
+.burger{display:none;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--apache-border);color:#fff;font-size:1rem;cursor:pointer;align-items:center;justify-content:center;}
+.page-title h2{font-family:'Orbitron','Cairo',sans-serif;font-size:1.05rem;font-weight:800;}
+.page-title p{font-size:.72rem;color:var(--text-muted);margin-top:1px;}
+.topbar-spacer{flex:1;}
+
+.modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:#0f0f0f;border:1px solid var(--apache-border);border-top:3px solid var(--apache-yellow);border-radius:20px;padding:26px;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+.modal-box h4{font-size:1.05rem;font-weight:900;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.modal-box .field{margin-bottom:16px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--apache-gray);border:1px solid var(--apache-border);padding:12px 25px;border-radius:50px;display:flex;align-items:center;gap:10px;z-index:9999;opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success i{color:var(--green)}.toast.error i{color:var(--apache-red-light)}
+.toast span{font-size:.85rem;font-weight:700}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:190;display:none}
+.sidebar-overlay.show{display:block}
+@media(max-width:1024px){.sidebar{transform:translateX(100%)}.sidebar.open{transform:translateX(0)}.main{margin-right:0}.burger{display:flex}}
+@media(max-width:720px){.grid2,.info-list{grid-template-columns:1fr}.hero{flex-direction:column;text-align:center}.chips{justify-content:center}.content{padding:16px}.topbar{padding:12px 16px}.page-title p{display:none}.card{padding:20px}.actions .btn{flex:1}}
+
+/* ---- شريط جانبي مصغّر: بيتعرض كله من غير سحب ---- */
+:root{--sidebar-w:200px}
+.sidebar{padding:10px 8px;overflow-y:auto;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar-brand{gap:9px;padding:0 4px 8px;margin-bottom:4px}
+.brand-mark{width:34px;height:34px;border-radius:10px}
+.brand-mark img{width:26px;height:26px}
+.brand-mark span{font-size:1rem}
+.sidebar-brand h1{font-size:.68rem;letter-spacing:2px}
+.sidebar-brand small{font-size:.56rem;margin-top:1px}
+.nav-label{font-size:.55rem;letter-spacing:1px;padding:8px 10px 3px}
+.nav-item{gap:9px;padding:6px 10px;border-radius:9px;font-size:.78rem;margin-bottom:1px}
+.nav-item i{width:16px;font-size:.82rem}
+.nav-item.active::before{top:22%;bottom:22%}
+.sidebar-foot{padding-top:8px}
+.user-chip{gap:8px;padding:6px 8px;border-radius:11px}
+.user-avatar{width:28px;height:28px;border-radius:8px;font-size:.7rem}
+.user-chip .u-name{font-size:.7rem}
+.user-chip .u-role{font-size:.58rem}
+@media(max-height:560px){.nav-label{display:none}.nav-item{padding:4px 10px}.sidebar-brand{padding-bottom:5px}}
+
+/* ===== التارجت الشهري ===== */
+button,input,select,textarea{font-family:inherit}
+.content{padding:22px;flex:1}
+.wrap{max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.card{background:linear-gradient(160deg,rgba(18,18,18,.95),rgba(7,7,7,.95));border:1px solid var(--apache-border);border-radius:18px;padding:20px;position:relative}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:11px;font-size:.82rem;font-weight:900;cursor:pointer;transition:.25s;border:1.5px solid transparent;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--apache-yellow);color:#000}
+.btn-primary:hover{background:var(--apache-yellow-dark)}
+.btn-ghost{border-color:var(--apache-border);color:#ddd;background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:#555;color:#fff}
+.btn-danger{background:var(--apache-red);color:#fff}
+.btn-sm{padding:7px 12px;font-size:.74rem;border-radius:9px}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.month-sel{background:#000;border:1.5px solid var(--apache-border);color:#fff;border-radius:11px;padding:9px 12px;font-weight:800;font-size:.85rem;direction:ltr}
+.month-sel:focus{border-color:var(--apache-yellow);outline:none}
+.basis-line{font-size:.76rem;color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.basis-line b{color:#ddd}
+.basis-line .pill{padding:3px 11px;border-radius:20px;border:1px solid var(--apache-border);background:rgba(255,255,255,.03)}
+.tabs{display:flex;gap:6px;padding:5px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border);border-radius:14px;width:fit-content;max-width:100%;overflow-x:auto}
+.tab{padding:9px 16px;border-radius:10px;font-weight:800;font-size:.82rem;color:#9a9a9a;cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap;transition:.25s}
+.tab:hover{color:#fff}
+.tab.on{background:var(--apache-yellow);color:#000}
+.tab .n{font-size:.68rem;background:rgba(0,0,0,.25);padding:1px 8px;border-radius:20px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpi{background:rgba(255,255,255,.025);border:1px solid var(--apache-border);border-radius:16px;padding:14px 16px}
+.kpi .l{font-size:.7rem;color:var(--text-muted);font-weight:800}
+.kpi .v{font-size:1.35rem;font-weight:900;margin-top:4px;direction:ltr;text-align:right}
+.kpi .s{font-size:.68rem;color:#888;margin-top:2px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.sec-h h3{font-size:.95rem;font-weight:900;display:flex;align-items:center;gap:9px}
+.sec-h h3 .bar{width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,var(--apache-yellow),var(--apache-red))}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--apache-border);border-radius:14px}
+table.t{width:100%;border-collapse:collapse;font-size:.78rem;min-width:1080px}
+table.t th small{font-weight:600;color:#777;font-size:.64rem}
+table.t th{background:#0b0b0b;color:#bdbdbd;font-weight:800;padding:10px 8px;text-align:center;border-bottom:1px solid var(--apache-border);position:sticky;top:0;white-space:nowrap}
+table.t th.g1{color:var(--apache-yellow)}
+table.t th.g2{color:#fb923c}
+table.t td{padding:9px 8px;border-bottom:1px solid #1b1b1b;text-align:center;white-space:nowrap}
+table.t td.nm{text-align:right;font-weight:800;white-space:normal;min-width:170px}
+table.t td.nm small{display:block;color:var(--text-muted);font-weight:600;font-size:.68rem}
+table.t tr.row{cursor:pointer;transition:.15s}
+table.t tr.row:hover td{background:rgba(255,199,44,.04)}
+table.t tfoot td{background:#0b0b0b;font-weight:900;color:var(--apache-yellow)}
+.num{direction:ltr;display:inline-block}
+.prog{position:relative;height:9px;border-radius:9px;background:#1f1f1f;min-width:120px;overflow:visible}
+.prog .f{position:absolute;inset:0 0 0 auto;border-radius:9px;max-width:100%}
+.prog .mk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fb923c;border-radius:2px}
+.pp{font-size:.72rem;font-weight:900;margin-top:4px;direction:ltr;display:block}
+.st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:800;border:1px solid}
+.st.t2{color:#fb923c;border-color:rgba(251,146,60,.4);background:rgba(251,146,60,.1)}
+.st.t1{color:var(--green);border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.1)}
+.st.ok{color:#7fb0ff;border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.1)}
+.st.near{color:var(--apache-yellow);border-color:rgba(255,199,44,.4);background:rgba(255,199,44,.08)}
+.st.bad{color:var(--apache-red-light);border-color:rgba(255,26,26,.4);background:rgba(255,26,26,.08)}
+.st.na{color:#888;border-color:#333}
+.ic-btn{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#aaa;transition:.2s}
+.ic-btn:hover{background:rgba(255,255,255,.06);color:var(--apache-yellow)}
+.ic-btn.del:hover{color:var(--apache-red-light);background:rgba(255,26,26,.1)}
+.warn-i{color:#f59e0b;margin-inline-start:6px}
+.empty{padding:40px 20px;text-align:center;color:var(--text-muted);font-size:.85rem;line-height:2}
+.empty i{font-size:2rem;color:#333;display:block;margin-bottom:10px}
+.unm{font-size:.76rem;color:#ccc}
+.unm summary{cursor:pointer;font-weight:800;color:#f59e0b;padding:4px 0}
+.unm .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.unm .chips span{padding:4px 10px;border-radius:20px;border:1px solid #333;background:rgba(255,255,255,.03);font-size:.7rem}
+.unm .nsec{border-top:1px solid #2a2a2a;margin-top:10px;padding-top:8px}
+.unm .nsec.warn{border:1px solid #f59e0b55;border-radius:10px;padding:8px 10px;background:rgba(245,158,11,.06)}
+.unm .nh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.unm .nsub{color:#aaa;font-weight:700;margin:8px 0 2px}
+.unm .nrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px dashed #262626}
+.unm .nrow>div:first-child{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.unm .nact{display:flex;flex-wrap:wrap;gap:4px}
+.unm .nedit{flex-basis:100%}
+.unm .nedit:empty{display:none}
+.unm .nedit input{width:min(100%,320px);padding:6px 8px;border-radius:8px;border:1px solid #444;background:#111;color:#eee;font:inherit}
+.unm select{max-width:220px;padding:4px 6px;border-radius:8px;border:1px solid #444;background:#111;color:#eee;font:inherit;font-size:.7rem}
+.unm .nb{padding:4px 9px;border-radius:8px;border:1px solid #444;background:#1a1a1a;color:#ddd;font:inherit;font-size:.7rem;cursor:pointer}
+.unm .nb.ok{border-color:#16a34a88;color:#4ade80}
+.unm .cand{display:inline-block;margin:4px 4px 0 0;padding:3px 9px;border-radius:20px;border:1px solid #f59e0b66;color:#fbbf24;font-size:.7rem;cursor:pointer}
+.unm .chips .tk{opacity:.5;cursor:not-allowed}
+.unm .nnote{color:#bbb;margin-top:4px}
+.unm .nnote a{color:var(--apache-yellow)}
+/* modal */
+.modal-box{max-width:760px}
+.modal-box.wide{max-width:1000px}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fgrid .full{grid-column:1/-1}
+.fgrid .two{grid-column:span 2}
+.f label{display:block;font-size:.74rem;font-weight:800;color:#cfcfcf;margin-bottom:6px}
+.f input,.f select,.f textarea{width:100%;background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);padding:10px 12px;border-radius:10px;color:#fff;font-size:.86rem}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--apache-yellow);outline:none}
+.f input.n{direction:ltr;text-align:right}
+.f .h{font-size:.68rem;color:var(--text-muted);margin-top:5px;line-height:1.6}
+.tier{border:1px solid var(--apache-border);border-radius:14px;padding:12px;margin-top:4px}
+.tier h5{font-size:.8rem;font-weight:900;margin-bottom:10px}
+.tier.t1 h5{color:var(--apache-yellow)}.tier.t2 h5{color:#fb923c}
+.chips-in{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips-in span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:rgba(255,199,44,.08);border:1px solid rgba(255,199,44,.3);font-size:.72rem;color:var(--apache-yellow)}
+.chips-in span i{cursor:pointer;color:#aaa}
+.chips-in span i:hover{color:var(--apache-red-light)}
+.add-row{display:flex;gap:8px}
+.add-row input{flex:1}
+.err-line{color:var(--apache-red-light);font-size:.78rem;font-weight:800;min-height:18px;margin-top:10px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--apache-border);flex-wrap:wrap}
+/* detail */
+.d-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.d-head h4{margin:0!important}
+.ring{width:118px;height:118px;flex-shrink:0;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .c b{font-size:1.4rem;font-weight:900;direction:ltr}
+.ring .c span{font-size:.62rem;color:var(--text-muted)}
+.d-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:1;min-width:260px}
+.d-kpis .kpi{padding:10px 12px}
+.d-kpis .kpi .v{font-size:1.05rem}
+.chart{margin:12px 0;border:1px solid var(--apache-border);border-radius:14px;padding:10px;background:#070707}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.68rem;color:#aaa;margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-left:5px}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.tiers .tc{border:1px solid var(--apache-border);border-radius:14px;padding:12px;font-size:.76rem;line-height:1.9}
+.tiers .tc b{font-size:.82rem}
+.tiers .tc.t1{border-color:rgba(255,199,44,.35)}.tiers .tc.t2{border-color:rgba(251,146,60,.35)}
+.tiers .tc.got{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.5)}
+/* viewer */
+.v-cards{display:flex;flex-direction:column;gap:16px}
+.v-hello{font-size:.9rem;color:#ccc}
+.v-hello b{color:var(--apache-yellow)}
+html.is-viewer .nav-item:not(.v-ok),html.is-viewer .nav-label{display:none}
+html.is-viewer .ed-only{display:none!important}
+.ed-only{}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}.fgrid{grid-template-columns:1fr 1fr}.d-kpis{grid-template-columns:repeat(2,1fr)}.tiers{grid-template-columns:1fr}.content{padding:14px}}
+/* print */
+@media print{
+  body{background:#fff!important;color:#000}
+  .sidebar,.topbar,.bg-mesh,.toolbar,.tabs,.no-print,.ed-only,.toast,.sidebar-overlay{display:none!important}
+  .main{margin:0!important}
+  .card,.kpi,.tbl-wrap{background:#fff!important;border-color:#ccc!important;color:#000}
+  table.t th,table.t tfoot td{background:#eee!important;color:#000!important}
+  table.t td{color:#000;border-color:#ddd}
+  .kpi .v,.sec-h h3{color:#000}
+  .print-title{display:block!important}
+  body.print-modal .main{display:none!important}
+  body.print-modal .modal.show{position:static;background:#fff;display:block;padding:0}
+  body.print-modal .modal-box{max-height:none;border:none;background:#fff;color:#000;box-shadow:none}
+  body.print-modal .modal-actions{display:none}
+}
+.print-title{display:none;font-weight:900;font-size:1.1rem;margin-bottom:10px}
+</style>
+<link rel="stylesheet" href="compact.css">
+<script src="compact.js" defer></script>
+</head>
+<body>
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark"><img src="./assets/apache.png" alt="APACHE" onerror="this.style.display='none'"></div>
+    <div><h1>APACHE</h1><small>إدارة شركة طلبات - شركة أباتشي</small></div>
+  </div>
+  <div class="nav-label">القائمة الرئيسية</div>
+  <a href="./dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>لوحة التحكم</span></a>
+  <div class="nav-label">طلبات</div>
+  <a href="./couriers.html" class="nav-item"><i class="fas fa-sitemap"></i><span>إدارة طلبات</span></a>
+  <a href="./shifts.html" class="nav-item"><i class="fas fa-file-lines"></i><span>سحبة طلبات</span></a>
+  <div class="nav-label">الأهداف والأداء</div>
+  <a href="./supervisors.html" class="nav-item active v-ok"><i class="fas fa-ranking-star"></i><span>الأداء</span></a>
+  <a href="./month-targets.html" class="nav-item"><i class="fas fa-bullseye"></i><span>التارجت الشهري</span></a>
+  <div class="nav-label">الحجوزات والعهدة</div>
+  <a href="./bookings.html" class="nav-item v-ok"><i class="fas fa-calendar-check"></i><span>إدارة الحجوزات</span></a>
+  <a href="./custody.html" class="nav-item v-ok"><i class="fas fa-boxes-stacked"></i><span>العهدة والمخزن</span></a>
+  <a href="./wallets.html" class="nav-item v-ok"><i class="fas fa-wallet"></i><span>المحافظ الإلكترونية</span></a>
+  <div class="nav-label">النظام</div>
+  <a href="./settings.html" class="nav-item v-ok"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+  <a href="./index.html" class="nav-item v-ok" onclick="logout(event)"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="user-avatar" id="avatarTxt">—</div>
+      <div style="flex:1;min-width:0;"><div class="u-name" id="userName">—</div><div class="u-role" id="userRole">—</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>الأداء</h2><p id="subTitle">أداء كل جهات إدارة طلبات والمناديب من سحبة طلبات — مقابل التارجت الشهري</p></div>
+    <div class="topbar-spacer"></div>
+    <div class="toolbar">
+      <select class="month-sel" id="monthSel" title="الشهر"></select>
+      <button class="btn btn-ghost btn-sm" onclick="exportExcel()"><i class="fas fa-file-excel"></i> تصدير إكسيل</button>
+      <button class="btn btn-ghost btn-sm" onclick="printPage()" data-s="طباعة"><i class="fas fa-print"></i> طباعة التقرير</button>
+      <a class="btn btn-ghost btn-sm ed-only" id="tgtBtn" href="./month-targets.html" style="display:none" data-s="التارجت"><i class="fas fa-bullseye"></i> إدخال / تعديل التارجت</a>
+    </div>
+  </header>
+
+  <main class="content"><div class="wrap">
+    <div class="print-title" id="printTitle"></div>
+
+    <!-- شريط المحرر -->
+    <div class="card ed-only" id="edBar" style="display:none;padding:14px 18px">
+      <div class="toolbar" style="justify-content:space-between">
+        <div class="basis-line" id="basisLine"></div>
+        <div id="namesAlert" class="no-print" style="margin-top:6px"></div>
+      </div>
+    </div>
+
+    <!-- المشاهد -->
+    <div id="viewerArea" style="display:none">
+      <div class="card" style="padding:14px 18px;margin-bottom:16px"><div class="v-hello" id="vHello"></div><div class="basis-line" id="vBasis" style="margin-top:6px"></div></div>
+      <div class="v-cards" id="vCards"></div>
+    </div>
+
+    <!-- المحرر / المدير -->
+    <div id="editorArea" style="display:none">
+      <nav class="tabs" id="tabs"></nav>
+      <div class="kpis" id="kpis" style="margin-top:16px"></div>
+      <div class="explain"><i class="fas fa-circle-info"></i>ملخص الشهر للتاب اللي إنت فاتحه: التارجت، اللي اتحقق، والتوقع لآخر الشهر. البونص المستحق = بونص اللي حققوا التارجت لحد دلوقتي.</div>
+      <div id="sections" style="margin-top:16px;display:flex;flex-direction:column;gap:16px"></div>
+      <div class="card unm no-print" id="unmBox" style="display:none;margin-top:16px"></div>
+    </div>
+    <div class="card empty" id="loading"><i class="fas fa-spinner fa-spin"></i>جاري التحميل...</div>
+  </div></main>
+</div>
+
+
+<!-- تفاصيل / تقرير جهة -->
+<div class="modal" id="detailModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal-box wide" id="detailBox"></div>
+</div>
+
+
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="chat.js" defer></script>
+<script src="targets.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+const n0 = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+const fmt = (v, d = 0) => (Math.round(n0(v) * 10 ** d) / 10 ** d).toLocaleString('en-US', { maximumFractionDigits: d });
+const pctTxt = p => p == null ? '—' : Math.round(p * 100) + '%';
+const TYPES = [
+  { k: 'supervisor', l: 'المشرفين', one: 'مشرف', ic: 'fa-user-tie', nameL: 'اسم المشرف' },
+  { k: 'office', l: 'المكاتب', one: 'مكتب', ic: 'fa-building', nameL: 'اسم المكتب' },
+  { k: 'followup', l: 'تيم المتابعة', one: 'متابعة', ic: 'fa-headset', nameL: 'اسم الموظف' },
+  { k: 'zone', l: 'الزونات', one: 'زون', ic: 'fa-map-location-dot', nameL: 'اسم الزون' },
+  { k: 'hub', l: 'المقرات', one: 'مقر', ic: 'fa-warehouse', nameL: 'اسم المقر' },
+  { k: 'areaManager', l: 'مديرين المقرات', one: 'مدير مقر', ic: 'fa-user-shield', nameL: 'اسم مدير المقر' },
+  { k: 'governorate', l: 'المحافظات', one: 'محافظة', ic: 'fa-map', nameL: 'اسم المحافظة' },
+  { k: 'ops', l: 'مسؤولين التشغيل', one: 'مسؤول تشغيل', ic: 'fa-gears', nameL: 'اسم مسؤول التشغيل' },
+  { k: 'perf', l: 'مسؤولين الأداء', one: 'مسؤول أداء', ic: 'fa-gauge-high', nameL: 'اسم مسؤول الأداء' }
+];
+const ALL_T = { ops: 1, perf: 1 };   // v17: تارجتهم على الشركة كلها
+const TY = Object.fromEntries(TYPES.map(t => [t.k, t]));
+const LINK_DEFAULT = { zone: 'zone', supervisor: 'supervisor', office: 'office', followup: 'zone', hub: 'hub', areaManager: 'areaManager', governorate: 'governorate', ops: 'all', perf: 'all' };
+const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const monthName = m => { const [y, mo] = String(m).split('-'); return (AR_MONTHS[+mo - 1] || m) + ' ' + y; };
+const dayLbl = d => { const p = String(d).split('-'); return +p[2] + '/' + +p[1]; };
+const curMonth = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const shiftMonth = (m, k) => { let [y, mo] = m.split('-').map(Number); mo += k; while (mo < 1) { mo += 12; y--; } while (mo > 12) { mo -= 12; y++; } return y + '-' + String(mo).padStart(2, '0'); };
+const initials = n => { const p = String(n).trim().split(/\s+/); return (p[0]?.[0] || '') + (p[1]?.[0] || ''); };
+function toggleSidebar() { $('sidebar').classList.toggle('open'); $('sidebarOverlay').classList.toggle('show'); }
+async function logout(e) { e.preventDefault(); await AuthModule.logout(); window.location.href = './index.html'; }
+function showToast(msg, type = 'success') {
+  const t = $('toast'); $('toastMsg').textContent = msg; t.className = 'toast ' + type;
+  t.querySelector('i').className = type === 'error' ? 'fas fa-times-circle' : 'fas fa-check-circle';
+  t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('show')); document.body.classList.remove('print-modal'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
+
+let ME = null, EDITOR = false, VIEW = null, MONTH = '', TAB = 'followup', ENT = null;
+// ترتيب أقسام صفحة الأداء
+const PERF = ['ops', 'perf', 'followup', 'zone', 'supervisor', 'office', 'hub', 'areaManager', 'governorate'].map(k => TY[k]);
+const RIDERS_TAB = { k: 'riders', l: 'المناديب', one: 'مندوب', ic: 'fa-motorcycle' };
+// مؤشرات السحبة (نفس معادلات تقرير طلبات): الالتزام، التوصيلات/ساعة، الغياب، التأخير، القبول
+function kpiOf(a) {
+  const m = (a && a.m) || {}, d = (x, y) => y > 0 ? x / y : null, g = k => n0(m[k]);
+  return { commit: d(g('worked'), g('planned')), utr: d(g('delivDone'), g('worked')), noShow: d(g('noShow'), g('shifts') + g('noShow') + g('excused')),
+    late: d(g('late'), g('shifts')), acc: d(Math.max(0, g('accepted') - g('cancelled')), g('notif')), deliv: g('delivDone'), worked: g('worked'), planned: g('planned') };
+}
+const pc = (p, good, bad, inv) => { if (p == null) return '<span style="color:#555">—</span>'; const ok = inv ? p <= good : p >= good, b = inv ? p > bad : p < bad;
+  return `<span class="num" style="color:${ok ? 'var(--green)' : b ? 'var(--apache-red-light)' : 'var(--apache-yellow)'}">${Math.round(p * 100)}%</span>`; };
+
+/* ---------- الحسابات (نفس المنطق للمدير والمشاهد) ---------- */
+// v21: التحقق من الأسماء اتشال — الأسماء في التارجت بقت مطابقة لإدارة طلبات والسحبة
+const matchWarn = () => '';
+// v17: مسؤول الأداء: بيتحاسب على متوسط UTR للشركة كلها = التوصيلات المكتملة ÷ ساعات الشغل الفعلية
+function calcPerf(r) {
+  const a = r.ach || { hours: 0, days: 0, riders: 0, m: {} }, m = a.m || {};
+  const utr = n0(m.worked) > 0 ? n0(m.delivDone) / n0(m.worked) : null;
+  const t1 = n0(r.t1Daily), t2 = n0(r.t2Daily);
+  const dates = (VIEW && VIEW.dates) || [], days = dates.length, dim = (VIEW && VIEW.daysInMonth) || 30;
+  const lastDay = days ? +String(dates[days - 1]).slice(8, 10) : 0;
+  const pct1 = t1 > 0 && utr != null ? utr / t1 : null, pct2 = t2 > 0 && utr != null ? utr / t2 : null;
+  let st = 'na', stL = 'مفيش تارجت', bonus = 0;
+  if (t1 > 0 && !days) stL = 'مفيش سحبة للشهر';
+  else if (t2 > 0 && utr >= t2) { st = 't2'; stL = 'حقق التارجت التاني'; bonus = n0(r.bonus2) || n0(r.bonus1); }
+  else if (t1 > 0 && utr >= t1) { st = 't1'; stL = 'حقق التارجت الأول'; bonus = n0(r.bonus1); }
+  else if (t1 > 0 && pct1 >= 0.95) { st = 'near'; stL = 'قريب'; }
+  else if (t1 > 0) { st = 'bad'; stL = 'تحت التارجت'; }
+  return { a, perf: true, utr, deliv: n0(m.delivDone), worked: n0(m.worked), t1D: t1, t1M: 0, t2D: t2, t2M: 0, hours: n0(a.hours), pct1, pct2, due: 0, pace: pct1,
+    projected: 0, daysLeft: Math.max(0, dim - lastDay), rem1: 0, rem2: 0, need1: 0, need2: 0, st, stL, bonus, days, dim };
+}
+const utrTxt = v => v == null ? '—' : (Math.round(v * 100) / 100).toFixed(2);
+function calc(r) {   // v33: تارجت ساعات + أوردرات (targets.js)
+  if (r.type === 'perf') return calcPerf(r);
+  return Tgt.calc(r, VIEW);
+}
+// نفس منطق الربط اللي على السيرفر (عشان يتعرض للمستخدم)
+const LINK_LBL = { supervisor: 'المشرف', hub: 'المقر', followUp: 'المتابعة', zone: 'الزون', areaManager: 'مدير المقر', governorate: 'المحافظة', office: 'المكتب', all: 'كل الشركة' };
+function linksOf(r) {
+  if (ALL_T[r.type]) return 'كل مناديب الشركة';
+  if (r.match && (r.match.names || []).length) return (LINK_LBL[r.match.by] || '') + ': ' + r.match.names.join('، ');
+  let by = LINK_LBL[r.linkBy] ? r.linkBy : LINK_DEFAULT[r.type];
+  let arr = (Array.isArray(r.links) ? r.links : []).filter(Boolean);
+  if (!arr.length) {
+    if (by === 'zone' && String(r.zone || '').trim()) arr = [r.zone];
+    else if (by === 'zone' && r.type === 'followup') { by = 'followUp'; arr = [r.name]; }
+    else arr = [r.name];
+  }
+  return LINK_LBL[by] + ': ' + arr.join(' | ');
+}
+const progColor = p => p == null ? '#444' : p >= 1 ? 'var(--green)' : p >= 0.85 ? 'var(--apache-yellow)' : 'var(--apache-red-light)';
+function progHtml(c) {
+  const p = c.pct1 == null ? 0 : Math.min(1, c.pct1), m2 = c.t2M > 0 && c.t1M > 0 ? Math.min(1, c.t1M / c.t2M) : null;
+  const base = c.t2M > c.t1M ? c.t2M : c.t1M, fill = base > 0 ? Math.min(1, c.hours / base) : p;
+  const mk = c.t2M > c.t1M && c.t1M > 0 ? `<i class="mk" style="right:${(c.t1M / c.t2M * 100).toFixed(1)}%" title="التارجت الأول"></i>` : '';
+  return `<div class="prog"><i class="f" style="width:${(fill * 100).toFixed(1)}%;background:${progColor(c.pace != null ? c.pace : c.pct1)}"></i>${mk}</div>
+    <span class="pp" style="color:${progColor(c.pct1)}">${pctTxt(c.pct1)}${c.pct2 != null ? ' <small style="color:#fb923c">/ ' + pctTxt(c.pct2) + '</small>' : ''}</span>`;
+}
+const stHtml = c => `<span class="st ${c.st}">${esc(c.stL)}</span>`;
+
+/* ---------- التحميل ---------- */
+window.addEventListener('DOMContentLoaded', async () => {
+  ME = await AuthModule.requireLogin(); if (!ME) return;
+  EDITOR = ME.role === 'admin' || ME.role === 'user';
+  const nm = ME.name || ME.username;
+  $('userName').textContent = nm; $('avatarTxt').textContent = initials(nm); $('userRole').textContent = AuthModule.roleLabel(ME.role);
+  if (EDITOR) { $('edBar').style.display = ''; $('tgtBtn').style.display = ''; }
+  else $('subTitle').textContent = 'التارجت بتاعك والمحقق منه من السحبة';
+  $('monthSel').onchange = () => load($('monthSel').value);
+  try { const t = localStorage.getItem('apache_perf_tab'); if (TY[t] || t === 'riders') TAB = t; } catch (e) { /* ignore */ }
+  if (location.hash === '#unmBox' && TAB === 'riders') TAB = 'followup';
+  await load('');
+});
+
+async function load(month) {
+  $('loading').style.display = '';
+  try {
+    VIEW = await AuthModule.call('GET', '/api/mt/view', { month });
+    MONTH = VIEW.month;
+    fillMonths();
+    $('loading').style.display = 'none';
+    if (EDITOR) renderEditor(); else renderViewer();
+    if (EDITOR && location.hash === '#unmBox' && !load.jumped) { load.jumped = 1; openNames(); setTimeout(() => { const b = $('unmBox'); if (b && b.style.display !== 'none') b.scrollIntoView({ block: 'start' }); }, 50); }
+  } catch (e) {
+    $('loading').innerHTML = '<i class="fas fa-triangle-exclamation"></i>' + esc(e.message);
+  }
+}
+function fillMonths() {
+  const set = new Set(VIEW.months || []);
+  set.add(MONTH);
+  if (EDITOR) set.add(curMonth());   // v20: الشهور = اللي فيها سحبة أو تارجت + الشهر الحالي
+  const list = [...set].sort().reverse();
+  $('monthSel').innerHTML = list.map(m => `<option value="${m}" ${m === MONTH ? 'selected' : ''}>${monthName(m)}</option>`).join('');
+}
+function basisHtml() {
+  const d = VIEW.dates || [];
+  const per = d.length ? `<span class="pill"><i class="fas fa-calendar-days"></i> السحبة: <b>${d.length}</b> يوم (${dayLbl(d[0])} - ${dayLbl(d[d.length - 1])})</span>` : '';
+  return `<span class="pill"><i class="fas fa-calendar"></i> <b>${monthName(MONTH)}</b> (${VIEW.daysInMonth} يوم)</span><span class="pill"><i class="fas fa-clock"></i> المحقق = ساعات الشغل الفعلية</span>${per}`;
+}
+
+/* ---------- عرض المدير / المحرر ---------- */
+function rowsOf(type) { return (VIEW.rows || []).filter(r => !type || r.type === type); }
+function renderEditor() {
+  $('editorArea').style.display = '';
+  $('basisLine').innerHTML = basisHtml();
+  const TT = TY[TAB] || RIDERS_TAB;
+  $('printTitle').textContent = 'تقرير أداء ' + TT.l + ' — ' + monthName(MONTH);
+  const tot = VIEW.total || {};
+  $('tabs').innerHTML = PERF.concat([RIDERS_TAB]).map(t =>
+    `<div class="tab ${TAB === t.k ? 'on' : ''}" data-k="${t.k}"><i class="fas ${t.ic}"></i> أداء ${t.l} <span class="n">${t.k === 'riders' ? fmt(tot.riders || 0) : rowsOf(t.k).length}</span></div>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(x => x.onclick = () => { TAB = x.dataset.k; try { localStorage.setItem('apache_perf_tab', TAB); } catch (e) { /* ignore */ } renderEditor(); });
+  if (TAB === 'riders') { $('unmBox').style.display = 'none'; return renderRiders(); }
+  renderKpis(rowsOf(TAB));
+  const html = sectionHtml(TY[TAB], rowsOf(TAB));
+  $('sections').innerHTML = html || `<div class="card empty"><i class="fas ${TY[TAB].ic}"></i>مفيش ${TY[TAB].l} ليهم مناديب في السحبة لشهر ${monthName(MONTH)}.<br>ضيفهم من صفحة <a href="./couriers.html" style="color:var(--apache-yellow)">إدارة طلبات</a>، وحدد تارجتهم من <a href="./month-targets.html" style="color:var(--apache-yellow)">التارجت الشهري</a>.</div>`;
+  renderUnmatched();
+}
+function renderKpis(rows) {
+  if (TAB === 'perf') {   // مسؤولين الأداء: مؤشرات UTR
+    const tt = (VIEW.total || {}).m || {}, u = n0(tt.worked) > 0 ? n0(tt.delivDone) / n0(tt.worked) : null, b = rows.reduce((x, r) => x + calc(r).bonus, 0);
+    const k = (l, v, s, col) => `<div class="kpi"><div class="l">${l}</div><div class="v" style="${col ? 'color:' + col : ''}">${v}</div><div class="s">${s || ''}</div></div>`;
+    $('kpis').innerHTML = k('UTR الشركة لحد دلوقتي', utrTxt(u), 'توصيلة لكل ساعة شغل', 'var(--apache-yellow)') + k('التوصيلات المكتملة', fmt(tt.delivDone), 'من أول الشهر') +
+      k('ساعات الشغل الفعلية', fmt(tt.worked), 'ساعة') + k('البونص المستحق حالياً', fmt(b), 'جنيه', '#fb923c');
+    return;
+  }
+  let t1 = 0, t2 = 0, h = 0, hT = 0, g1 = 0, g2 = 0, bonus = 0, proj = 0, withT = 0;
+  rows.forEach(r => { const c = calc(r); t1 += c.t1M; h += c.hours; if (c.t1M > 0) { hT += c.hours; proj += c.projected; } bonus += c.bonus; if (c.t1M > 0) withT++; if (c.st === 't1') g1++; if (c.st === 't2') { g2++; } });
+  const TTf = (VIEW.typeTot || {}).followup;
+  if (TAB === 'followup' && TTf) h = TTf.hours;   // v17: النهاري والليلي على نفس الزون = الساعات مرة واحدة
+  const p = t1 > 0 ? hT / t1 : null;
+  const k = (l, v, s, col) => `<div class="kpi"><div class="l">${l}</div><div class="v" style="${col ? 'color:' + col : ''}">${v}</div><div class="s">${s || ''}</div></div>`;
+  $('kpis').innerHTML =
+    k('التارجت الأول (شهري)', fmt(t1), 'ساعة — ' + withT + ' من ' + rows.length + ' جهة ليهم تارجت') +
+    k('المحقق لحد دلوقتي', fmt(h), 'ساعة (كل الجهات)', 'var(--apache-yellow)') +
+    k('نسبة الإنجاز', pctTxt(p), 'محقق اللي ليهم تارجت ÷ تارجتهم', progColor(p)) +
+    k('التوقع لآخر الشهر', fmt(proj), 'للي ليهم تارجت بنفس المعدل') +
+    k('حققوا التارجت', (g1 + g2) + ' / ' + withT, g2 + ' منهم حققوا التاني', 'var(--green)') +
+    k('البونص المستحق حالياً', fmt(bonus), 'جنيه (لو الشهر خلص كده)', '#fb923c');
+}
+function perfSectionHtml(t, rows) {
+  const body = rows.map((r, i) => { const c = calc(r);
+    return `<tr class="row" onclick="openDetail('${esc(r.id)}')">
+      <td>${i + 1}</td><td class="nm">${esc(r.name)}<small>كل مناديب الشركة</small></td>
+      <td><b class="num">${utrTxt(c.t1D)}</b></td><td><span class="num">${fmt(r.bonus1)}</span></td>
+      <td>${c.t2D ? `<b class="num">${utrTxt(c.t2D)}</b>` : '—'}</td><td><span class="num">${c.t2D ? fmt(r.bonus2) : '—'}</span></td>
+      <td style="color:var(--apache-yellow);font-weight:900"><span class="num">${utrTxt(c.utr)}</span><small style="color:#888;display:block;font-weight:400">${fmt(c.deliv)} توصيلة ÷ ${fmt(c.worked)} ساعة</small></td>
+      <td>${progHtml(c)}</td><td>${stHtml(c)}</td></tr>`; }).join('');
+  return `<div class="card">
+    <div class="sec-h"><h3><span class="bar"></span><i class="fas ${t.ic}" style="color:var(--apache-yellow)"></i> أداء ${t.l} — ${monthName(MONTH)}</h3></div>
+    <div class="tbl-wrap"><table class="t">
+      <thead><tr><th>#</th><th>${t.nameL}</th><th class="g1">UTR مطلوب 1</th><th class="g1">بونص 1</th><th class="g2">UTR مطلوب 2</th><th class="g2">بونص 2</th><th>UTR المحقق</th><th>الإنجاز</th><th>الحالة</th></tr></thead>
+      <tbody>${body}</tbody></table></div>
+    <div class="explain"><i class="fas fa-circle-info"></i>مسؤول الأداء بيتحاسب على متوسط UTR بتاع الشركة كلها = التوصيلات المكتملة ÷ ساعات الشغل الفعلية من أول الشهر لحد آخر سحبة. كل ما المندوب يوصّل أوردرات أكتر في الساعة الرقم يعلى. لو وصل للمطلوب ياخد البونص.</div></div>`;
+}
+function sectionHtml(t, rows) {
+  if (!rows.length) return '';
+  if (t.k === 'perf') return perfSectionHtml(t, rows);
+  const fu = t.k === 'followup', ops = t.k === 'ops';
+  rows = rows.slice().sort((a, b) => (a.noTarget ? 1 : 0) - (b.noTarget ? 1 : 0) || (a.noTarget ? n0(b.ach && b.ach.hours) - n0(a.ach && a.ach.hours) : 0)
+    || String(a.hub || '').localeCompare(String(b.hub || ''), 'ar') || String(a.name).localeCompare(String(b.name), 'ar'));
+  let T = { m: {}, c: 0, cn: 0, t1D: 0, t1M: 0, b1: 0, t2D: 0, t2M: 0, b2: 0, h: 0, due: 0, proj: 0, bonus: 0, rid: 0 };
+  const body = rows.map((r, i) => {
+    const c = calc(r), K = kpiOf(c.a);
+    ['planned', 'worked', 'shifts', 'noShow', 'excused', 'late', 'delivDone', 'notif', 'accepted', 'cancelled'].forEach(k => { T.m[k] = (T.m[k] || 0) + n0(c.a.m && c.a.m[k]); });
+    T.c += n0(r.couriers); T.cn += n0(r.couriersNet); T.t1D += c.t1D; T.t1M += c.t1M; T.b1 += n0(r.bonus1); T.t2D += c.t2D; T.t2M += c.t2M; T.b2 += n0(r.bonus2);
+    T.h += c.hours; T.due += c.due; T.proj += c.projected; T.bonus += c.bonus; T.rid += n0(c.a.avgRiders);
+    const warn = '';
+    const sub = ops ? 'كل مناديب الشركة' : [r.hub, fu ? r.zone : '', fu && r.shift ? 'وردية ' + r.shift : ''].filter(Boolean).join(' · ');
+    return `<tr class="row" onclick="openDetail('${esc(r.id)}')">
+      <td>${i + 1}</td>
+      <td class="nm">${esc(r.name)}${warn}${sub ? `<small>${esc(sub)}</small>` : ''}</td>
+      <td><span class="num" title="مناديب إدارة طلبات المربوطين بالجهة (من غير المقالين)">${fmt(r.couriers || 0)}</span> <small style="color:#888" title="اشتغلوا في السحبة الشهر ده">· اشتغل ${fmt((r.ach || {}).riders || 0)}</small></td>
+      ${r.noTarget ? `<td colspan="4"><small style="color:#f59e0b">${r.partial ? 'جزء منه بس تحتك (التارجت للجهة كلها)' : 'مالوش تارجت للشهر ده'}</small></td>` : `<td><span class="num">${fmt(c.t1D, 1)}</span> <small style="color:#777">/</small> <b class="num">${fmt(c.t1M)}</b>${Tgt.ordT(c.o1D, c.o1M)}</td><td><span class="num">${fmt(r.bonus1)}</span></td>
+      <td>${c.t2M ? `<span class="num">${fmt(c.t2D, 1)}</span> <small style="color:#777">/</small> <b class="num">${fmt(c.t2M)}</b>${Tgt.ordT(c.o2D, c.o2M)}` : '—'}</td><td><span class="num">${c.t2M ? fmt(r.bonus2) : '—'}</span></td>`}
+      <td style="color:var(--apache-yellow);font-weight:900"><span class="num">${fmt(c.hours, 1)}</span>${Tgt.ordA(c)}</td>
+      <td>${r.noTarget ? '—' : progHtml(c)}</td>
+      <td><span class="num">${fmt(c.projected)}</span></td>
+      <td>${stHtml(c)}</td>
+    </tr>`;
+  }).join('');
+  // v17: المتابعة النهاري والليلي ممكن يمسكوا نفس الزونات — الإجمالي بيحسب المندوب مرة واحدة
+  const TT = (VIEW.typeTot || {})[t.k], dedup = fu && TT && EDITOR;
+  if (dedup) { T.h = TT.hours; T.c = TT.couriers; }
+  const p = T.t1M > 0 ? T.h / T.t1M : null;
+  return `<div class="card">
+    <div class="sec-h"><h3><span class="bar"></span><i class="fas ${t.ic}" style="color:var(--apache-yellow)"></i> أداء ${t.l} — ${monthName(MONTH)}</h3></div>
+    <div class="tbl-wrap"><table class="t">
+      <thead><tr><th>#</th><th>${t.nameL}</th><th>المناديب <small style="color:#888;font-weight:400">(تلقائي)</small></th>
+        <th class="g1">تارجت 1<br><small>ساعات يومي / شهري<br>+ أوردرات</small></th><th class="g1">بونص 1</th>
+        <th class="g2">تارجت 2<br><small>ساعات يومي / شهري<br>+ أوردرات</small></th><th class="g2">بونص 2</th>
+        <th>المحقق<br><small>ساعات + أوردرات</small></th><th>الإنجاز</th><th>التوقع آخر الشهر</th><th>الحالة</th></tr></thead>
+      <tbody>${body}</tbody>
+      <tfoot><tr><td></td><td class="nm">الإجمالي</td><td><span class="num">${fmt(T.c)}</span></td>
+        <td><span class="num">${fmt(T.t1D)} / ${fmt(T.t1M)}</span></td><td><span class="num">${fmt(T.b1)}</span></td>
+        <td><span class="num">${fmt(T.t2D)} / ${fmt(T.t2M)}</span></td><td><span class="num">${fmt(T.b2)}</span></td>
+        <td><span class="num">${fmt(T.h, 1)}</span></td><td><span class="num">${pctTxt(p)}</span></td><td><span class="num">${fmt(T.proj)}</span></td>
+        <td><span class="num">بونص: ${fmt(T.bonus)}</span></td></tr></tfoot>
+    </table></div>
+    <div class="explain"><i class="fas fa-circle-info"></i>كل سطر = جهة. <b>الإنجاز</b> = حقق كام % من التارجت الأول. <b>التوقع</b> = لو كمل بنفس معدله لآخر الشهر هيوصل كام ساعة. <b>الحالة</b>: «ماشي صح» = هيحقق لو فضل كده · «قريب» = ناقصه شوية · «متأخر» = لازم يزوّد. دوس على أي سطر تشوف تفاصيله يوم بيوم.${ops ? ' <b>مسؤول التشغيل</b> المحقق بتاعه = إجمالي ساعات الشغل الفعلية لكل مناديب الشركة.' : ''}${dedup ? ' <b>تيم المتابعة:</b> الموظف النهاري والليلي بيشوفوا نفس ساعات الزون، والإجمالي تحت محسوب من غير تكرار.' : ''}</div>${t.k === 'zone' ? '<div class="explain"><i class="fas fa-map-location-dot"></i><b>تارجت الزونات:</b> كل زون المحقق بتاعه = ساعات كل المناديب اللي شغالين فيه في السحبة، أياً كان المشرف أو موظف المتابعة. ده غير تارجت تيم المتابعة (اللي بيتحسب على الموظف).</div>' : ''}</div>`;
+}
+/* ---------- v11: مراجعة الأسماء (ربط تلقائي / مش لاقي الاسم / في السحبة ومالوش تارجت) ---------- */
+const FAM_LBL = { supervisor: 'مشرفين / مكاتب', zone: 'زونات', followUp: 'موظفين متابعة', hub: 'مقرات' };
+const NONE_LBL = { followup: 'الزونات / تيم المتابعة', supervisor: 'المشرفين والمكاتب' };
+const tgtRows = () => (VIEW.rows || []).filter(r => !r.noTarget && r.id && !String(r.id).startsWith('e:'));
+const renField = r => r.type === 'followup' && r.match && r.match.by === 'zone' ? 'zone' : 'name';
+const tName = r => `${esc(r.name)}${r.type === 'followup' && r.zone ? ' <small style="color:#888">(' + esc(r.zone) + ')</small>' : ''} <small style="color:#777">· ${esc((TY[r.type] || {}).one || '')}</small>`;
+function namesTodo() {
+  const rows = tgtRows(), u = VIEW.unmatched || {};
+  const auto = rows.filter(r => (r.match && r.match.auto || []).length);
+  const miss = rows.filter(r => (r.match && r.match.miss || []).length);
+  const dup = rows.filter(r => r.match && r.match.dup);
+  const un = ['zone', 'followUp', 'supervisor', 'hub'].map(f => [f, (u[f] || []).filter(x => x.hours > 0)]).filter(x => x[1].length);
+  return { rows, auto, miss, dup, un, none: u.none || [], n: auto.length + miss.length + dup.length + un.reduce((a, x) => a + x[1].length, 0) };
+}
+function renderUnmatched() {
+  const box = $('unmBox');
+  box.style.display = 'none'; const na = $('namesAlert'); if (na) na.innerHTML = ''; return; // v21: مراجعة الأسماء اتشالت
+  if (!VIEW.unmatched) { box.style.display = 'none'; return; }
+  const T = namesTodo();
+  const top = $('namesAlert');
+  if (top) top.innerHTML = T.n || T.none.length ? `<a href="#unmBox" onclick="openNames()" class="pill" style="color:#f59e0b;border-color:#f59e0b55"><i class="fas fa-triangle-exclamation"></i> ${T.none.length ? 'مفيش تارجت لـ ' + T.none.map(k => NONE_LBL[k]).join(' و') + ' الشهر ده' : T.n + ' اسم محتاج مراجعة'}</a>` : '';
+  if (!T.n && !T.none.length) { box.style.display = 'none'; return; }
+  const btn = (l, fn, cls) => `<button class="nb ${cls || ''}" onclick="${fn}">${l}</button>`;
+  let h = '';
+  if (T.none.length) h += `<div class="nsec warn"><b><i class="fas fa-circle-exclamation"></i> الشهر ده (${monthName(MONTH)}) مفيش ولا تارجت لـ ${T.none.map(k => NONE_LBL[k]).join(' و')}.</b>
+    <div class="nnote">لو ليهم تارجت فعلاً، غالباً اتلصق في شهر تاني أو اتحفظ كنوع تاني (مثلاً مشرفين بدل متابعة) — افتح <a href="./month-targets.html">التارجت الشهري</a> واتأكد من الشهر.</div></div>`;
+  if (T.auto.length) h += `<div class="nsec"><div class="nh"><b>اتربطوا لوحدهم عشان الاسم قريب (${T.auto.length})</b>${btn('<i class="fas fa-check-double"></i> تأكيد الكل', 'fixAllAuto()', 'ok')}</div>
+    ${T.auto.map(r => r.match.auto.map(a => `<div class="nrow"><div>${tName(r)}<br><small>«${esc(a.from)}» ← اتربط بـ <b style="color:var(--green)">«${esc(a.to)}»</b> اللي في السحبة</small></div>
+      <div class="nact">${btn('<i class="fas fa-check"></i> تمام', `fixLink('${r.id}')`, 'ok')}${btn('<i class="fas fa-pen"></i> اكتب الاسم زي السحبة', `fixRename('${r.id}', ${JSON.stringify(a.to).replace(/"/g, '&quot;')})`)}${btn('غلط؟ عدّله', `editName('${r.id}')`)}</div>
+      <div class="nedit" id="ne_${r.id}"></div></div>`).join('')).join('')}</div>`;
+  if (T.miss.length) h += `<div class="nsec"><div class="nh"><b>تارجت مش لاقي اسمه في السحبة (${T.miss.length})</b></div>
+    ${T.miss.map(r => { const sg = (r.match.sug || []).sort((a, b) => a.taken - b.taken || b.score - a.score);
+      return `<div class="nrow"><div>${tName(r)}<br><small style="color:#f59e0b">«${esc(r.match.miss.join('، '))}» مش موجود في السحبة ولا في إدارة طلبات</small>
+        ${sg.length ? `<div class="chips">${sg.map((x, k) => `<span class="${x.taken ? 'tk' : 'cand'}" ${x.taken ? 'title="المناديب دول محسوبين على تارجت تاني"' : `onclick="fixSug('${r.id}', ${k})"`}>${x.taken ? '' : '<i class="fas fa-link"></i> '}${esc(x.name)} <small>${fmt(x.hours)} س${x.taken ? ' · محسوب على تارجت تاني' : ''}</small></span>`).join('')}</div>` : '<small style="color:#888"> — مفيش اسم قريب منه</small>'}</div>
+        <div class="nact">${btn('<i class="fas fa-pen"></i> عدّل الاسم', `editName('${r.id}')`)}</div><div class="nedit" id="ne_${r.id}"></div></div>`; }).join('')}</div>`;
+  if (T.dup.length) h += `<div class="nsec"><div class="nh"><b>تارجتين بيحسبوا نفس المناديب (${T.dup.length})</b></div>
+    ${T.dup.map(r => `<div class="nrow"><div>${tName(r)}<br><small style="color:#f59e0b">نفس مناديب «${esc(r.match.dup)}» — غالباً الاسم متكرر، امسح واحد من التارجت الشهري أو عدّل اسمه</small></div>
+      <div class="nact">${btn('<i class="fas fa-pen"></i> عدّل الاسم', `editName('${r.id}')`)}</div><div class="nedit" id="ne_${r.id}"></div></div>`).join('')}</div>`;
+  if (T.un.length) h += `<div class="nsec"><div class="nh"><b>في السحبة وليهم ساعات بس مش داخلين في أي تارجت</b></div>
+    ${T.un.map(([f, list]) => `<div class="nsub">${FAM_LBL[f]} (${list.length})</div>${list.map((x, k) => {
+      const opts = addTargets(x.by);
+      return `<div class="nrow"><div><b>${esc(x.name)}</b> <small style="color:#888">${fmt(x.hours)} س · ${x.riders} مندوب</small>
+        ${(x.near || []).filter(n => opts.some(o => o.id === n.id)).map(n => `<span class="cand" onclick="fixAdd('${n.id}', '${f}', ${k})"><i class="fas fa-link"></i> ضيفه لـ «${esc(n.name)}»</span>`).join('')}</div>
+        <div class="nact">${opts.length ? `<select onchange="if(this.value)fixAdd(this.value, '${f}', ${k})"><option value="">ضيفه لتارجت…</option>${opts.map(o => `<option value="${o.id}">${esc(o.name)}${o.zone ? ' (' + esc(o.zone) + ')' : ''}</option>`).join('')}</select>` : ''}</div></div>`; }).join('')}`).join('')}</div>`;
+  box.style.display = '';
+  box.innerHTML = `<details class="unm" id="namesDet" ${T.auto.length || T.miss.length || T.none.length ? 'open' : ''}><summary><i class="fas fa-spell-check"></i> مراجعة الأسماء (${T.n})</summary>${h}
+    <div class="explain" style="margin-top:10px"><i class="fas fa-circle-info"></i>هنا السيستم بيقارن أسماء التارجت بالأسماء اللي في السحبة. لو لقى اسم واحد بس قريب، بيربطه لوحده وبيحسبه، وإنت تدوس «تمام» عشان يتحفظ. ولو الاسم مش لاقيه، دوس على الاقتراح الصح أو «عدّل الاسم» واكتبه زي ما مكتوب في السحبة بالظبط. أي تعديل بيتحفظ في الشيت على طول، ولو للجهة دي حساب دخول بيتعدّل معاها.</div></details>`;
+}
+function openNames() { const d = $('namesDet'); if (d) d.open = true; }
+// التارجتات اللي ينفع نضيف لها الاسم ده (نفس طريقة الربط)
+function addTargets(by) {
+  const fam = { supervisor: ['supervisor', 'office'], office: ['supervisor', 'office'], zone: ['zone', 'followup'], followUp: ['followup'], hub: ['hub'] }[by] || [];
+  return tgtRows().filter(r => fam.includes(r.type) && (!(r.match && r.match.names || []).length || r.match.by === by))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'));
+}
+const rowById = id => tgtRows().find(r => String(r.id) === String(id));
+async function sendFix(items, msg) {
+  try {
+    const r = await AuthModule.call('POST', '/api/mt/fix', { items });
+    showToast(msg + (r.users ? ` — واتعدّل ${r.users} حساب دخول معاه` : ''));
+    await load(MONTH); openNames();
+  } catch (e) { showToast(e.message, 'error'); }
+}
+function fixLink(id) { const r = rowById(id); if (r) sendFix([{ id, action: 'link', by: r.match.by, values: r.match.names }], 'اتحفظ الربط'); }
+function fixAllAuto() { const items = namesTodo().auto.map(r => ({ id: r.id, action: 'link', by: r.match.by, values: r.match.names })); if (items.length) sendFix(items, `اتحفظ ${items.length} ربط`); }
+function fixRename(id, v) { const r = rowById(id); if (r) sendFix([{ id, action: 'rename', field: renField(r), value: v }], 'الاسم اتعدّل زي السحبة'); }
+function fixSug(id, k) {
+  const r = rowById(id); if (!r) return;
+  const x = (r.match.sug || []).sort((a, b) => a.taken - b.taken || b.score - a.score)[k]; if (!x) return;
+  const cur = r.match.by === x.by ? (r.match.names || []) : [];
+  sendFix([{ id, action: 'link', by: x.by, values: cur.concat([x.name]) }], `اتربط بـ «${x.name}»`);
+}
+function fixAdd(id, f, k) {
+  const r = rowById(id), x = ((VIEW.unmatched || {})[f] || []).filter(y => y.hours > 0)[k]; if (!r || !x) return;
+  const cur = r.match && r.match.by === x.by ? (r.match.names || []) : [];
+  sendFix([{ id, action: 'link', by: x.by, values: cur.concat([x.name]) }], `«${x.name}» اتضاف لـ «${r.name}»`);
+}
+function editName(id) {
+  const r = rowById(id), box = $('ne_' + id); if (!r || !box) return;
+  const f = renField(r), cur = f === 'zone' ? r.zone : r.name;
+  const sug = new Set([...(r.match.sug || []).map(x => x.name), ...(r.match.auto || []).map(x => x.to)]);
+  box.innerHTML = `<input id="ni_${id}" list="nl_${id}" value="${esc(cur)}" placeholder="اكتب الاسم زي السحبة"><datalist id="nl_${id}">${[...sug].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+    <button class="nb ok" onclick="saveName('${id}')"><i class="fas fa-floppy-disk"></i> حفظ</button><button class="nb" onclick="this.parentNode.innerHTML=''">إلغاء</button>
+    <small style="color:#888;display:block;margin-top:4px">${f === 'zone' ? 'ده اسم الزون في التارجت' : 'ده اسم التارجت'} — اكتبه زي ما هو مكتوب في السحبة</small>`;
+  $('ni_' + id).focus();
+}
+function saveName(id) {
+  const r = rowById(id), v = ($('ni_' + id).value || '').trim(); if (!r || !v) return showToast('اكتب الاسم', 'error');
+  sendFix([{ id, action: 'rename', field: renField(r), value: v }], 'الاسم اتعدّل');
+}
+
+/* ---------- أداء المناديب (من السحبة) ---------- */
+const RID = { month: '', data: null, q: '', sort: { k: 'hours', d: -1 }, shown: 10 };
+async function ridersData() {
+  if (RID.month === MONTH && RID.data) return RID.data;
+  const r = await AuthModule.call('GET', '/api/mt/riders', { month: MONTH });
+  const cols = r.cols || [];
+  RID.data = (r.rows || []).map(a => { const o = {}; cols.forEach((k, j) => { o[k] = a[j]; });
+    o.K = kpiOf({ m: o }); o.commit = o.K.commit; o.utr = o.K.utr; o.noShowR = o.K.noShow; o.lateR = o.K.late; o.acc = o.K.acc; return o; });
+  RID.month = MONTH; return RID.data;
+}
+const RCOLS = [['id', 'الإيدي'], ['name', 'الاسم'], ['supervisor', 'المشرف'], ['hub', 'المقر'], ['days', 'أيام'], ['hours', 'الساعات'], ['planned', 'المخطط'],
+  ['commit', 'الالتزام'], ['ordersDone', 'طلبات مكتملة'], ['utr', 'توصيلات/ساعة'], ['noShowR', 'الغياب'], ['lateR', 'التأخير'], ['acc', 'القبول']];
+function ridersTable(list, viewer) {
+  const S = RID.sort, q = RID.q.trim().toLowerCase();
+  let rs = list.filter(x => !q || `${x.id} ${x.name} ${x.supervisor} ${x.hub} ${x.followUp} ${x.zone}`.toLowerCase().includes(q));
+  rs.sort((a, b) => { const x = a[S.k], y = b[S.k]; return (typeof x === 'number' || typeof y === 'number' ? (n0(x) - n0(y)) : String(x || '').localeCompare(String(y || ''), 'ar')) * S.d; });
+  const show = rs.slice(0, RID.shown);
+  const nm = x => x.reg || x.name ? esc(x.name || '—') + (x.reg ? '' : ' <small style="color:#f59e0b">مش في إدارة طلبات</small>')
+    : (viewer ? '<span style="color:#666">بدون بيانات</span>' : `<a href="./couriers.html#add=${encodeURIComponent(x.id)}" style="color:#f59e0b;font-weight:800">بدون بيانات — سجّله</a>`);
+  return `<div class="tbl-wrap"><table class="t" id="ridTbl" data-pg="own">
+    <thead><tr>${RCOLS.map(([k, l]) => `<th data-k="${k}" style="cursor:pointer;${S.k === k ? 'color:var(--apache-yellow)' : ''}">${l}${S.k === k ? (S.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
+    <tbody>${show.map(x => `<tr><td><span class="num">${esc(x.id)}</span></td><td class="nm">${nm(x)}</td><td>${esc(x.supervisor || '—')}</td><td>${esc(x.hub || '—')}</td>
+      <td><span class="num">${fmt(x.days)}</span></td><td style="color:var(--apache-yellow);font-weight:900"><span class="num">${fmt(x.hours, 1)}</span></td><td><span class="num">${fmt(x.planned, 1)}</span></td>
+      <td>${pc(x.commit, .9, .75)}</td><td><span class="num">${fmt(x.ordersDone)}</span></td><td><span class="num">${x.utr == null ? '—' : x.utr.toFixed(2)}</span></td>
+      <td>${pc(x.noShowR, .05, .1, true)}</td><td>${pc(x.lateR, .1, .2, true)}</td><td>${pc(x.acc, .9, .8)}</td></tr>`).join('')
+      || `<tr><td colspan="${RCOLS.length}" style="padding:24px;color:#666">مفيش مناديب${q ? ' مطابقين للبحث' : ' في السحبة للشهر ده'}</td></tr>`}</tbody></table></div>
+    ${rs.length > show.length ? `<div style="text-align:center;margin-top:10px"><button class="btn btn-ghost btn-sm" onclick="RID.shown+=10;rerenderRiders()">إظهار المزيد (${fmt(Math.min(10, rs.length - show.length))} من ${fmt(rs.length - show.length)} باقيين)</button></div>` : ''}`;
+}
+let RID_VIEWER = false;
+function rerenderRiders() { if (RID_VIEWER) renderViewerRiders(); else renderRiders(); }
+async function renderRiders() {
+  RID_VIEWER = false;
+  $('sections').innerHTML = '<div class="card empty"><i class="fas fa-spinner fa-spin"></i>جاري تحميل أداء المناديب...</div>';
+  let list;
+  try { list = await ridersData(); } catch (e) { $('sections').innerHTML = `<div class="card empty">${esc(e.message)}</div>`; return; }
+  if (TAB !== 'riders') return;
+  const s = { h: 0, d: 0, unreg: 0, m: {} };
+  list.forEach(x => { s.h += n0(x.hours); s.d += n0(x.days); if (!x.reg) s.unreg++; ['planned', 'worked', 'shifts', 'noShow', 'excused', 'late', 'delivDone', 'notif', 'accepted', 'cancelled'].forEach(k => s.m[k] = (s.m[k] || 0) + n0(x[k])); });
+  const K = kpiOf({ m: s.m }), k = (l, v, sub, col) => `<div class="kpi"><div class="l">${l}</div><div class="v" style="${col ? 'color:' + col : ''}">${v}</div><div class="s">${sub || ''}</div></div>`;
+  $('kpis').innerHTML = k('مناديب اشتغلوا', fmt(list.filter(x => x.hours > 0).length), `من ${fmt(list.length)} ظهروا في السحبة`) +
+    k('إجمالي الساعات', fmt(s.h), (VIEW.basis === 'actual' ? 'فعلية' : 'مخططة'), 'var(--apache-yellow)') +
+    k('الالتزام', pc(K.commit, .9, .75), 'فعلي ÷ مخطط') + k('توصيلات/ساعة', K.utr == null ? '—' : K.utr.toFixed(2), fmt(K.deliv) + ' توصيلة') +
+    k('الغياب / التأخير', `${pc(K.noShow, .05, .1, true)} <small style="color:#666">/</small> ${pc(K.late, .1, .2, true)}`, 'القبول: ' + (K.acc == null ? '—' : Math.round(K.acc * 100) + '%')) +
+    k('من غير بيانات', fmt(s.unreg), s.unreg ? '<a href="./couriers.html#alerts" style="color:#f59e0b">سجّل بياناتهم في إدارة طلبات</a>' : 'كلهم متسجلين', s.unreg ? '#f59e0b' : 'var(--green)');
+  $('sections').innerHTML = `<div class="card"><div class="sec-h"><h3><span class="bar"></span><i class="fas fa-motorcycle" style="color:var(--apache-yellow)"></i> أداء المناديب — ${monthName(MONTH)}</h3>
+    <div class="toolbar no-print"><input id="ridQ" placeholder="بحث بالإيدي أو الاسم أو المشرف..." value="${esc(RID.q)}" style="background:#000;border:1px solid var(--apache-border);border-radius:10px;padding:7px 12px;color:#fff;font-family:inherit;min-width:220px">
+    <button class="btn btn-ghost btn-sm" onclick="exportRiders()"><i class="fas fa-file-excel"></i> إكسيل المناديب</button></div></div>
+    <div id="ridBox">${ridersTable(list)}</div>
+    <div class="explain"><i class="fas fa-circle-info"></i>كل مندوب ظهر في السحبة الشهر ده ومجموع أرقامه. لو مكتوب «بدون بيانات» يبقى مش متسجل في إدارة طلبات وساعاته مش داخلة على أي مشرف.</div></div>`;
+  bindRiders(list, false);
+}
+function bindRiders(list, viewer) {
+  const q = $('ridQ'); if (q) { let t; q.oninput = () => { clearTimeout(t); t = setTimeout(() => { RID.q = q.value; RID.shown = 10; $('ridBox').innerHTML = ridersTable(list, viewer); bindRiders(list, viewer); }, 200); }; }
+  const th = $('ridTbl'); if (th) th.querySelector('thead').onclick = e => { const x = e.target.closest('th[data-k]'); if (!x) return; const k = x.dataset.k;
+    RID.sort = RID.sort.k === k ? { k, d: -RID.sort.d } : { k, d: ['id', 'name', 'supervisor', 'hub'].includes(k) ? 1 : -1 }; $('ridBox').innerHTML = ridersTable(list, viewer); bindRiders(list, viewer); };
+}
+async function renderViewerRiders() {
+  RID_VIEWER = true;
+  const box = $('vRiders'); if (!box) return;
+  try {
+    const list = await ridersData();
+    box.innerHTML = `<div class="sec-h"><h3><span class="bar"></span><i class="fas fa-motorcycle" style="color:var(--apache-yellow)"></i> أداء مناديبك — ${monthName(MONTH)} (${fmt(list.length)})</h3>
+      <div class="toolbar no-print"><input id="ridQ" placeholder="بحث..." value="${esc(RID.q)}" style="background:#000;border:1px solid var(--apache-border);border-radius:10px;padding:7px 12px;color:#fff;font-family:inherit"></div></div>
+      <div id="ridBox">${ridersTable(list, true)}</div>
+      <div class="explain"><i class="fas fa-circle-info"></i>دول المناديب اللي ساعاتهم بتتحسب ليك بس. كل سطر = مندوب ومجموعه في الشهر. رتّب بأي عمود بالضغط عليه.</div>`;
+    bindRiders(list, true);
+  } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+async function exportRiders() {
+  try { await loadXlsx(); } catch (e) { return showToast(e.message, 'error'); }
+  const list = await ridersData(); if (!list.length) return showToast('مفيش بيانات', 'error');
+  const head = ['الإيدي', 'الاسم', 'في إدارة طلبات', 'المشرف', 'المقر', 'المتابعة', 'الزون', 'مدير المقر', 'المحافظة', 'أيام', 'الساعات', 'المخطط', 'الفعلي', 'الالتزام %', 'طلبات مكتملة', 'التوصيلات', 'توصيلات/ساعة', 'شيفتات غياب', 'الغياب %', 'التأخير %', 'القبول %', 'ساعات ضائعة'];
+  const aoa = [['أداء المناديب — ' + monthName(MONTH)], head].concat(list.map(x => [x.id, x.name, x.reg ? 'نعم' : 'لا', x.supervisor, x.hub, x.followUp, x.zone, x.areaManager, x.governorate, x.days, r1(x.hours), r1(x.planned), r1(x.worked), rp(x.commit), x.ordersDone, x.delivDone, x.utr == null ? '' : Math.round(x.utr * 100) / 100, x.noShow, rp(x.noShowR), rp(x.lateR), rp(x.acc), r1(x.lostH)]));
+  const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = head.map((h, i) => ({ wch: i === 1 ? 28 : 13 }));
+  XLSX.utils.book_append_sheet(wb, ws, 'أداء المناديب');
+  XLSX.writeFile(wb, `أداء المناديب ${MONTH}.xlsx`);
+}
+
+/* ---------- عرض المشاهد ---------- */
+function renderViewer() {
+  $('viewerArea').style.display = '';
+  const sc = VIEW.scope || {}, t = TY[sc.type] || {};
+  $('vHello').innerHTML = `أهلاً <b>${esc(ME.name || ME.username)}</b> — بتشوف أداء وتارجت ${esc(t.one || '')}: <b>${esc(sc.name === '*' ? 'فريق المتابعة كله' : String(sc.name || '').includes('|') ? (ME.name || sc.name) : sc.name || '')}</b> لشهر <b>${monthName(MONTH)}</b>`;
+  $('vBasis').innerHTML = basisHtml();
+  $('printTitle').textContent = 'تقرير التارجت — ' + (sc.name === '*' ? 'فريق المتابعة' : sc.name || '') + ' — ' + monthName(MONTH);
+  const rows = VIEW.rows || [];
+  // أكتر من صف (مكتب ليه كذا فرع / موظف متابعة ليه كذا زون): ملخص واحد فوق
+  let sum = '';
+  if (rows.length > 1) {
+    let tM = 0, h = 0, b = 0; rows.forEach(r => { const c = calc(r); tM += c.t1M; h += c.hours; b += c.bonus; });
+    const p = tM > 0 ? h / tM : null;
+    sum = `<div class="card" style="padding:14px 18px"><div class="sec-h"><h3><span class="bar"></span> الإجمالي (${rows.length} ${sc.type === 'followup' || sc.type === 'zone' ? 'زونات' : sc.type === 'office' ? 'فروع' : 'جهات'})</h3></div>
+      <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+        <div class="kpi"><div class="l">التارجت الأول (شهري)</div><div class="v">${fmt(tM)}</div><div class="s">ساعة</div></div>
+        <div class="kpi"><div class="l">المحقق</div><div class="v" style="color:var(--apache-yellow)">${fmt(h)}</div><div class="s">ساعة</div></div>
+        <div class="kpi"><div class="l">النسبة</div><div class="v" style="color:${progColor(p)}">${pctTxt(p)}</div><div class="s">المحقق ÷ التارجت</div></div>
+        <div class="kpi"><div class="l">البونص لحد دلوقتي</div><div class="v" style="color:#fb923c">${fmt(b)}</div><div class="s">جنيه</div></div></div>
+      <div class="explain"><i class="fas fa-circle-info"></i>ده مجموع كل اللي تحت. تحت كل واحد لوحده بالتفصيل.</div></div>`;
+  }
+  $('vCards').innerHTML = sum + (rows.length ? rows.map(r => `<div class="card">${detailHtml(r, true)}</div>`).join('')
+    : `<div class="card empty"><i class="fas fa-bullseye"></i>لسه مفيش بيانات ليك في شهر ${monthName(MONTH)}.<br>اختار شهر تاني من فوق، أو كلّم الإدارة.</div>`)
+    + underHtml()
+    + '<div class="card" id="vRiders"><div class="empty"><i class="fas fa-spinner fa-spin"></i>جاري تحميل أداء المناديب...</div></div>';
+  renderViewerRiders();
+}
+
+// v14: اللي تحت الحساب (زي موظف المتابعة: زوناته ومكاتبها ومشرفينها) — كل جهة مناديبها اللي تحتك بس
+function underHtml() {
+  const U = (VIEW.under || []).map(r => r.partial ? { ...r, noTarget: true } : r);
+  if (!U.length) return '';
+  U.forEach(r => { if (!(VIEW.rows || []).some(x => String(x.id) === String(r.id))) (VIEW._extra || (VIEW._extra = [])).push(r); });
+  const order = ['hub', 'areaManager', 'zone', 'office', 'supervisor'];
+  const parts = order.map(k => [TY[k], U.filter(r => r.type === k)]).filter(x => x[0] && x[1].length).map(([t, rows]) => sectionHtml(t, rows));
+  const anyPart = U.some(r => r.partial);
+  return parts.join('') + (anyPart ? '<div class="explain" style="margin:-8px 0 16px"><i class="fas fa-circle-info"></i>«جزء منه بس تحتك» = الجهة دي ماسكة زونات تانية مش تحتك، فبنعرض ساعات ومناديب الزونات بتاعتك بس، والتارجت مش بيتقارن عشان هو للجهة كلها.</div>' : '');
+}
+/* ---------- التفاصيل (تقرير جهة) ---------- */
+function ringSvg(p) {
+  const r = 50, C = 2 * Math.PI * r, v = p == null ? 0 : Math.min(1, p);
+  return `<div class="ring"><svg viewBox="0 0 118 118" width="118" height="118"><circle cx="59" cy="59" r="${r}" fill="none" stroke="#1f1f1f" stroke-width="11"/>
+    <circle cx="59" cy="59" r="${r}" fill="none" stroke="${progColor(p)}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - v)}"/></svg>
+    <div class="c"><b style="color:${progColor(p)}">${pctTxt(p)}</b><span>من التارجت الأول</span></div></div>`;
+}
+function chartSvg(r, c) {
+  const dates = VIEW.dates || [];
+  if (!dates.length) return '<div class="empty" style="padding:20px">لسه مفيش سحبة للشهر ده</div>';
+  const W = 900, H = 230, P = { l: 40, r: 10, t: 14, b: 26 };
+  const vals = dates.map(d => n0(c.a.daily && c.a.daily[d]));
+  const max = Math.max(1, ...vals, c.t1D, c.t2D) * 1.1;
+  const bw = (W - P.l - P.r) / dates.length, y = v => P.t + (H - P.t - P.b) * (1 - v / max);
+  let g = '';
+  [0, .25, .5, .75, 1].forEach(f => { const v = max * f; g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#1c1c1c"/><text x="${P.l - 6}" y="${y(v) + 4}" fill="#666" font-size="10" text-anchor="end">${fmt(v)}</text>`; });
+  dates.forEach((d, i) => {
+    const v = vals[i], x = P.l + i * bw + bw * 0.15, w = bw * 0.7;
+    const col = c.t1D > 0 ? (v >= c.t2D && c.t2D > 0 ? '#fb923c' : v >= c.t1D ? '#10b981' : v >= c.t1D * 0.85 ? '#FFC72C' : '#FF1A1A') : '#FFC72C';
+    g += `<rect x="${x}" y="${y(v)}" width="${w}" height="${Math.max(0, H - P.b - y(v))}" rx="3" fill="${col}" opacity=".85"><title>${dayLbl(d)}: ${fmt(v, 1)} ساعة</title></rect>`;
+    if (dates.length <= 31 && (dates.length <= 16 || i % 2 === 0)) g += `<text x="${x + w / 2}" y="${H - 8}" fill="#777" font-size="10" text-anchor="middle">${dayLbl(d)}</text>`;
+  });
+  if (c.t1D > 0) g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(c.t1D)}" y2="${y(c.t1D)}" stroke="#FFC72C" stroke-dasharray="6 4" stroke-width="1.6"/>`;
+  if (c.t2D > 0) g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(c.t2D)}" y2="${y(c.t2D)}" stroke="#fb923c" stroke-dasharray="6 4" stroke-width="1.6"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="الساعات اليومية">${g}</svg>
+    <div class="legend"><span><i style="background:#FFC72C"></i>التارجت الأول اليومي (${fmt(c.t1D, 1)})</span>${c.t2D ? `<span><i style="background:#fb923c"></i>التارجت التاني اليومي (${fmt(c.t2D, 1)})</span>` : ''}<span>الأعمدة = الساعات المحققة كل يوم</span></div>
+    <div class="explain"><i class="fas fa-circle-info"></i>كل عمود = يوم. أخضر = حقق تارجت اليوم، أصفر = قريب، أحمر = أقل بكتير. الخط المتقطع = المطلوب كل يوم.</div>`;
+}
+function perfDetailHtml(r, c, t) {
+  const k = (l, v, s, col) => `<div class="kpi"><div class="l">${l}</div><div class="v" style="${col ? 'color:' + col : ''}">${v}</div><div class="s">${s || ''}</div></div>`;
+  const tier = (cls, title, U, B) => { const got = c.utr != null && c.utr >= U; return `<div class="tc ${cls} ${got ? 'got' : ''}"><b>${title}</b> ${got ? '<span class="st t1"><i class="fas fa-check"></i> اتحقق</span>' : ''}<br>
+    UTR مطلوب: <b>${utrTxt(U)}</b> توصيلة/ساعة<br>البونص: <b>${fmt(B)}</b> ج<br>${got ? 'مبروك 🎉' : `ناقص <b>${utrTxt(Math.max(0, U - n0(c.utr)))}</b> توصيلة في الساعة`}</div>`; };
+  return `<div class="d-head">${ringSvg(c.pct1).replace('من التارجت الأول', 'من الـ UTR المطلوب')}
+      <div style="flex:1;min-width:220px"><h4 style="font-size:1.1rem;font-weight:900"><i class="fas ${t.ic}" style="color:var(--apache-yellow)"></i> ${esc(r.name)}</h4>
+        <div style="font-size:.75rem;color:#999;margin-top:6px;line-height:1.8">${esc(t.one)} — الشركة كلها — ${monthName(MONTH)}<br>${stHtml(c)}</div></div>
+      <div class="d-kpis">${k('UTR المحقق', utrTxt(c.utr), 'توصيلة في الساعة', 'var(--apache-yellow)')}${k('التوصيلات المكتملة', fmt(c.deliv), 'من أول الشهر')}${k('ساعات الشغل', fmt(c.worked), 'ساعة فعلية')}${k('المناديب', fmt(c.a.riders), 'اشتغلوا الشهر ده')}</div></div>
+    <div class="explain"><i class="fas fa-circle-info"></i>الـ UTR = كام أوردر المندوب بيوصّله في الساعة في المتوسط على الشركة كلها. الدايرة = وصلنا لكام % من المطلوب. لو الرقم وصل للمطلوب البونص بيتحسب.</div>
+    <div class="tiers">${c.t1D ? tier('t1', 'التارجت الأول', c.t1D, r.bonus1) : ''}${c.t2D ? tier('t2', 'التارجت التاني', c.t2D, r.bonus2) : ''}</div>`;
+}
+function detailHtml(r, inline) {
+  const c = calc(r), t = TY[r.type] || {};
+  if (c.perf) return perfDetailHtml(r, c, t);
+  const k = (l, v, s, col) => `<div class="kpi"><div class="l">${l}</div><div class="v" style="${col ? 'color:' + col : ''}">${v}</div><div class="s">${s || ''}</div></div>`;
+  const tc = (cls, title, D, M, B, got, rem, need, OD, OM, remO, needO) => `<div class="tc ${cls} ${got ? 'got' : ''}"><b>${title}</b> ${got ? '<span class="st t1"><i class="fas fa-check"></i> اتحقق</span>' : ''}<br>
+    ${fmt(D, 1)} ساعة يومياً — <b>${fmt(M)}</b> ساعة في الشهر<br>${OM > 0 ? `${fmt(OD, 1)} أوردر يومياً — <b>${fmt(OM)}</b> أوردر في الشهر<br>` : ''}البونص: <b>${fmt(B)}</b> ج<br>
+    ${got ? 'مبروك 🎉' : `فاضل <b>${fmt(rem)}</b> ساعة${c.daysLeft ? ` = <b>${fmt(need, 1)}</b> ساعة في اليوم في الـ ${c.daysLeft} يوم الباقيين` : ''}${OM > 0 ? `<br>وفاضل <b>${fmt(remO)}</b> أوردر${c.daysLeft ? ` = <b>${fmt(needO, 1)}</b> أوردر في اليوم` : ''}` : ''}`}</div>`;
+  const dates = VIEW.dates || [];
+  const rows = dates.map(d => { const v = n0(c.a.daily && c.a.daily[d]), rd = n0(c.a.ridersDaily && c.a.ridersDaily[d]); const df = v - c.t1D;
+    return `<tr><td>${dayLbl(d)}</td><td><span class="num">${fmt(rd)}</span></td><td><span class="num">${fmt(v, 1)}</span></td><td><span class="num">${fmt(c.t1D, 1)}</span></td>
+      <td style="color:${df >= 0 ? 'var(--green)' : 'var(--apache-red-light)'}"><span class="num">${df >= 0 ? '+' : ''}${fmt(df, 1)}</span></td><td><span class="num">${c.t1D ? pctTxt(v / c.t1D) : '—'}</span></td></tr>`; }).join('');
+  const linkTxt = linksOf(r);
+  return `<div class="d-head">${ringSvg(c.pct1)}
+      <div style="flex:1;min-width:220px"><h4 style="font-size:1.1rem;font-weight:900"><i class="fas ${t.ic || 'fa-bullseye'}" style="color:var(--apache-yellow)"></i> ${esc(r.name)}</h4>
+        <div style="font-size:.75rem;color:#999;margin-top:6px;line-height:1.8">${esc(t.one || '')}${r.hub ? ' — مقر ' + esc(r.hub) : ''}${r.zone ? ' — زون ' + esc(r.zone) : ''} — ${monthName(MONTH)}<br>
+        ${stHtml(c)} ${inline ? '' : `<span style="color:#666">الربط: ${esc(linkTxt)}</span>`}</div></div>
+      <div class="d-kpis">
+        ${k('المحقق', fmt(c.hours, 1), 'ساعة', 'var(--apache-yellow)')}
+        ${k('متوسط يومي', fmt(c.a.avgDaily, 1), 'ساعة في اليوم')}
+        ${k('المناديب', fmt(c.a.avgRiders, 1), 'متوسط يومي — ' + fmt(c.a.riders) + ' اشتغلوا')}
+        ${k('التوقع آخر الشهر', fmt(c.projected), 'بنفس المعدل')}
+        ${(() => { const K = kpiOf(c.a); return k('الالتزام', pc(K.commit, .9, .75), 'فعلي ÷ مخطط') + k('توصيلات/ساعة', K.utr == null ? '—' : K.utr.toFixed(2), fmt(K.deliv) + ' توصيلة') + k('الغياب', pc(K.noShow, .05, .1, true), 'من الشيفتات') + k('التأخير', pc(K.late, .1, .2, true), 'القبول: ' + (K.acc == null ? '—' : Math.round(K.acc * 100) + '%')); })()}
+      </div></div>
+    <div class="explain"><i class="fas fa-circle-info"></i>الدايرة = حققت كام % من التارجت الأول. <b>الالتزام</b> = اشتغلوا كام من الساعات اللي حجزوها · <b>توصيلات/ساعة</b> = كام أوردر اتوصّل في الساعة · <b>الغياب</b> = شيفتات محجوزة ومنزلوهاش · <b>التأخير</b> = شيفتات بدأوها متأخر.</div>
+    <div class="tiers">${c.t1M ? tc('t1', 'التارجت الأول', c.t1D, c.t1M, r.bonus1, c.st === 't1' || c.st === 't2', c.rem1, c.need1, c.o1D, c.o1M, c.remO1, c.needO1) : ''}${c.t2M ? tc('t2', 'التارجت التاني', c.t2D, c.t2M, r.bonus2, c.st === 't2', c.rem2, c.need2, c.o2D, c.o2M, c.remO2, c.needO2) : ''}</div>
+    <div class="chart">${chartSvg(r, c)}</div>
+    ${dates.length ? `<details ${inline ? '' : 'open'}><summary style="cursor:pointer;font-size:.8rem;font-weight:800;color:#ccc;margin:6px 0">الأيام بالتفصيل</summary>
+      <div class="tbl-wrap" style="max-height:${inline ? '320px' : '40vh'};overflow:auto"><table class="t" style="min-width:520px">
+      <thead><tr><th>اليوم</th><th>المناديب</th><th>الساعات المحققة</th><th>التارجت اليومي</th><th>الفرق</th><th>النسبة</th></tr></thead><tbody>${rows}</tbody></table></div></details>` : ''}`;
+}
+function openDetail(id) {
+  const r = (VIEW.rows || []).concat(VIEW._extra || []).find(x => String(x.id) === String(id)); if (!r) return;
+  $('detailBox').innerHTML = detailHtml(r, false) + `<div class="modal-actions">
+    <button class="btn btn-ghost" onclick="exportExcel('${esc(r.id)}')"><i class="fas fa-file-excel"></i> إكسيل</button>
+    <button class="btn btn-ghost" onclick="document.body.classList.add('print-modal');window.print();document.body.classList.remove('print-modal')"><i class="fas fa-print"></i> طباعة</button>
+    ${EDITOR ? `<a class="btn btn-ghost" href="./month-targets.html"><i class="fas fa-bullseye"></i> تعديل التارجت</a>` : ''}
+    <button class="btn btn-primary" onclick="closeModals()">إغلاق</button></div>`;
+  $('detailModal').classList.add('show');
+}
+function printPage() { closeModals(); window.print(); }
+
+
+/* ---------- Excel ---------- */
+const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+function loadXlsx() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = XLSX_URL; s.onload = res; s.onerror = () => rej(new Error('تعذر تحميل مكتبة Excel (محتاجة إنترنت)')); document.head.append(s); });
+}
+const nE = v => v === '' || v == null ? '' : n0(v);
+const r1 = v => Math.round(n0(v) * 10) / 10, rp = p => p == null ? '' : Math.round(p * 1000) / 10;
+async function exportExcel(onlyId) {
+  try { await loadXlsx(); } catch (e) { return showToast(e.message, 'error'); }
+  const rows = (VIEW.rows || []).filter(r => !onlyId || String(r.id) === String(onlyId));
+  if (!rows.length) return showToast('مفيش بيانات للتصدير', 'error');
+  const wb = XLSX.utils.book_new(); wb.Workbook = { Views: [{ RTL: true }] };
+  const dates = VIEW.dates || [];
+  const info = [['الأداء مقابل التارجت الشهري — ' + monthName(MONTH)], ['أيام السحبة في الشهر', dates.length, dates.length ? 'من ' + dates[0] + ' لـ ' + dates[dates.length - 1] : ''],
+    ['المحقق', 'ساعات العمل الفعلية'], ['تاريخ التصدير', new Date().toLocaleString('en-GB')], []];
+  // ملخص
+  const sum = [...info, ['النوع', 'عدد الجهات', 'التارجت الأول الشهري', 'التارجت التاني الشهري', 'المحقق', 'نسبة الإنجاز %', 'التوقع آخر الشهر', 'حققوا الأول', 'حققوا التاني', 'البونص المستحق حالياً']];
+  TYPES.forEach(t => { const rs = rows.filter(r => r.type === t.k); if (!rs.length || t.k === 'perf') return;
+    let a = 0, b = 0, h = 0, p = 0, g1 = 0, g2 = 0, bo = 0; rs.forEach(r => { const c = calc(r); a += c.t1M; b += c.t2M; h += c.hours; p += c.projected; bo += c.bonus; if (c.st === 't1') g1++; if (c.st === 't2') g2++; });
+    sum.push([t.l, rs.length, r1(a), r1(b), r1(h), a ? rp(h / a) : '', r1(p), g1, g2, bo]); });
+  const ws0 = XLSX.utils.aoa_to_sheet(sum); ws0['!cols'] = [{ wch: 22 }, ...Array(9).fill({ wch: 16 })];
+  XLSX.utils.book_append_sheet(wb, ws0, 'ملخص');
+  // شيت لكل نوع (نفس شكل شيتاتكم + المحقق)
+  TYPES.forEach(t => {
+    const rs = rows.filter(r => r.type === t.k); if (!rs.length) return;
+    const fu = t.k === 'followup';
+    const head = ['المقرات', t.nameL, ...(fu ? ['زونات'] : []), 'عدد المناديب (إدارة طلبات)',
+      'تارجت 1 يومي', 'تارجت 1 شهري', 'بونص 1', 'تارجت 2 يومي', 'تارجت 2 شهري', 'بونص 2',
+      'الساعات المحققة', 'متوسط الساعات يومي', 'متوسط المناديب يومي', 'المناديب اللي اشتغلوا', 'المطلوب لحد آخر سحبة', 'نسبة تارجت 1 %', 'نسبة تارجت 2 %',
+      'نسبة اليوم بيوم %', 'التوقع آخر الشهر', 'فاضل لتارجت 1', 'المطلوب يومياً لتارجت 1', 'الحالة', 'البونص المستحق حالياً',
+      'الالتزام %', 'توصيلات/ساعة', 'التوصيلات', 'الغياب %', 'التأخير %', 'القبول %', 'الربط', 'ملاحظات'];
+    const aoa = [[`أداء ${t.l} — ${monthName(MONTH)}`], head];
+    rs.forEach(r => { const c = calc(r);
+      aoa.push([r.hub || '', r.name, ...(fu ? [r.zone || ''] : []), nE(r.couriers),
+        r1(c.t1D), r1(c.t1M), nE(r.bonus1), c.t2M ? r1(c.t2D) : '', c.t2M ? r1(c.t2M) : '', c.t2M ? nE(r.bonus2) : '',
+        r1(c.hours), r1(c.a.avgDaily), r1(c.a.avgRiders), n0(c.a.riders), r1(c.due), rp(c.pct1), rp(c.pct2), rp(c.pace), r1(c.projected), r1(c.rem1), r1(c.need1), c.stL, c.bonus,
+        ...(K => [rp(K.commit), K.utr == null ? '' : Math.round(K.utr * 100) / 100, K.deliv, rp(K.noShow), rp(K.late), rp(K.acc)])(kpiOf(c.a)),
+        linksOf(r), r.note || '']); });
+    const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = head.map((h, i) => ({ wch: i === 1 ? 30 : 14 }));
+    ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 6 } }];
+    XLSX.utils.book_append_sheet(wb, ws, ('أداء ' + t.l).slice(0, 31));
+  });
+  // الساعات اليومية
+  if (dates.length) {
+    const aoa = [['النوع', 'الاسم', 'المقر', 'التارجت اليومي 1', ...dates, 'الإجمالي']];
+    rows.forEach(r => { const c = calc(r); aoa.push([TY[r.type].one, r.name + (r.zone ? ' — ' + r.zone : ''), r.hub || '', r1(c.t1D), ...dates.map(d => r1(c.a.daily && c.a.daily[d])), r1(c.hours)]); });
+    const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 10 }, { wch: 30 }, { wch: 14 }, { wch: 12 }, ...dates.map(() => ({ wch: 8 })), { wch: 12 }];
+    XLSX.utils.book_append_sheet(wb, ws, 'الساعات اليومية');
+    const aoa2 = [['النوع', 'الاسم', 'المقر', ...dates, 'المتوسط']];
+    rows.forEach(r => { const c = calc(r); aoa2.push([TY[r.type].one, r.name + (r.zone ? ' — ' + r.zone : ''), r.hub || '', ...dates.map(d => n0(c.a.ridersDaily && c.a.ridersDaily[d])), r1(c.a.avgRiders)]); });
+    const ws2 = XLSX.utils.aoa_to_sheet(aoa2); ws2['!cols'] = [{ wch: 10 }, { wch: 30 }, { wch: 14 }, ...dates.map(() => ({ wch: 7 })), { wch: 10 }];
+    XLSX.utils.book_append_sheet(wb, ws2, 'عدد المناديب اليومي');
+  }
+  const nm = onlyId ? rows[0].name.replace(/[\\/:*?"<>|]+/g, ' ').trim() + ' - ' : '';
+  XLSX.writeFile(wb, `الأداء ${nm}${MONTH}.xlsx`);
+}
+
+/* استيراد بنفس شكل شيتات التارجت */
+</script>
+</body>
+</html>

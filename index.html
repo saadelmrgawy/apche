@@ -585,7 +585,7 @@ async function saveNewPassword() {
   showToast('تم تغيير كلمة المرور بنجاح! جاري تحويلك...', 'success');
   setTimeout(() => {
     closeForgot();
-    goTo('./dashboard.html');
+    goTo('./systems.html');
   }, 1500);
 }
 
@@ -595,6 +595,8 @@ document.getElementById('forgotModal').addEventListener('click', function(e) {
 
 let countdownTimer = null;
 function startRedirect() {
+  // v39: بعد الدخول على طول صفحة الترحيب واختيار النظام (ولو الحساب ليه نظام واحد بيدخله على طول)
+  window.location.href = './systems.html'; return;
   const lu = AuthModule.lastUser();
   if (lu && (lu.role === 'viewer' || lu.role === 'custom' || lu.role === 'recruit')) { goTo(AuthModule.homeFor(lu)); return; }
   const overlay = document.getElementById('redirectScreen');
@@ -626,6 +628,7 @@ function startRedirect() {
 
 function goTo(url) {
   if(countdownTimer) clearInterval(countdownTimer);
+  if (/dashboard\.html$/.test(url)) url = './systems.html';   // v39: صفحة اختيار النظام
   // المشاهد (مشرف/مكتب/مقر/متابعة) بيروح على صفحة التارجت بتاعه بس
   const u = AuthModule.lastUser();
   if (u && (u.role === 'viewer' || u.role === 'custom' || u.role === 'recruit') && /dashboard\.html$/.test(url)) url = AuthModule.homeFor(u);

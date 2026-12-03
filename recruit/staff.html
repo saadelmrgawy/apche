@@ -97,19 +97,33 @@ function editStaff(id) {
   const s = id ? STAFF.find(x => x.id === id) : { type: TAB, name: '', phone: '', shift: 'نهاري', hubs: [] };
   const hubs = RC.B.org.hubs.map(h => h.name);
   const m = modal(`<h4><i class="fas fa-user-pen" style="color:var(--apache-yellow)"></i> ${id ? 'تعديل' : 'إضافة'} — ${esc(T_LBL[s.type].split(' (')[0])}</h4>
+    <div class="rc-f full" style="margin-bottom:10px"><label><i class="fas fa-people-group"></i> اختار من موظفين الموارد البشرية</label><select id="sHr" class="rc-in"><option value="">— جاري التحميل... —</option></select>
+      <p class="rc-hint" id="sHrHint" style="margin-top:4px">لو اخترته من الموارد البشرية، الاسم والتليفون بيتحدّثوا هنا لوحدهم أول ما يتعدّلوا هناك (من غير تكرار).</p></div>
     <div class="rc-grid"><div class="rc-f"><label>الاسم</label><input id="sName" class="rc-in" value="${esc(s.name)}"></div>
     <div class="rc-f"><label>التليفون (اختياري)</label><input id="sPhone" class="rc-in" dir="ltr" value="${esc(s.phone || '')}"></div>
     ${s.type === 'mk' ? `<div class="rc-f"><label>الوردية</label><select id="sShift" class="rc-in"><option${s.shift !== 'ليلي' ? ' selected' : ''}>نهاري</option><option${s.shift === 'ليلي' ? ' selected' : ''}>ليلي</option></select></div>` : ''}
     ${s.type === 'prep' ? `<div class="rc-f full"><label>المقرات اللي ماسكها</label><div class="rc-cbs" id="sHubs">${hubs.map(h => `<label class="rc-cb"><input type="checkbox" value="${esc(h)}"${(s.hubs || []).includes(h) ? ' checked' : ''}> ${esc(h)}</label>`).join('') || '<span class="rc-hint">مفيش مقرات متسجلة في إدارة طلبات</span>'}</div></div>` : ''}
     </div>${id ? '<p class="rc-hint" style="margin-top:10px">تغيير الاسم بيتغيّر في كل حتة: الحساب والمرشحين والتارجت.</p>' : ''}
     <div class="modal-actions"><button class="btn btn-ghost" data-x>إلغاء</button><button class="btn btn-primary" id="sSave"><i class="fas fa-check"></i> حفظ</button></div>`);
+  hrPick(m.querySelector('#sHr'), s.hrId || '', s.type, p => { if (p) { m.querySelector('#sName').value = p.name; if (p.phone) m.querySelector('#sPhone').value = p.phone; } });
   m.querySelector('#sSave').onclick = () => busy(m.querySelector('#sSave'), async () => {
-    const o = { ...s, name: m.querySelector('#sName').value.trim(), phone: m.querySelector('#sPhone').value.trim() };
+    const o = { ...s, name: m.querySelector('#sName').value.trim(), phone: m.querySelector('#sPhone').value.trim(), hrId: m.querySelector('#sHr').value || '' };
+    if (!o.hrId) delete o.hrId;
     if (s.type === 'mk') o.shift = m.querySelector('#sShift').value;
     if (s.type === 'prep') o.hubs = [...m.querySelectorAll('#sHubs input:checked')].map(x => x.value);
     const list = id ? STAFF.map(x => x.id === id ? o : x) : STAFF.concat([o]);
     await save(list); m.remove(); toast('اتحفظ');
   }).catch(() => {});
+}
+// v39: موظفين الموارد البشرية هم المصدر (مسوّقين / تحضير / تواصل / مسؤول تسويق)
+let HRP = null;
+async function hrPick(sel, cur, type, onPick) {
+  if (!HRP) { try { HRP = (await api('POST', '/api/hr/people', {})).people || []; } catch (e) { HRP = []; } }
+  const used = new Set(STAFF.filter(x => x.hrId && x.hrId !== cur).map(x => x.hrId));
+  const list = HRP.filter(p => (!p.left || p.hid === cur) && !used.has(p.hid)).sort((a, b) => (b.kind === 'mk') - (a.kind === 'mk') || a.name.localeCompare(b.name, 'ar'));
+  sel.innerHTML = '<option value="">— مش مربوط (اكتب الاسم بإيدك) —</option>' + list.map(p => `<option value="${esc(p.hid)}"${p.hid === cur ? ' selected' : ''}>${esc(p.name)}${p.title ? ' — ' + esc(p.title) : ''}</option>`).join('');
+  if (!HRP.length) sel.innerHTML = '<option value="">— مفيش موظفين في الموارد البشرية لسه —</option>';
+  sel.onchange = () => onPick(HRP.find(p => p.hid === sel.value) || null);
 }
 async function delStaff(id) {
   const s = STAFF.find(x => x.id === id);

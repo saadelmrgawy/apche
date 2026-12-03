@@ -514,7 +514,7 @@ html.is-viewer .nav-item:not(.v-ok),html.is-viewer .nav-label{display:none}
         <input type="radio" name="role" id="r4" value="custom" onchange="roleChanged()"><label for="r4"><i class="fas fa-sliders"></i> مخصص</label></div></div>
     <div class="scope-box" id="permsBox" style="display:none">
       <div class="field" style="margin-bottom:6px"><label>يقدر يعمل إيه في كل قسم؟</label>
-        <div class="pg-quick"><button type="button" onclick="permPreset('store')"><i class="fas fa-boxes-stacked"></i> موظف مخازن (العهدة + المحافظ)</button><button type="button" onclick="permPreset('viewall')"><i class="fas fa-eye"></i> عرض كل حاجة</button><button type="button" onclick="permPreset('none')">مسح الكل</button></div>
+        <div class="pg-quick"><button type="button" onclick="permPreset('store')"><i class="fas fa-boxes-stacked"></i> موظف مخازن (العهدة + المحافظ)</button><button type="button" onclick="permPreset('viewall')"><i class="fas fa-eye"></i> عرض كل حاجة (التشغيل)</button><button type="button" onclick="permPreset('hr')"><i class="fas fa-people-group"></i> موظف موارد بشرية</button><button type="button" onclick="permPreset('hrall')"><i class="fas fa-user-lock"></i> موارد بشرية + النظام الثاني</button><button type="button" onclick="permPreset('none')">مسح الكل</button></div>
         <div class="perms-grid" id="permsGrid"></div></div>
       <div class="hint">«عرض» = يشوف بس. «تعديل» = يشوف ويضيف ويعدّل. الأقسام اللي «مش مسموح» مش هتظهرله خالص. إدارة المستخدمين للمدير بس دايماً. ده متأمّن من السيرفر نفسه.</div>
     </div>
@@ -949,16 +949,21 @@ const RC_SUB_L = { rcMgr: 'مسؤول التسويق', rcMk: 'مسوّق', rcPre
 /* v37: صلاحيات مخصصة لكل قسم */
 const PERM_LIST = [['dashboard', 'لوحة التحكم', 'fa-gauge-high'], ['couriers', 'إدارة طلبات', 'fa-motorcycle'], ['shifts', 'سحبة طلبات', 'fa-file-arrow-up'],
   ['performance', 'الأداء', 'fa-chart-line'], ['targets', 'التارجت الشهري', 'fa-bullseye'], ['bookings', 'إدارة الحجوزات', 'fa-calendar-check'],
-  ['custody', 'العهدة والمخزن', 'fa-boxes-stacked'], ['wallets', 'المحافظ الإلكترونية', 'fa-wallet']];
+  ['custody', 'العهدة والمخزن', 'fa-boxes-stacked'], ['wallets', 'المحافظ الإلكترونية', 'fa-wallet'],
+  // v39: نظام الموارد البشرية
+  ['hrEmp', 'الموارد البشرية: الموظفين', 'fa-users'], ['hrPay', 'الموارد البشرية: المرتبات والحضور', 'fa-money-check-dollar'], ['hrExp', 'الموارد البشرية: المصروفات', 'fa-receipt'],
+  ['hrDoc', 'الموارد البشرية: التقارير والعقود', 'fa-file-signature'], ['hrPol', 'الموارد البشرية: اللوائح والسياسات', 'fa-scale-balanced'],
+  ['hrB', 'الموارد البشرية: النظام الثاني (غير المؤمَّن عليهم)', 'fa-user-lock']];
+const HR_KEYS = ['hrEmp', 'hrPay', 'hrExp', 'hrDoc', 'hrPol'];
 const PERM_LV = { v: 'عرض', e: 'تعديل' };
 function buildPermsGrid(p) {
   p = p || {};
-  $('permsGrid').innerHTML = PERM_LIST.map(([k, n, ic]) => `<div class="pg-row"><div class="pg-n"><i class="fas ${ic}"></i>${n}</div><div class="pg-opts">
+  $('permsGrid').innerHTML = PERM_LIST.map(([k, n, ic]) => (k === 'dashboard' ? '<div class="pg-sec" style="font-size:.72rem;font-weight:900;color:#FFC72C;margin:2px 2px 0">إدارة تشغيل طلبات</div>' : k === 'hrEmp' ? '<div class="pg-sec" style="font-size:.72rem;font-weight:900;color:#c4a5ff;margin:8px 2px 0">الموارد البشرية</div>' : '') + `<div class="pg-row"><div class="pg-n"><i class="fas ${ic}"></i>${n}</div><div class="pg-opts">
     ${[['', 'مش مسموح', 'p0'], ['v', 'عرض', 'pv'], ['e', 'تعديل', 'pe']].map(([v, l, c]) => `<input type="radio" name="pm_${k}" id="pm_${k}_${v || 'n'}" value="${v}" ${(p[k] || '') === v ? 'checked' : ''}><label class="${c}" for="pm_${k}_${v || 'n'}">${l}</label>`).join('')}
   </div></div>`).join('');
 }
 function readPerms() { const o = {}; PERM_LIST.forEach(([k]) => { const r = document.querySelector(`input[name=pm_${k}]:checked`); if (r && r.value) o[k] = r.value; }); return o; }
-function permPreset(t) { buildPermsGrid(t === 'store' ? { custody: 'e', wallets: 'e' } : t === 'viewall' ? Object.fromEntries(PERM_LIST.map(([k]) => [k, 'v'])) : {}); }
+function permPreset(t) { buildPermsGrid(t === 'store' ? { custody: 'e', wallets: 'e' } : t === 'viewall' ? Object.fromEntries(PERM_LIST.filter(([k]) => !/^hr/.test(k)).map(([k]) => [k, 'v'])) : t === 'hr' ? Object.fromEntries(HR_KEYS.map(k => [k, 'e'])) : t === 'hrall' ? Object.fromEntries(HR_KEYS.concat(['hrB']).map(k => [k, 'e'])) : {}); }
 const permsText = u => PERM_LIST.filter(([k]) => u.perms && u.perms[k]).map(([k, n]) => `${esc(n)}: <b>${PERM_LV[u.perms[k]]}</b>`).join(' · ') || 'مفيش أقسام';
 async function loadUsers() {
   try {

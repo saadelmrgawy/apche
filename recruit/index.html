@@ -570,6 +570,7 @@ function rcHome(u) {
   return '';
 }
 function startRedirect() {
+  window.location.href = '../systems.html'; return;   // v39: صفحة الترحيب واختيار النظام
   const u = AuthModule.lastUser(), h = rcHome(u);
   if (h) { location.href = h; return; }
   const m = document.getElementById('attemptsMsg');

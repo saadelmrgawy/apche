@@ -1839,6 +1839,20 @@ let oqt; $('oq').addEventListener('input', () => { clearTimeout(oqt); oqt = setT
 
 /* ---- إضافة / تعديل جهة ---- */
 let orgChips = [];
+/* v39: موظفين الموارد البشرية هم المصدر لفريق المتابعة ومسؤولين التشغيل والأداء — بيتربطوا بيهم بدل ما يتكتبوا تاني */
+const HR_T = ['followup', 'ops', 'perf'];
+let HRP = null, orgHrId = '';
+async function hrPickOrg(t, r) {
+  const box = document.createElement('div'); box.className = 'field'; box.style.gridColumn = '1/-1';
+  box.innerHTML = '<label><i class="fas fa-people-group"></i> اختار من موظفين الموارد البشرية</label><select class="inp" id="o_hr"><option value="">— جاري التحميل... —</option></select><div style="font-size:.68rem;color:#888;margin-top:4px">لو اخترته من الموارد البشرية، الاسم والتليفون بيتحدّثوا هنا لوحدهم أول ما يتعدّلوا هناك (من غير تكرار).</div>';
+  $('orgFields').prepend(box);
+  if (!HRP) { try { HRP = (await AuthModule.call('POST', '/api/hr/people', {})).people || []; } catch (e) { HRP = []; } }
+  const sel = $('o_hr'); if (!sel) return;
+  const cur = orgHrId, used = new Set(ORGS.filter(u => u.hrId && u.hrId !== cur && HR_T.includes(u.type)).map(u => u.hrId));
+  const list = HRP.filter(p => (!p.left || p.hid === cur) && !used.has(p.hid)).sort((a, b) => (b.kind === 'fu') - (a.kind === 'fu') || a.name.localeCompare(b.name, 'ar'));
+  sel.innerHTML = (HRP.length ? '<option value="">— مش مربوط (اكتب الاسم بإيدك) —</option>' : '<option value="">— مفيش موظفين في الموارد البشرية لسه —</option>') + list.map(p => `<option value="${esc(p.hid)}"${p.hid === cur ? ' selected' : ''}>${esc(p.name)}${p.title ? ' — ' + esc(p.title) : ''}</option>`).join('');
+  sel.onchange = () => { const p = HRP.find(x => x.hid === sel.value); if (!p) return; $('o_name').value = p.name; if (p.phone && $('o_phone')) $('o_phone').value = p.phone; };
+}
 function openOrg(name){
   const t = TAB, T = OT[t];
   const r = name != null ? orgRows(t).find(x => x.name === name) : null;
@@ -1855,6 +1869,8 @@ function openOrg(name){
     $('o_' + k).value = r ? DB.collapse(r[k]) || '' : '';
   });
   if (t === 'governorate' && r && r.saved) $('o_name').disabled = true;
+  orgHrId = r && r.hrId || '';
+  if (HR_T.includes(t) && ME && ME.role !== 'viewer') hrPickOrg(t, r);
   $('orgErr').textContent = '';
   $('orgModal').classList.add('show');
   setTimeout(() => $('o_name').focus(), 60);
@@ -1871,6 +1887,7 @@ $('orgForm').addEventListener('submit', async e => {
     if (cls === 'chips') rec[k] = orgChips.slice();
     else rec[k] = DB.collapse($('o_' + k).value);
   });
+  if (HR_T.includes(t)) rec.hrId = $('o_hr') ? $('o_hr').value : orgHrId;
   for (const f of ['phone', 'managerPhone']) if (rec[f]) { const p = DB.normPhone(rec[f]); if (p.bad) return $('orgErr').textContent = 'رقم التليفون غير صالح'; rec[f] = p.v; }
   const bad = Struct.checkOrg(STR(), t, rec, orgPre && orgPre.saved ? orgPre.name : null);
   if (bad) return $('orgErr').textContent = bad;

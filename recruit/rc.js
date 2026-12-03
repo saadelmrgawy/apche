@@ -43,8 +43,7 @@ const RC = (() => {
     ['targets.html', 'fa-bullseye', 'التارجت الشهري', 'admin mgr'],
     ['label', 'النظام'],
     ['staff.html', 'fa-address-book', 'السجلات والحسابات', 'admin mgr'],
-    ['../dashboard.html', 'fa-right-left', 'نظام المتابعة (إدارة طلبات)', 'admin'],
-    ['../supervisors.html', 'fa-right-left', 'نظام المتابعة (الأداء)', 'ent'],
+    ['../systems.html?pick=1', 'fa-table-cells-large', 'تبديل النظام', 'admin ent'],   // v39: صفحة اختيار النظام
   ];
   function sidebar() {
     const sb = $('sidebar'); if (!sb || sb.dataset.built) return;

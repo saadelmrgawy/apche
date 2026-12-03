@@ -49,7 +49,7 @@
     const sb = document.getElementById('sidebar');
     if (!sb || sb.querySelector('.chat-link')) return;
     const a = document.createElement('a');
-    a.href = './chat.html'; a.className = 'nav-item v-ok chat-link' + (page() === 'chat.html' ? ' active' : '');
+    a.href = (window.APP_BASE || './') + 'chat.html'; a.className = 'nav-item v-ok chat-link' + (page() === 'chat.html' ? ' active' : '');
     a.innerHTML = '<i class="fas fa-comments"></i><span>المحادثات</span><b class="chat-badge" hidden></b>';
     const lbl = [...sb.querySelectorAll('.nav-label')].find(x => /النظام/.test(x.textContent));
     const ref = lbl ? lbl.nextElementSibling : sb.querySelector('a.nav-item[href$="settings.html"]');
@@ -154,7 +154,7 @@
     const title = ev.ck === 'dm' ? ev.sn : ev.ct, body = (ev.ck === 'group' || ev.ck === 'ann') && m.s ? ev.sn + ': ' + preview(m) : preview(m);
     if (!document.hidden) { toast(title, body, ev.c); beep(); }
     else if (!NATIVE && !S.pushOn && 'Notification' in window && Notification.permission === 'granted') {
-      try { const n = new Notification(title, { body, icon: './icons/icon-192.png', tag: 'c' + ev.c, renotify: true }); n.onclick = () => { window.focus(); location.href = './chat.html?c=' + ev.c; n.close(); }; } catch (e) { }
+      try { const n = new Notification(title, { body, icon: (window.APP_BASE || './') + 'icons/icon-192.png', tag: 'c' + ev.c, renotify: true }); n.onclick = () => { window.focus(); location.href = (window.APP_BASE || './') + 'chat.html?c=' + ev.c; n.close(); }; } catch (e) { }
     }
   }
   function preview(m) {
@@ -162,14 +162,14 @@
     if (m.k === 'v') return '🎤 رسالة صوتية';
     if (m.k === 'f') return '📎 ' + ((m.f && m.f.n) || 'ملف');
     if (m.k === 'x') return 'اتمسحت';
-    return String(m.x || '').replace(/\s+/g, ' ').slice(0, 140);
+    return String(m.x || '').replace(/⟦[^⟧]*⟧/g, '').replace(/\s+/g, ' ').trim().slice(0, 140);
   }
   let toastEl = null, toastT = 0;
   function toast(title, body, conv) {
     if (page() === 'chat.html' && window.ChatPage && window.ChatPage.toast) { window.ChatPage.toast(title, body, conv); return; }
     if (!toastEl) {
       toastEl = document.createElement('div'); toastEl.className = 'chat-toast';
-      toastEl.addEventListener('click', () => { location.href = './chat.html?c=' + toastEl.dataset.c; });
+      toastEl.addEventListener('click', () => { location.href = (window.APP_BASE || './') + 'chat.html?c=' + toastEl.dataset.c; });
       document.body.appendChild(toastEl);
     }
     toastEl.dataset.c = conv;
@@ -199,7 +199,7 @@
     if (Notification.permission === 'denied') return 'denied';
     if (Notification.permission === 'default') { if (!ask) return 'ask'; const p = await Notification.requestPermission(); if (p !== 'granted') return p === 'denied' ? 'denied' : 'ask'; }
     const b = S.boot || await getBoot(); if (!b || !b.vapid) return 'none';
-    const reg = await navigator.serviceWorker.register('./sw.js');
+    const reg = await navigator.serviceWorker.register((window.APP_BASE || './') + 'sw.js');
     await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     const key = u8(b.vapid);
@@ -241,7 +241,7 @@
   async function share(text) {
     text = String(text || '').trim(); if (!text) return;
     try { sessionStorage.setItem('apache_chat_share', text.slice(0, 3800)); } catch (e) { }
-    location.href = './chat.html?share=1';
+    location.href = (window.APP_BASE || './') + 'chat.html?share=1';
   }
 
   /* ---------- التشغيل ---------- */

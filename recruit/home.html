@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icons/favicon.png">
+<title>الرئيسية — نظام الاستقطاب — أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../ops.css">
+<link rel="stylesheet" href="../compact.css">
+<link rel="stylesheet" href="./rc.css">
+<script>window.APP_BASE='../';window.APP_HOME='./home.html';window.APP_NO_TOUR=1;
+window.APP_NAV_ITEMS=[['home.html','fa-house','الرئيسية'],['cands.html','fa-user-plus','المرشحين'],['perf.html','fa-ranking-star','الأداء'],['targets.html','fa-bullseye','التارجت'],['../chat.html','fa-comments','الشات']];</script>
+<script src="../compact.js" defer></script>
+</head>
+<body class="rcw">
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>الاستقطاب</h2><p id="subTitle"></p></div>
+    <div class="topbar-spacer"></div>
+    <div class="toolbar"><a class="btn btn-primary btn-sm" id="addBtn" href="./cands.html#add" style="display:none" data-s="إضافة"><i class="fas fa-user-plus"></i> إضافة مرشح</a></div>
+  </header>
+  <main class="content"><div class="wrap">
+
+    <div class="kpis rc6" id="kpis"></div>
+    <div class="rc-note" id="kNote"><i class="fas fa-circle-info"></i>دوس على أي رقم يفتحلك القايمة بتاعته.</div>
+    <div class="card" id="cronWarn" style="display:none;padding:12px 16px;border-color:rgba(245,158,11,.5)"></div>
+    <div class="card" style="padding:12px 16px">
+      <div class="sec-h"><h3><span class="bar"></span>مهامك النهارده</h3><small class="rc-pill" id="taskN"></small></div>
+      <div id="tasks"></div>
+      <div class="rc-note" id="taskNote"></div>
+    </div>
+    <div class="card" style="padding:12px 16px" id="monthCard">
+      <div class="sec-h"><h3><span class="bar"></span><span id="mTitle">الشهر ده</span></h3><a class="btn btn-ghost btn-sm" href="./perf.html"><i class="fas fa-ranking-star"></i> الأداء</a></div>
+      <div class="kpis rc6" id="mk"></div>
+      <div class="rc-note" id="mNote"></div>
+    </div>
+    <div class="card empty" id="loading" style="padding:20px;text-align:center"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>
+
+  </div></main>
+</div>
+<script src="../storage.js"></script>
+<script src="../auth.js"></script>
+<script src="../chat.js" defer></script>
+<script src="./rc.js"></script>
+<script>
+
+const { $, esc, fmt, pct, chip, dShow, hoShow, api } = RC;
+let L = [], R = '';
+window.RC_FIND = id => L.find(c => c.id === id);
+const kpi = (l, v, s, go, col) => `<div class="kpi${go ? ' go' : ''}" ${go ? `onclick="location.href='./cands.html#t=${go}'"` : ''} style="${col ? 'border-color:' + col + '55' : ''}"><div class="l">${l}</div><div class="v" style="${col ? 'color:' + col : ''}">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+function draw() {
+  const B = RC.B, today = B.today, n = f => L.filter(f).length;
+  const att = n(c => c.stage === 'att'), late = n(c => c.stage === 'att' && +c.miss > 0), todayLec = n(c => c.stage === 'att' && c.attDate === today);
+  $('kpis').innerHTML = kpi('مرحلة الحضور', att, 'محاضرة النهارده: ' + todayLec, 'att', RC.ST.att.c)
+    + kpi('متأخرين', late, `يوم ${n(c => c.stage === 'att' && +c.miss === 1)} · يومين ${n(c => c.stage === 'att' && +c.miss === 2)} · 3 ${n(c => c.stage === 'att' && +c.miss === 3)}`, 'l1', '#f59e0b')
+    + kpi('بري سكريننج', n(c => c.stage === 'ps1' || c.stage === 'ps2'), 'حضور ' + n(c => c.stage === 'ps1') + ' · استلام ' + n(c => c.stage === 'ps2'), 'ps1', RC.ST.ps1.c)
+    + kpi('التسليمات', n(c => c.stage === 'ho'), 'النهارده: ' + n(c => c.stage === 'ho' && String(c.hoAt).slice(0, 10) === today), 'ho', RC.ST.ho.c)
+    + kpi('اتعيّنوا — مستنيين إيدي', n(c => c.stage === 'done'), 'اتربطوا: ' + n(c => c.stage === 'linked'), 'done', RC.ST.done.c)
+    + kpi('الفريز', n(c => c.stage === 'frz'), '4 أيام غياب', 'frz', RC.ST.frz.c);
+  // المهام حسب الدور
+  const boss = R === 'admin' || R === 'mgr', T = [];
+  const add = (c, why) => T.push({ c, why });
+  if (boss || R === 'prep') {
+    L.filter(c => c.stage === 'att' && c.attDate <= today).forEach(c => add(c, c.attDate < today ? '❓ متأخر في تأكيد حضور ' + dShow(c.attDate) : '📋 أكّد حضور محاضرة النهارده'));
+    L.filter(c => c.stage === 'ho' && String(c.hoAt).slice(0, 10) <= today).forEach(c => add(c, '📦 تسليم ' + hoShow(c.hoAt)));
+  }
+  if (boss || R === 'comm') {
+    L.filter(c => c.stage === 'ps1').forEach(c => add(c, '📞 كلّمه: اتأكد إنه حضر وخد ميعاد الاستلام'));
+    L.filter(c => c.stage === 'ps2').forEach(c => add(c, '📞 كلّمه: اتأكد إنه استلم'));
+  }
+  if (R === 'mk') {
+    L.filter(c => c.stage === 'att' && +c.miss > 0).forEach(c => add(c, '⚠️ غاب ' + c.miss + ' — كلّمه يحضر يوم ' + dShow(c.attDate)));
+    L.filter(c => c.stage === 'att' && c.attDate === today && !(+c.miss)).forEach(c => add(c, '📅 محاضرته النهارده — فكّره'));
+  }
+  $('taskN').textContent = T.length;
+  $('tasks').innerHTML = T.length ? T.map(t => `<div class="rc-task"><div class="who"><b>${esc(t.c.nameAr)}</b><small>${esc(t.why)}</small><small><a href="tel:${esc(t.c.phone)}" dir="ltr">${esc(t.c.phone)}</a> · ${esc(t.c.zone)} · ${esc(t.c.hub)}</small></div>
+      <div class="rc-acts">${RC.acts(t.c)}<a class="ic-btn" title="التفاصيل" href="./cands.html#c=${t.c.id}"><i class="fas fa-eye"></i></a></div></div>`).join('')
+    : '<div class="rc-empty"><i class="fas fa-circle-check" style="color:var(--green)"></i> مفيش مهام مستنياك دلوقتي — عاش!</div>';
+  $('taskNote').innerHTML = '<i class="fas fa-circle-info"></i>' + ({ prep: 'نفس الأزرار دي بتوصلك في الشات (تنبيهات السيستم) كل يوم الصبح. دوس «حضر» أو «محضرش» بعد المحاضرة، و«استلم» بعد التسليم.',
+    comm: 'كلّم كل مرشح في القايمة: لو حضر خد منه ميعاد استلام المرفقات، ولو مستلمش أو محضرش السيستم بيبعت تحذير لمسؤول التحضير لوحده.',
+    mk: 'دول المرشحين بتوعك اللي محتاجين منك مكالمة. لو حد غاب 4 أيام بيروح الفريز وتقدر ترجّعه بمحاضرة جديدة.' }[R] || 'كل المهام المفتوحة للفريق كله. الرسايل التلقائية بتروح لكل واحد في الشات.');
+}
+async function month() {
+  const B = RC.B, mo = B.today.slice(0, 7);
+  try {
+    const p = await api('GET', '/api/rc/perf', { month: mo });
+    $('mTitle').textContent = 'تعيينات ' + RC.monthName(mo);
+    const mine = R === 'mk' ? p.rows.find(r => r.type === 'mk') : null;
+    if (mine) {
+      $('mk').innerHTML = kpi('التارجت', mine.target || '—', 'عدد تعيينات') + kpi('اتعيّن', mine.hires, pct(mine.pct)) + kpi('سجّلت', mine.added, 'مرشح الشهر ده') + kpi('حضروا', mine.att, '') + kpi('فريز', mine.frz, '') + kpi('بونص التعيين', fmt(mine.bonus) + ' ج', 'حسب بونص كل زون');
+      $('mNote').innerHTML = '<i class="fas fa-lightbulb"></i>' + (!mine.target ? 'لسه مفيش تارجت ليك الشهر ده.' : mine.hires >= mine.target ? 'جبت التارجت 👏 كمّل.' : `فاضلك ${mine.target - mine.hires} تعيين على التارجت.`);
+    } else if (p.funnel) {
+      const F = p.funnel, tg = p.rows.filter(r => r.type === 'mk').reduce((s, r) => s + r.target, 0);
+      $('mk').innerHTML = kpi('اتعيّن الشهر ده', F.hired, tg ? 'من تارجت المسوقين ' + tg : '') + kpi('اتسجلوا', F.added, 'مرشح') + kpi('حضروا', F.att, pct(F.added ? F.att / F.added : null)) + kpi('استلموا', F.ho, '') + kpi('فريز', F.frz, '') + kpi('لسه في المراحل', F.active, '');
+      $('mNote').innerHTML = '<i class="fas fa-lightbulb"></i>' + (F.added ? `من كل 10 بيتسجلوا، حوالي ${Math.round(F.att / F.added * 10)} بيحضروا المحاضرة.` : 'لسه محدش اتسجل الشهر ده.') + ' التفاصيل لكل مسوّق ومشرف ومكتب في صفحة الأداء.';
+    } else $('monthCard').style.display = 'none';
+  } catch (e) { $('monthCard').style.display = 'none'; }
+}
+async function load() { const r = await api('GET', '/api/rc/list'); L = r.list; RC.B.today = r.today; $('loading').style.display = 'none'; draw(); }
+RC.onAct(() => load());
+(async () => {
+  const me = await RC.boot('admin mgr mk prep comm'); if (!me) return;
+  R = me.rc.r;
+  if (R === 'admin' || R === 'mgr' || R === 'mk') $('addBtn').style.display = '';
+  $('subTitle').textContent = RC.ROLE_LBL[R] + ' — ' + (RC.B.me.name || '') + (R === 'prep' ? ' — مقرات: ' + RC.B.me.hubs.join('، ') : '');
+  if (R === 'admin') {
+    const last = RC.B.cronLast ? Date.parse(RC.B.cronLast) : 0;
+    if (!last || Date.now() - last > 40 * 60000) { $('cronWarn').style.display = ''; $('cronWarn').innerHTML = '<i class="fas fa-triangle-exclamation" style="color:#f59e0b"></i> <b>الأوتوميشن اليومي مش شغال من السيرفر لسه.</b> الرسايل بتتبعت بس لما حد يفتح السيستم. ظبّطه مرة واحدة من خطوة «Cron» في ملف خطوات التحديث.' + (last ? ' آخر تشغيل: ' + new Date(last).toLocaleString('ar-EG') : ''); }
+  }
+  try { await load(); } catch (e) { $('loading').innerHTML = esc(e.message); return; }
+  month();
+})();
+
+</script>
+</body>
+</html>

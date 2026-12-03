@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icons/favicon.png">
+<title>الأداء الشهري — نظام الاستقطاب — أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../ops.css">
+<link rel="stylesheet" href="../compact.css">
+<link rel="stylesheet" href="./rc.css">
+<script>window.APP_BASE='../';window.APP_HOME='./home.html';window.APP_NO_TOUR=1;
+window.APP_NAV_ITEMS=[['home.html','fa-house','الرئيسية'],['cands.html','fa-user-plus','المرشحين'],['perf.html','fa-ranking-star','الأداء'],['targets.html','fa-bullseye','التارجت'],['../chat.html','fa-comments','الشات']];</script>
+<script src="../compact.js" defer></script>
+</head>
+<body class="rcw">
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>الأداء الشهري</h2><p id="subTitle">التعيينات مقابل التارجت لكل مسوّق ومشرف ومكتب ومدير مقر</p></div>
+    <div class="topbar-spacer"></div>
+    <div class="toolbar"><button class="btn btn-ghost btn-sm" onclick="exportX()" data-s="إكسيل"><i class="fas fa-file-excel"></i> تصدير إكسيل</button></div>
+  </header>
+  <main class="content"><div class="wrap">
+
+    <div class="card" style="padding:12px 14px"><div class="rc-bar"><label style="font-weight:800;font-size:.8rem">الشهر</label><select id="fMonth"></select><span class="grow"></span></div></div>
+    <div class="kpis rc6" id="kpis"></div>
+    <div class="rc-note" id="kNote"></div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="card" style="padding:12px">
+      <div class="sec-h"><h3><span class="bar"></span><span id="tTitle"></span></h3><small class="rc-pill" id="tSum"></small></div>
+      <div class="tbl-wrap"><table class="t rt" id="tbl"><thead></thead><tbody></tbody></table></div>
+      <div class="rc-empty" id="empty" style="display:none"></div>
+      <div class="rc-note" id="tNote"></div>
+    </div>
+    <div class="card" style="padding:12px" id="zCard">
+      <div class="sec-h"><h3><span class="bar"></span>التعيينات لكل زون</h3></div>
+      <div class="tbl-wrap"><table class="t rt" id="ztbl"><thead><tr><th>الزون</th><th>المقر</th><th>اتعيّن</th><th>بونص التعيين</th></tr></thead><tbody></tbody></table></div>
+      <div class="rc-note"><i class="fas fa-circle-info"></i>بونص التعيين = عدد اللي اتعيّنوا في الزون × بونص الزون (من «السجلات ← بونص التعيين لكل زون»).</div>
+    </div>
+    <div class="card empty" id="loading" style="padding:20px;text-align:center"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>
+
+  </div></main>
+</div>
+<script src="../storage.js"></script>
+<script src="../auth.js"></script>
+<script src="../chat.js" defer></script>
+<script src="./rc.js"></script>
+<script>
+
+const { $, esc, fmt, pct, api, toast } = RC;
+let P = null, TAB = 'mk', R = '';
+const LBL = { mk: 'المسوقين', supervisor: 'المشرفين', office: 'المكاتب 4PL', areaManager: 'مديرين المقرات' };
+const IC = { mk: 'fa-bullhorn', supervisor: 'fa-user-tie', office: 'fa-building', areaManager: 'fa-location-dot' };
+const kpi = (l, v, s, col) => `<div class="kpi"><div class="l">${l}</div><div class="v" style="${col ? 'color:' + col : ''}">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+const st = p => p == null ? '<span class="st na">مفيش تارجت</span>' : p >= 1 ? '<span class="st t1">محقق</span>' : p >= .7 ? '<span class="st near">قريب</span>' : '<span class="st bad">متأخر</span>';
+function draw() {
+  const types = ['mk', 'supervisor', 'office', 'areaManager'].filter(t => P.rows.some(r => r.type === t) || R === 'admin' || R === 'mgr');
+  if (!types.includes(TAB)) TAB = types[0] || 'mk';
+  $('tabs').innerHTML = types.map(t => `<div class="tab${t === TAB ? ' on' : ''}" data-t="${t}"><i class="fas ${IC[t]}"></i> ${LBL[t]} <span class="n">${P.rows.filter(r => r.type === t).length}</span></div>`).join('');
+  $('tabs').style.display = types.length > 1 ? '' : 'none';
+  const F = P.funnel;
+  if (F) {
+    $('kpis').innerHTML = kpi('اتعيّن الشهر ده', F.hired, '', 'var(--green)') + kpi('اتسجلوا', F.added, 'مرشح جديد') + kpi('حضروا المحاضرة', F.att, pct(F.added ? F.att / F.added : null) + ' من المسجلين')
+      + kpi('استلموا', F.ho, '') + kpi('فريز', F.frz, pct(F.added ? F.frz / F.added : null)) + kpi('لسه في المراحل', F.active, '');
+    $('kNote').innerHTML = '<i class="fas fa-lightbulb"></i>' + (F.added ? `اتسجل ${F.added} مرشح الشهر ده: حضر منهم ${F.att} واتعيّن ${F.hired}${F.frz ? ' وراح الفريز ' + F.frz : ''}. ` + (F.att / F.added < .5 ? 'نسبة الحضور قليلة — ركّزوا على متابعة المرشحين قبل المحاضرة.' : 'نسبة الحضور كويسة.') : 'لسه محدش اتسجل في الشهر ده.');
+  } else { $('kpis').innerHTML = ''; $('kNote').style.display = 'none'; }
+  const list = P.rows.filter(r => r.type === TAB).sort((a, b) => (b.pct || 0) - (a.pct || 0) || b.hires - a.hires);
+  const mk = TAB === 'mk';
+  $('tTitle').textContent = 'أداء ' + LBL[TAB] + ' — ' + RC.monthName(P.month);
+  const tg = list.reduce((s, r) => s + r.target, 0), hi = list.reduce((s, r) => s + r.hires, 0);
+  $('tSum').textContent = `${hi} من ${tg || '—'} تعيين`;
+  $('tbl').querySelector('thead').innerHTML = `<tr><th>الاسم</th><th>التارجت</th><th>اتعيّن</th><th>النسبة</th><th>فاضل</th><th>بونص التعيين</th>${mk ? '<th>سجّل</th><th>حضروا</th><th>فريز</th><th>لسه شغالين</th>' : ''}<th>الزونات</th></tr>`;
+  $('tbl').querySelector('tbody').innerHTML = list.map(r => `<tr><td class="nm" data-l="الاسم"><b>${esc(r.name)}</b>${r.shift ? '<span class="rc-sub">' + esc(r.shift) + '</span>' : ''}</td>
+    <td data-l="التارجت">${r.target || '—'}</td><td data-l="اتعيّن"><b>${r.hires}</b></td><td data-l="النسبة">${pct(r.pct)} ${st(r.pct)}</td>
+    <td data-l="فاضل">${r.target ? Math.max(0, r.target - r.hires) : '—'}</td><td data-l="بونص التعيين">${r.bonus ? fmt(r.bonus) + ' ج' : '—'}</td>
+    ${mk ? `<td data-l="سجّل">${r.added}</td><td data-l="حضروا">${r.att}</td><td data-l="فريز">${r.frz}</td><td data-l="لسه شغالين">${r.active}</td>` : ''}
+    <td data-l="الزونات"><span class="rc-sub">${esc(r.zones || '—')}</span></td></tr>`).join('');
+  $('empty').style.display = list.length ? 'none' : ''; $('tbl').style.display = list.length ? '' : 'none';
+  $('empty').textContent = 'مفيش تارجت ولا تعيينات ل' + LBL[TAB] + ' في الشهر ده.';
+  const best = list.filter(r => r.hires).sort((a, b) => b.hires - a.hires)[0], behind = list.filter(r => r.target && r.pct < .7).length;
+  $('tNote').innerHTML = '<i class="fas fa-lightbulb"></i>' + (!list.length ? 'حط التارجت من صفحة «التارجت الشهري».' : (best ? `الأعلى تعيينات: ${esc(best.name)} (${best.hires}). ` : 'لسه مفيش تعيينات. ') + (behind ? `${behind} متأخرين عن 70% من التارجت.` : tg ? 'كله ماشي كويس على التارجت.' : ''))
+    + (mk ? ' «سجّل» = المرشحين اللي سجّلهم الشهر ده، و«اتعيّن» = اللي خلصوا التسليم واتأكد استلامهم.' : ' التعيين بيتحسب للي رشّح المندوب في فورم التسجيل.');
+  $('zCard').style.display = P.zones.length ? '' : 'none';
+  $('ztbl').querySelector('tbody').innerHTML = P.zones.sort((a, b) => b.hires - a.hires).map(z => `<tr><td class="nm" data-l="الزون"><b>${esc(z.zone)}</b></td><td data-l="المقر">${esc(z.hub || '')}</td><td data-l="اتعيّن">${z.hires}</td><td data-l="البونص">${z.bonus ? fmt(z.bonus) + ' ج' : '—'}</td></tr>`).join('');
+}
+$('tabs').addEventListener('click', e => { const x = e.target.closest('.tab'); if (x) { TAB = x.dataset.t; draw(); } });
+async function load() { P = await api('GET', '/api/rc/perf', { month: $('fMonth').value }); $('loading').style.display = 'none'; draw(); }
+$('fMonth').addEventListener('change', () => load().catch(e => toast(e.message, 'error')));
+function exportX() {
+  RC.exportXL('أداء الاستقطاب ' + P.month, ['mk', 'supervisor', 'office', 'areaManager'].map(t => ({ name: LBL[t], rows: [['الاسم', 'التارجت', 'اتعيّن', 'النسبة', 'بونص التعيين', 'سجّل', 'حضروا', 'فريز', 'الزونات']]
+    .concat(P.rows.filter(r => r.type === t).map(r => [r.name, r.target || '', r.hires, r.pct == null ? '' : Math.round(r.pct * 100) + '%', r.bonus, t === 'mk' ? r.added : '', t === 'mk' ? r.att : '', t === 'mk' ? r.frz : '', r.zones])) })).concat(P.zones.length ? [{ name: 'الزونات', rows: [['الزون', 'المقر', 'اتعيّن', 'البونص']].concat(P.zones.map(z => [z.zone, z.hub, z.hires, z.bonus])) }] : [])).catch(e => toast(e.message, 'error'));
+}
+(async () => {
+  const me = await RC.boot('admin mgr mk prep comm ent'); if (!me) return;
+  R = me.rc.r;
+  if (R === 'ent') { TAB = RC.B.me.type; $('subTitle').textContent = 'التعيينات اللي جت عن طريقك — ' + RC.B.me.names.join('، '); }
+  if (R === 'mk') $('subTitle').textContent = 'التارجت والتعيينات بتوعك';
+  const cur = RC.B.today.slice(0, 7), ms = [];
+  for (let i = -11; i <= 0; i++) { const d = new Date(cur + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + i); ms.push(d.toISOString().slice(0, 7)); }
+  $('fMonth').innerHTML = ms.reverse().map(m => `<option value="${m}">${RC.monthName(m)}</option>`).join('');
+  try { await load(); } catch (e) { $('loading').innerHTML = esc(e.message); }
+})();
+
+</script>
+</body>
+</html>

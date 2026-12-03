@@ -33,11 +33,16 @@ const Ops = (() => {
         if ($('userName')) $('userName').textContent = nm;
         if ($('userRole')) $('userRole').textContent = AuthModule.roleLabel(ME.role) + (ME.role === 'viewer' && ME.scopeName ? ' — ' + ME.scopeName : '');
         if ($('avatarTxt')) $('avatarTxt').textContent = String(nm).trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('');
-        document.documentElement.classList.toggle('is-editor', ME.role !== 'viewer');
+        document.documentElement.classList.toggle('is-editor', ME.role === 'admin' || ME.role === 'user' || (ME.role === 'custom' && AuthModule.can(ME, AuthModule.PAGE_SEC[(location.pathname.split('/').pop() || '').toLowerCase()], 'e')));
         return ME;
     }
     async function load(parts, extra) {
-        D = await Store.request('GET', '/api/ops/data', Object.assign({ parts: [].concat(parts || []) }, extra || {}));
+        D = await Store.request('GET', '/api/ops/data', Object.assign({ parts: [].concat(parts || []), sec: AuthModule.PAGE_SEC[(location.pathname.split('/').pop() || '').toLowerCase()] || '' }, extra || {}));
+        if (Array.isArray(D.crows) && Array.isArray(D.ccols)) {   // v37: جدول مضغوط (القيم المتكررة أرقام في قاموس)
+            const K = D.ccols, dict = D.cdict || [], F = new Set(D.cdictF || []);
+            D.couriers = D.crows.map(r => { const o = {}; K.forEach((k, i) => { let v = r[i]; if (v === '' || v == null) return; if (F.has(k) && typeof v === 'number') v = dict[v]; o[k] = v; }); return o; });
+            delete D.crows; delete D.cdict;
+        }
         HUBS = new Map((D.hubs || []).map(h => [hubKey(h.name), h]));
         CMAP = new Map((D.couriers || []).map(c => [String(c.id), c]));
         return D;

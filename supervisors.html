@@ -474,10 +474,10 @@ const stHtml = c => `<span class="st ${c.st}">${esc(c.stL)}</span>`;
 /* ---------- التحميل ---------- */
 window.addEventListener('DOMContentLoaded', async () => {
   ME = await AuthModule.requireLogin(); if (!ME) return;
-  EDITOR = ME.role === 'admin' || ME.role === 'user';
+  EDITOR = ME.role === 'admin' || ME.role === 'user' || ME.role === 'custom';   // v37: المخصص بيشوف الكل، والتعديل حسب صلاحيته
   const nm = ME.name || ME.username;
   $('userName').textContent = nm; $('avatarTxt').textContent = initials(nm); $('userRole').textContent = AuthModule.roleLabel(ME.role);
-  if (EDITOR) { $('edBar').style.display = ''; $('tgtBtn').style.display = ''; }
+  if (EDITOR && AuthModule.can(ME, 'performance', 'e')) { $('edBar').style.display = ''; $('tgtBtn').style.display = ''; }
   else $('subTitle').textContent = 'التارجت بتاعك والمحقق منه من السحبة';
   $('monthSel').onchange = () => load($('monthSel').value);
   try { const t = localStorage.getItem('apache_perf_tab'); if (TY[t] || t === 'riders') TAB = t; } catch (e) { /* ignore */ }
@@ -893,7 +893,7 @@ function openDetail(id) {
   $('detailBox').innerHTML = detailHtml(r, false) + `<div class="modal-actions">
     <button class="btn btn-ghost" onclick="exportExcel('${esc(r.id)}')"><i class="fas fa-file-excel"></i> إكسيل</button>
     <button class="btn btn-ghost" onclick="document.body.classList.add('print-modal');window.print();document.body.classList.remove('print-modal')"><i class="fas fa-print"></i> طباعة</button>
-    ${EDITOR ? `<a class="btn btn-ghost" href="./month-targets.html"><i class="fas fa-bullseye"></i> تعديل التارجت</a>` : ''}
+    ${EDITOR && AuthModule.can(ME, 'targets', 'e') ? `<a class="btn btn-ghost" href="./month-targets.html"><i class="fas fa-bullseye"></i> تعديل التارجت</a>` : ''}
     <button class="btn btn-primary" onclick="closeModals()">إغلاق</button></div>`;
   $('detailModal').classList.add('show');
 }

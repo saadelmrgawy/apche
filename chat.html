@@ -298,6 +298,15 @@ body{overflow:hidden}
 @media(max-width:1024px){.main{height:calc(100dvh - 60px - env(safe-area-inset-bottom))}body.in-conv .main{height:100dvh}}
 .dev-credit{display:none!important}
 </style>
+<style>
+.rcb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rcb button,.rcb a{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:9px;font:800 .78rem Cairo,sans-serif;border:1px solid #333;background:#151515;color:#ddd;cursor:pointer;text-decoration:none}
+.rcb .ok{border-color:rgba(16,185,129,.5);color:#34d399;background:rgba(16,185,129,.08)}
+.rcb .no{border-color:rgba(255,26,26,.45);color:#ff6b6b;background:rgba(255,26,26,.07)}
+.rcb button:disabled{opacity:.5}
+.rcb .done{color:#34d399;font-weight:800;font-size:.78rem;align-self:center}
+.rcb .done.old{color:#9ca3af}
+</style>
 <link rel="stylesheet" href="compact.css">
 <script src="compact.js" defer></script>
 </head>
@@ -348,6 +357,23 @@ body{overflow:hidden}
     </div>
   </div>
 </aside>
+<script>/* v38: حساب نظام الاستقطاب بيشوف قايمة الاستقطاب بس */
+(function () {
+  let u = null; try { u = (JSON.parse(sessionStorage.getItem('apache_hr_session')) || {}).user; } catch (e) {}
+  if (!u || u.role !== 'recruit') return;
+  const mgr = u.sub === 'mgr';
+  const L = [['recruit/home.html', 'fa-house', 'الرئيسية', 'الرئيسية'], ['recruit/cands.html', 'fa-user-plus', 'المرشحين والمراحل', 'المرشحين'], ['recruit/perf.html', 'fa-ranking-star', 'الأداء الشهري', 'الأداء']]
+    .concat(mgr ? [['recruit/targets.html', 'fa-bullseye', 'التارجت الشهري', 'التارجت'], ['recruit/staff.html', 'fa-users-gear', 'الفريق والحسابات', 'الفريق']] : []);
+  window.APP_NAV_ITEMS = L.slice(0, 4).map(x => [x[0], x[1], x[3]]).concat([['chat.html', 'fa-comments', 'الشات']]);
+  const sb = document.getElementById('sidebar');
+  sb.querySelectorAll('.nav-label, a.nav-item').forEach(x => x.remove());
+  const foot = sb.querySelector('.sidebar-foot');
+  const h = '<div class="nav-label">نظام الاستقطاب</div>' + L.map(x => '<a href="./' + x[0] + '" class="nav-item v-ok"><i class="fas ' + x[1] + '"></i><span>' + x[2] + '</span></a>').join('')
+    + '<a href="./recruit/index.html" class="nav-item v-ok" onclick="logout(event)"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>';
+  foot.insertAdjacentHTML('beforebegin', h);
+  const sm = sb.querySelector('.sidebar-brand small'); if (sm) sm.textContent = 'نظام الاستقطاب — شركة أباتشي';
+})();
+</script>
 
 <!-- MAIN -->
 <div class="main">
@@ -429,7 +455,7 @@ function showToast(msg, type = 'success') {
   t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 3200);
 }
 function toggleSidebar() { $('sidebar').classList.toggle('open'); $('sidebarOverlay').classList.toggle('show'); }
-async function logout(e) { e.preventDefault(); await AuthModule.logout(); window.location.href = './index.html'; }
+async function logout(e) { e.preventDefault(); await AuthModule.logout(); window.location.href = e.currentTarget && e.currentTarget.getAttribute('href') || './index.html'; }
 function closeSheet() { $('sheet').classList.remove('show'); $('shBox').innerHTML = ''; }
 function openSheet(html) { $('shBox').innerHTML = html; $('sheet').classList.add('show'); }
 window.ChatPage = { toast(title, body, conv) {
@@ -627,7 +653,41 @@ function bubble(m, prev) {
   const pinned = (CUR.c.pins || []).includes(m.id) ? '<i class="fas fa-thumbtack" style="color:#FFC72C"></i>' : '';
   return `<div class="b${me ? ' me' : ''}${cont ? ' cont' : ''}${m.k === 'x' ? ' x' : ''}${m.k === 'n' ? ' n' : ''}" data-id="${m.id}">${showName ? `<div class="sn" style="color:${colOf(m.s)}">${esc(nameOf(m.s))}</div>` : ''}${body}<div class="ft">${pinned}<span>${hm(m.at)}</span>${tickOf(m)}</div></div>`;
 }
-function linkify(t) { return esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:#7fb0ff;text-decoration:underline">$1</a>'); }
+function linkify(t) { return rcBtns(esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:#7fb0ff;text-decoration:underline">$1</a>')); }
+/* v38: رسايل نظام الاستقطاب — أزرار حضر/محضرش/استلم + فتح المرشح */
+function rcBtns(h) {
+  return h.replace(/⟦rc:(\d+)(?::(att|ho))?⟧/g, (x, id, a) => '<div class="rcb" data-rc="' + id + '">'
+    + (a === 'att' ? '<button type="button" data-ra="att1" class="ok"><i class="fas fa-check"></i>حضر</button><button type="button" data-ra="att0" class="no"><i class="fas fa-xmark"></i>محضرش</button>' : '')
+    + (a === 'ho' ? '<button type="button" data-ra="ho1" class="ok"><i class="fas fa-box"></i>استلم</button>' : '')
+    + '<a href="./recruit/cands.html#c=' + id + '"><i class="fas fa-eye"></i>افتح المرشح</a></div>');
+}
+// الزرار القديم (المرشح اتنقل لمرحلة تانية) بيتقفل ويكتب حالته الحالية
+const RC_ST = { att: 'مرحلة الحضور', ps1: 'بري سكريننج (الحضور)', ho: 'التسليمات', ps2: 'بري سكريننج (الاستلام)', done: 'اتعيّن — مستني ID', linked: 'اتعيّن واتربط بإيدي', frz: 'الفريز' };
+let rcCache = null, rcAt = 0, rcT = 0;
+async function rcCheck() {
+  const boxes = [...document.querySelectorAll('.rcb:not([data-ck])')].filter(x => x.querySelector('button')); if (!boxes.length) return;
+  try { if (!rcCache || Date.now() - rcAt > 20000) { const r = await Store.request('GET', '/api/rc/list'); rcCache = new Map((r.list || []).map(c => [Number(c.id), c.stage])); rcAt = Date.now(); } } catch (e) { return; }
+  boxes.forEach(x => {
+    x.dataset.ck = 1; const st = rcCache.get(Number(x.dataset.rc)) || 'del', need = x.querySelector('[data-ra=ho1]') ? 'ho' : 'att';
+    if (st === need) return;
+    x.querySelectorAll('button').forEach(b => b.remove());
+    const s = document.createElement('span'); s.className = 'done old'; s.textContent = st === 'del' ? 'الرسالة دي قديمة — مبقاش في المرحلة دي' : 'حالته دلوقتي: ' + (RC_ST[st] || st); x.insertBefore(s, x.firstChild);
+  });
+}
+new MutationObserver(() => { clearTimeout(rcT); rcT = setTimeout(rcCheck, 250); }).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('.rcb button[data-ra]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = Number(b.closest('.rcb').dataset.rc), a = b.dataset.ra;
+  const lbl = { att1: 'تأكيد إن المندوب حضر المحاضرة؟', att0: 'تأكيد إن المندوب محضرش؟ (هيتحسب يوم غياب)', ho1: 'تأكيد إن المندوب استلم مرفقات العمل؟' }[a];
+  if (!confirm(lbl)) return;
+  const box = b.closest('.rcb'); box.querySelectorAll('button').forEach(x => x.disabled = true);
+  try {
+    const r = await Store.request('POST', '/api/rc/act', { id, act: a });
+    box.querySelectorAll('button').forEach(x => x.remove());
+    const s = document.createElement('span'); s.className = 'done'; s.innerHTML = '<i class="fas fa-circle-check"></i> ' + esc((r && r.msg) || 'اتسجل'); box.insertBefore(s, box.firstChild); rcCache = null;
+  } catch (er) { box.querySelectorAll('button').forEach(x => x.disabled = false); showToast(er.message, 'error'); }
+}, true);
 function drawMsgs(bottom) {
   const box = $('msgs'); if (!box) return;
   const nearBottom = bottom || box.scrollHeight - box.scrollTop - box.clientHeight < 120;

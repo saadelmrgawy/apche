@@ -63,7 +63,7 @@
 
 /* v30 — إكسيل منسّق: أي ملف بيتصدّر بيطلع بعناوين ملونة وحدود واتجاه عربي وعرض أعمدة مظبوط */
 (function () {
-  const URL_ = './vendor/xlsx.full.min.js';
+  const URL_ = (window.APP_BASE || './') + 'vendor/xlsx.full.min.js';   // v38: الصفحات اللي جوه فولدر (زي /recruit) بتحدد APP_BASE
   const B = { style: 'thin', color: { rgb: 'D4D4D4' } }, BORDER = { top: B, bottom: B, left: B, right: B };
   const HB = { style: 'thin', color: { rgb: 'B8901A' } }, HBORDER = { top: HB, bottom: HB, left: HB, right: HB };
   const F = (o) => Object.assign({ name: 'Arial', sz: 10, color: { rgb: '1F1F1F' } }, o);
@@ -162,7 +162,7 @@
 
 /* v21 — على الموبايل/التابلت: شريط تنقل تحت زي الأبلكيشن + تثبيت السيستم كأبلكيشن (PWA) */
 (function () {
-  const ITEMS = [
+  const ITEMS = window.APP_NAV_ITEMS || [   // v38: نظام الاستقطاب ليه شريطه
     ['dashboard.html', 'fa-chart-pie', 'الرئيسية'],
     ['couriers.html', 'fa-sitemap', 'طلبات'],
     ['shifts.html', 'fa-file-lines', 'السحبة'],
@@ -201,7 +201,7 @@
 
   // ---------- تثبيت كأبلكيشن ----------
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => { }));
+    window.addEventListener('load', () => navigator.serviceWorker.register((window.APP_BASE || './') + 'sw.js').catch(() => { }));
   }
   let deferred = null;
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -213,7 +213,7 @@
     const sb = document.getElementById('sidebar');
     if (!sb || standalone() || /ApacheApp|Electron/.test(navigator.userAgent) || sb.querySelector('.app-install')) return;
     const a = document.createElement('a');
-    a.href = './install.html'; a.className = 'nav-item v-ok app-install';
+    a.href = (window.APP_BASE || './') + 'install.html'; a.className = 'nav-item v-ok app-install';
     a.innerHTML = '<i class="fas fa-download"></i><span>ثبّت البرنامج على جهازك</span>';
     const out = sb.querySelector('a.nav-item[onclick*="logout"]');
     out ? sb.insertBefore(a, out) : sb.appendChild(a);
@@ -222,7 +222,7 @@
   const DEV = 'Eng_Saad_Elmrjawi', DEV_TEL = '+201001190450';
   function credit() {
     if (document.querySelector('.dev-credit')) return;
-    document.querySelectorAll('footer span, .footer span').forEach(s => { if (/الإصدار/.test(s.textContent)) s.textContent = 'الإصدار 36'; });
+    document.querySelectorAll('footer span, .footer span').forEach(s => { if (/الإصدار/.test(s.textContent)) s.textContent = 'الإصدار 38'; });
     const d = document.createElement('div');
     d.className = 'dev-credit';
     d.innerHTML = `<i class="fas fa-code"></i><span>تصميم وتطوير</span><b dir="ltr">${DEV}</b><span>·</span><a href="tel:${DEV_TEL}" dir="ltr">${DEV_TEL}</a>`;
@@ -230,7 +230,7 @@
     const host = document.querySelector('.main') || (lf && lf.parentElement) || document.body;
     if (!document.getElementById('sidebar')) {
       d.classList.add('login-credit');
-      if (lf && !standalone() && !/ApacheApp|Electron/.test(navigator.userAgent)) { const ins = document.createElement('a'); ins.href = './install.html'; ins.className = 'login-install'; ins.innerHTML = '<i class="fas fa-download"></i> ثبّت البرنامج على جهازك'; lf.after(ins); }
+      if (lf && !standalone() && !/ApacheApp|Electron/.test(navigator.userAgent)) { const ins = document.createElement('a'); ins.href = (window.APP_BASE || './') + 'install.html'; ins.className = 'login-install'; ins.innerHTML = '<i class="fas fa-download"></i> ثبّت البرنامج على جهازك'; lf.after(ins); }
     }
     host.appendChild(d);
     const lc = document.querySelector('.loader-content');
@@ -249,7 +249,7 @@
   var n = document.createElement('div'); n.className = 'ap-nav';
   n.innerHTML = '<button type="button" data-a="b" title="رجوع (Alt + ←)">' + I.b + '</button><button type="button" data-a="f" title="تقدّم (Alt + →)">' + I.f + '</button><button type="button" data-a="h" title="الرئيسية">' + I.h + '</button>';
   n.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var a = b.getAttribute('data-a');
-    if (a === 'b') { if (history.length > 1) history.back(); else location.href = './dashboard.html'; } else if (a === 'f') history.forward(); else location.href = './dashboard.html'; });
+    if (a === 'b') { if (history.length > 1) history.back(); else location.href = window.APP_HOME || './dashboard.html'; } else if (a === 'f') history.forward(); else location.href = window.APP_HOME || './dashboard.html'; });
   var tb = document.querySelector('.topbar');
   if (tb) tb.appendChild(n); else { n.classList.add('fx'); document.body.appendChild(n); }
 
@@ -279,7 +279,7 @@
     const done = () => { try { localStorage.setItem(KEY, '1'); } catch (e) { } el.classList.remove('on'); setTimeout(() => el.remove(), 250); };
     const draw = () => {
       const [ic, t, d] = SLIDES[i];
-      $('.tour-ic').innerHTML = ic === 'img' ? '<img src="./assets/apache.png" alt="Apache">' : `<i class="fas ${ic}"></i>`;
+      $('.tour-ic').innerHTML = ic === 'img' ? '<img src="' + (window.APP_BASE || './') + 'assets/apache.png" alt="Apache">' : `<i class="fas ${ic}"></i>`;
       $('.tour-ic').classList.toggle('logo', ic === 'img');
       $('h3').textContent = t; $('p').textContent = d;
       el.querySelectorAll('.tour-dots i').forEach((x, k) => x.classList.toggle('on', k === i));
@@ -294,7 +294,7 @@
   }
   window.apacheTour = open;
   function init() {
-    const sb = document.getElementById('sidebar'); if (!sb) return; // بس بعد تسجيل الدخول
+    const sb = document.getElementById('sidebar'); if (!sb || window.APP_NO_TOUR) return; // بس بعد تسجيل الدخول
     if (!sb.querySelector('.app-tour')) {
       const a = document.createElement('a'); a.href = '#'; a.className = 'nav-item v-ok app-tour';
       a.innerHTML = '<i class="fas fa-circle-question"></i><span>جولة تعريفية</span>';
@@ -399,7 +399,9 @@
 
   // ---------- الجداول: سطر واحد + عين بتفتح التفاصيل ----------
   const txt = td => (td.textContent || '').replace(/\s+/g, ' ').trim();
-  const isAct = td => !txt(td) && td.querySelector('i') && td.querySelector('button,.ic-btn,[onclick],a,.del');
+  // v37: خانة أزرار = فيها زرار وكل الكلام اللي فيها جوه الزراير (زي زرار «تعديل» المكتوب) — عشان الزرار يفضل شغال من الموبايل
+  const BTN = 'button,.ic-btn,[onclick],a,.del';
+  const isAct = td => { if (!td.querySelector(BTN)) return false; if (!txt(td)) return !!td.querySelector('i'); const x = td.cloneNode(true); x.querySelectorAll(BTN).forEach(n => n.remove()); return !txt(x); };
   function rows(t) {
     if (t.classList.contains('no-cards') || !t.classList.contains('rt') || inModal(t)) { t.classList.remove('r1'); return; }
     const hr = t.querySelector('thead tr:last-child');
@@ -443,7 +445,8 @@
       if (b.classList.contains('rt-eye') || b.querySelector('.fa-eye') || b.parentElement.closest('button,.ic-btn,[onclick]') !== null && b.parentElement.closest('td') === td && b.parentElement.closest('button,.ic-btn,[onclick]') !== b) return;
       const c = document.createElement('button'); c.type = 'button';
       const del = b.querySelector('.fa-trash,.fa-trash-can'); c.className = 'rt-fb' + (del ? ' d' : '');
-      c.innerHTML = (b.querySelector('i') ? b.querySelector('i').outerHTML : '') + '<span>' + (b.title || (del ? 'حذف' : 'تعديل')) + '</span>';
+      const bl = document.createElement('span'); bl.textContent = b.title || txt(b) || (del ? 'حذف' : 'تعديل');
+      c.innerHTML = b.querySelector('i') ? b.querySelector('i').outerHTML : ''; c.appendChild(bl);
       c.onclick = () => { close(); b.click(); }; F.appendChild(c);
     }));
     // v29: ابعت بيانات الصف في الشات بدوسة

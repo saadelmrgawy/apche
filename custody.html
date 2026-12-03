@@ -112,9 +112,9 @@
     <section id="t-items" style="display:none" class="ed-only">
       <div class="card" style="padding:12px">
         <div class="sec-h"><h3><span class="bar"></span>الأصناف والمقاسات والأسعار</h3><button class="btn btn-ghost btn-sm" onclick="addCat()"><i class="fas fa-plus"></i> صنف جديد</button></div>
-        <div class="tbl-wrap"><table class="t no-cards" id="iTbl"><thead><tr><th>الصنف</th><th>المقاسات (افصل بفاصلة)</th><th>سعرها على المندوب (ج)</th><th>الشركة</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="tbl-wrap"><table class="t no-cards" id="iTbl"><thead><tr><th>الصنف</th><th>المقاسات (افصل بفاصلة)</th><th>السعر على المندوب (ج)</th><th></th></tr></thead><tbody></tbody></table></div>
         <div class="modal-actions"><button class="btn btn-primary" onclick="saveItems()"><i class="fas fa-floppy-disk"></i> حفظ الأصناف</button></div>
-        <div class="explain"><i class="fas fa-circle-info"></i>المخزن بيتسجل بالعدد بس (القطع جاية من طلبات ومش بتدفع تمنها). السعر ده هو اللي بيتحسب على المندوب لما يستلم القطعة، وبيتحفظ مع الحركة يومها، فلو غيّرته بعدين الحركات القديمة مش بتتغير.</div>
+        <div class="explain"><i class="fas fa-circle-info"></i>دي أسعار طلبات الثابتة. أي قطعة بتتسلّم لمندوب بيتحسب عليه سعرها من هنا تلقائي، من غير ما تكتبه في كل حركة. لو طلبات غيّرت سعر، غيّره هنا مرة واحدة، والحركات القديمة بتفضل بسعرها يوم ما اتسجلت.</div>
       </div>
     </section>
     <div class="card empty" id="loading"><i class="fas fa-spinner fa-spin"></i>جاري التحميل...</div>
@@ -131,7 +131,6 @@
       <div class="f" id="m_unitF"><label>المشرف / المكتب</label><select id="m_unit"></select></div>
       <div class="f two" id="m_cidF"><label>المندوب (الكود أو الاسم)</label><input id="m_cid" list="dlC" autocomplete="off" placeholder="اكتب الكود أو أول الاسم"><div class="h" id="m_cidH"></div></div>
       <div class="f" id="m_amtF"><label>المبلغ (ج)</label><input id="m_amt" type="number" min="0" step="any" class="n"></div>
-      <div class="f" id="m_coF"><label>الشركة</label><input id="m_co" autocomplete="off" list="dlCo"></div>
       <div class="full" id="m_linesF">
         <label style="font-size:.74rem;font-weight:800;color:#cfcfcf">القطع</label>
         <div id="m_lines"></div>
@@ -158,7 +157,7 @@
     <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button class="btn btn-primary" id="impGo" disabled onclick="doImport()"><i class="fas fa-cloud-arrow-up"></i> حفظ</button></div>
   </div>
 </div>
-<datalist id="dlC"></datalist><datalist id="dlCo"></datalist>
+<datalist id="dlC"></datalist>
 
   </div></main>
 </div>
@@ -180,11 +179,13 @@
 const { $, esc, fmt, money, pct, n0 } = Ops;
 // الأصناف الافتراضية (لحد ما المحرر يعدّلها من تاب «الأصناف والأسعار»)
 const DEF_ITEMS = [
-  { id: 'bagBicycle', name: 'بوتش عجل', sizes: [], price: 0, company: '' },
-  { id: 'bagBike', name: 'بوتش مكن', sizes: [], price: 0, company: '' },
-  { id: 'tshirt', name: 'تيشيرت', sizes: ['M', 'L', 'XL', '2XL', '3XL', '4XL'], price: 0, company: '' },
-  { id: 'jacket', name: 'جاكيت', sizes: ['L', 'XL', '2XL', '3XL'], price: 0, company: '' },
-  { id: 'helmet', name: 'خوذة', sizes: ['L', 'XL', '2XL', '3XL'], price: 0, company: '' }];
+  { id: 'bagBike', name: 'بوتش مكن', sizes: [], price: 700 },
+  { id: 'bagBicycle', name: 'بوتش عجل', sizes: [], price: 600 },
+  { id: 'tshirt', name: 'تيشيرت', sizes: ['M', 'L', 'XL', '2XL', '3XL', '4XL'], price: 100 },
+  { id: 'jacket', name: 'جاكيت', sizes: ['L', 'XL', '2XL', '3XL'], price: 590 },
+  { id: 'helmet', name: 'خوذة', sizes: ['L', 'XL', '2XL', '3XL'], price: 2500 }];
+// v37: أسعار طلبات الثابتة — لو الصنف المتسجل ملوش سعر بياخد ده (نفس اللي على السيرفر)
+const DEF_PRICE = { bagBike: 700, bagBicycle: 600, tshirt: 100, jacket: 590, helmet: 2500 };
 const TYPES = {
   in: ['وارد للمخزن', 'fa-truck-ramp-box'], issueSup: ['صرف لمشرف / مكتب', 'fa-user-tie'], issueCourier: ['تسليم لمندوب', 'fa-motorcycle'],
   ret: ['مرتجع', 'fa-rotate-left'], retCompany: ['مرتجع لطلبات', 'fa-building-circle-arrow-right'], pay: ['دفع من مندوب', 'fa-money-bill-wave'], refund: ['رجّعنا فلوس لمندوب', 'fa-hand-holding-dollar']
@@ -214,10 +215,9 @@ function setTab(t) {
 async function reload() {
   try {
     const D = await Ops.load(['custody', 'last']);
-    ITEMS = Array.isArray(D.items) && D.items.length ? D.items : DEF_ITEMS;
+    ITEMS = (Array.isArray(D.items) && D.items.length ? D.items : DEF_ITEMS).map(i => ({ id: i.id, name: i.name, sizes: i.sizes || [], price: n0(i.price) > 0 ? n0(i.price) : (DEF_PRICE[i.id] || 0) }));
     MOVES = (D.moves || []).slice().sort((a, b) => String(b.d).localeCompare(String(a.d)) || String(b.at || '').localeCompare(String(a.at || '')));
     $('dlC').innerHTML = (D.couriers || []).filter(c => !Ops.isLeft(c)).map(c => `<option value="${esc(c.id)}">${esc(c.name || '')}</option>`).join('');
-    $('dlCo').innerHTML = [...new Set(ITEMS.map(i => i.company).concat(MOVES.map(m => m.co)).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
     $('loading').style.display = 'none';
     compute(); render();
   } catch (e) { $('loading').style.display = ''; $('loading').innerHTML = '<i class="fas fa-triangle-exclamation"></i>' + esc(e.message); }
@@ -274,7 +274,7 @@ function unitsTable(list) {
   });
   C.us.forEach(u => { if (!u.pcs) return; const info = Ops.unitByKey(u.key); const r = ur(u.key, info ? info.label : u.key.slice(2), ''); r.sup = u.val; r.supPcs = u.pcs; r.held = u.held;
     if (!r.mgr) { const cc = (Ops.data.couriers || []).find(c => Ops.unitOf(c).key === u.key); r.mgr = cc ? Ops.managerOf(cc) : ''; } });
-  return [...m.values()].map(r => ({ ...r, total: r.sup + r.rem, owe: r.cs.reduce((a, x) => a + Math.max(0, x.rem), 0) })).sort((a, b) => (b.sup + b.owe) - (a.sup + a.owe) || b.n - a.n);
+  return [...m.values()].map(r => { const owe = r.cs.reduce((a, x) => a + Math.max(0, x.rem), 0), cred = r.cs.reduce((a, x) => a + Math.max(0, -x.rem), 0); return { ...r, owe, cred, total: r.sup + owe }; }).sort((a, b) => (b.sup + b.owe) - (a.sup + a.owe) || b.n - a.n);
 }
 function filtered() {
   const st = $('fSt').value, sh = $('fShow').value, q = Ops.nkey($('fQ').value);
@@ -292,7 +292,7 @@ function whRows() {
   ITEMS.forEach(it => (it.sizes && it.sizes.length ? it.sizes : ['']).forEach(s => keys.add(it.id + '|' + s)));
   const sz = k => { const s = k.split('|')[1], it = itemCat(k), i = it && it.sizes ? it.sizes.indexOf(s) : -1; return i < 0 ? 99 : i; };
   return [...keys].map(k => { const w = W[k] || { in: 0, out: 0, back: 0, co: 0, sup: 0, cour: 0 }; const inS = w.in - w.out + w.back - w.co; const it = itemCat(k);
-    return { k, lbl: itemLbl(k), cond: condOf(k), ...w, comp: (it && it.company) || '', inS }; })
+    return { k, lbl: itemLbl(k), cond: condOf(k), ...w, inS }; })
     .filter(r => r.cond === 'n' || r.in || r.out || r.back || r.co)
     .sort((a, b) => { const ia = ITEMS.findIndex(i => i.id === a.k.split('|')[0]), ib = ITEMS.findIndex(i => i.id === b.k.split('|')[0]); return ia - ib || sz(a.k) - sz(b.k) || a.cond.localeCompare(b.cond); });
 }
@@ -303,20 +303,22 @@ function render() {
   compute();
   const list = filtered(), all = [...C.cs.values()], U = unitsTable(list), W = whRows();
   const S = k => list.reduce((a, x) => a + x[k], 0);
-  const supVal = U.reduce((a, r) => a + r.sup, 0), recv = S('recv'), ret = S('ret'), paid = S('paid'), rem = S('rem');
+  const supVal = U.reduce((a, r) => a + r.sup, 0), recv = S('recv'), ret = S('ret'), paid = S('paid');
+  const owe = list.reduce((a, x) => a + Math.max(0, x.rem), 0), cred = list.reduce((a, x) => a + Math.max(0, -x.rem), 0), nOwe = list.filter(x => x.rem > 0.009).length, nCred = list.filter(x => x.rem < -0.009).length;
   const pcs = f => W.filter(f).reduce((a, r) => a + Math.max(0, r.inS), 0), whPcs = pcs(() => true), whNew = pcs(r => r.cond === 'n'), whUsed = pcs(r => r.cond === 'u'), whBad = pcs(r => r.cond === 'd');
   const G = list.filter(gone), gAmt = G.reduce((a, x) => a + x.rem, 0);
   $('nMoves').textContent = fmt(MOVES.length);
   $('meta').innerHTML = `آخر تحديث: <b>${new Date().toLocaleString('en-GB', { hour12: false }).slice(0, 17)}</b> · حركات مستخدمة <b>${fmt(MOVES.length)}</b> · آخر بيانات تقرير: <b>${Ops.fullDate(C.lrd)}</b>${Ops.data.viewer ? ' · بتشوف مناديب جهتك بس' : ''}`;
   const K = (l, v, s, cls, on) => `<div class="kpi${on ? ' click' : ''}" ${on ? `onclick="${on}"` : ''}><div class="l">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s || ''}</div></div>`;
-  $('kpis').innerHTML = K('عهدة المشرفين (بالفلوس)', money(supVal), 'قطع مع المشرفين ولسه متسلّمتش')
-    + K('إجمالي اللي استلمه المناديب', money(recv), fmt(list.filter(x => x.recv > 0).length) + ' مندوب')
-    + K('مرتجع من المناديب', money(ret), '')
-    + K('مدفوع من المناديب', money(paid), '', 'pos')
-    + K('المتبقي على المناديب', money(rem), rem > 0 ? 'عليهم' : 'دافعين أكتر (تأمين)', rem > 0 ? 'neg' : 'pos')
-    + K('📦 في المخزن', fmt(whPcs) + ' قطعة', `جديد ${fmt(whNew)} · مستعمل ${fmt(whUsed)}${whBad ? ' · تالف ' + fmt(whBad) : ''}`, 'y', "setTab('stock')")
-    + K('إجمالي العهدة', money(supVal + rem), 'مع المشرف + على المناديب', supVal + rem > 0 ? 'neg' : '')
-    + K('🔴 منقطعين وعليهم', fmt(G.length), money(gAmt) + ' ج (انقطاع ' + C.gap + '+ يوم)', G.length ? 'neg' : '', "$('fShow').value='gone';render()");
+  // v37: «عليهم» و«ليهم» كل واحد لوحده (بدل رقم صافي بالسالب يلخبط)
+  $('kpis').innerHTML = K('إجمالي العهدة', money(supVal + owe) + ' ج', 'مع المشرفين + على المناديب', supVal + owe > 0 ? 'y' : '')
+    + K('عهدة المشرفين', money(supVal) + ' ج', 'قطع مع المشرفين لسه متسلّمتش')
+    + K('على المناديب', money(owe) + ' ج', fmt(nOwe) + ' مندوب عليهم فلوس', owe > 0 ? 'neg' : '', "$('fShow').value='owe';render();document.getElementById('cTbl').scrollIntoView({behavior:'smooth'})")
+    + K('🔴 منقطعين وعليهم', fmt(G.length), money(gAmt) + ' ج · انقطاع ' + C.gap + '+ يوم', G.length ? 'neg' : '', "$('fShow').value='gone';render();document.getElementById('cTbl').scrollIntoView({behavior:'smooth'})")
+    + K('استلموا', money(recv) + ' ج', fmt(list.filter(x => x.recv > 0).length) + ' مندوب')
+    + K('رجّعوا + دفعوا', money(ret + paid) + ' ج', 'مرتجع ' + money(ret) + ' · مدفوع ' + money(paid), 'pos')
+    + K('ليهم (تأمين / زيادة)', money(cred) + ' ج', fmt(nCred) + ' مندوب', cred > 0 ? 'pos' : '', "$('fShow').value='cred';render();document.getElementById('cTbl').scrollIntoView({behavior:'smooth'})")
+    + K('📦 في المخزن', fmt(whPcs) + ' قطعة', `جديد ${fmt(whNew)} · مستعمل ${fmt(whUsed)}${whBad ? ' · تالف ' + fmt(whBad) : ''}`, 'y', "setTab('stock')");
   const topU = U.filter(r => r.total > 0)[0];
   const noPrice = [...new Set([...C.us.values()].flatMap(u => Object.entries(u.held).filter(([k, q]) => q > 0 && !(priceOf(k) > 0)).map(([k]) => itemLbl(k))))];
   $('kpiNote').innerHTML = `<i class="fas fa-circle-info"></i>${MOVES.length ? `على المناديب دلوقتي ${money(list.reduce((a, x) => a + Math.max(0, x.rem), 0))} ج (${fmt(list.filter(x => x.rem > 0.009).length)} مندوب)، وليهم تأمين/زيادة ${money(list.reduce((a, x) => a + Math.max(0, -x.rem), 0))} ج، ومع المشرفين قطع بـ ${money(supVal)} ج، وفي المخزن ${fmt(whPcs)} قطعة.` : 'لسه مفيش حركات متسجلة. ابدأ بـ «حركة جديدة» ← «وارد للمخزن»، أو استورد رصيد البداية من شيت العهدة.'}`
@@ -324,11 +326,11 @@ function render() {
     + (topU ? ` أكبر عهدة عند <b>${esc(topU.label)}</b> (${money(topU.total)} ج).` : '')
     + (noPrice.length && Ops.data.editor ? ` <b style="color:#f59e0b">في قطع مع المشرفين من غير سعر (${esc(noPrice.join('، '))}) — حط سعرها من «الأصناف والأسعار» عشان العهدة تتحسب بالفلوس.</b>` : '');
   // المشرفين
-  $('uTbl').tHead.innerHTML = '<tr><th>المشرف</th><th>المدير</th><th>عهدة المشرف</th><th>مناديب</th><th>استلام المناديب</th><th>مدفوع</th><th>المتبقي على المناديب</th><th>إجمالي العهدة</th><th>منقطعين وعليهم</th><th>مبلغهم</th></tr>';
+  $('uTbl').tHead.innerHTML = '<tr><th>المشرف</th><th>المدير</th><th>عهدة المشرف</th><th>مناديب</th><th>استلموا</th><th>مدفوع</th><th>على المناديب</th><th>ليهم</th><th>إجمالي العهدة</th><th>منقطعين وعليهم</th><th>مبلغهم</th></tr>';
   window._U = U;
-  $('uTbl').tBodies[0].innerHTML = U.map((r, i) => `<tr class="row" onclick="openUnit(${i})"><td class="nm">${esc(r.label)}</td><td class="mut wrap">${esc(r.mgr || '—')}</td><td>${money(r.sup)}${r.supPcs ? `<small style="display:block;color:#888">${fmt(r.supPcs)} قطعة</small>` : ''}</td><td>${fmt(r.n)}</td><td>${money(r.recv)}</td><td class="pos">${money(r.paid)}</td>${remTd(r.rem)}${remTd(r.total).replace('<td', '<td style="font-weight:900"')}<td class="${r.gone ? 'neg' : ''}">${fmt(r.gone)}</td><td class="${r.gone ? 'neg' : ''}">${money(r.goneAmt)}</td></tr>`).join('')
-    || '<tr><td colspan="10" class="empty">مفيش عهدة متسجلة</td></tr>';
-  $('uTbl').tFoot.innerHTML = `<tr><td class="nm">الإجمالي</td><td></td><td>${money(supVal)}</td><td>${fmt(list.length)}</td><td>${money(recv)}</td><td>${money(paid)}</td>${remTd(rem)}<td>${money(supVal + rem)}</td><td>${fmt(G.length)}</td><td>${money(gAmt)}</td></tr>`;
+  $('uTbl').tBodies[0].innerHTML = U.map((r, i) => `<tr class="row" onclick="openUnit(${i})"><td class="nm">${esc(r.label)}<span class="mpct ${r.gone ? 'r' : r.total > 0 ? 'y' : 'g'}">${money(r.total)}</span></td><td class="mut wrap">${esc(r.mgr || '—')}</td><td>${money(r.sup)}${r.supPcs ? `<small style="display:block;color:#888">${fmt(r.supPcs)} قطعة</small>` : ''}</td><td>${fmt(r.n)}</td><td>${money(r.recv)}</td><td class="pos">${money(r.paid)}</td><td class="${r.owe > 0 ? 'neg' : ''}">${money(r.owe)}</td><td class="${r.cred > 0 ? 'pos' : 'mut'}">${money(r.cred)}</td><td style="font-weight:900" class="${r.total > 0 ? 'y' : ''}">${money(r.total)}</td><td class="${r.gone ? 'neg' : ''}">${fmt(r.gone)}</td><td class="${r.gone ? 'neg' : ''}">${money(r.goneAmt)}</td></tr>`).join('')
+    || '<tr><td colspan="11" class="empty">مفيش عهدة متسجلة</td></tr>';
+  $('uTbl').tFoot.innerHTML = `<tr><td class="nm">الإجمالي</td><td></td><td>${money(supVal)}</td><td>${fmt(list.length)}</td><td>${money(recv)}</td><td>${money(paid)}</td><td>${money(owe)}</td><td>${money(cred)}</td><td>${money(supVal + owe)}</td><td>${fmt(G.length)}</td><td>${money(gAmt)}</td></tr>`;
   // المناديب
   renderCouriers(list.sort((a, b) => b.rem - a.rem || b.recv - a.recv));
   // المخزن
@@ -346,7 +348,7 @@ function render() {
 function renderCouriers(list) {
   $('cTbl').tHead.innerHTML = '<tr><th>المندوب</th><th>الكود</th><th>المشرف</th><th>الحالة</th><th>استلم إيه</th><th>قيمة المستلم</th><th>المرتجع</th><th>دفع</th><th>عليه</th><th>آخر يوم عمل</th><th>الانقطاع</th><th>تنبيه</th></tr>';
   window._L = list;
-  $('cTbl').tBodies[0].innerHTML = list.map((x, i) => `<tr class="row" onclick="openCourier('${esc(x.id)}')"><td class="nm">${esc(x.c ? x.c.name : 'مش متسجل في إدارة طلبات')}</td><td class="mut">${esc(x.id)}</td><td class="wrap">${esc(x.unit.label)}</td>
+  $('cTbl').tBodies[0].innerHTML = list.map((x, i) => `<tr class="row" onclick="openCourier('${esc(x.id)}')"><td class="nm">${esc(x.c ? x.c.name : 'مش متسجل في إدارة طلبات')}<span class="mpct ${gone(x) ? 'r' : x.rem > 0.009 ? 'y' : 'g'}">${x.rem < -0.009 ? 'ليه ' + money(-x.rem) : money(x.rem)}</span></td><td class="mut">${esc(x.id)}</td><td class="wrap">${esc(x.unit.label)}</td>
     <td>${x.left ? '<span class="chip r">اقاله</span>' : x.c ? '<span class="chip g">شغال</span>' : '<span class="chip">—</span>'}</td><td class="wrap" style="max-width:180px;font-size:.68rem">${esc(x.heldTxt || '—')}</td>
     <td>${money(x.recv)}</td><td>${money(x.ret)}</td><td class="pos">${money(x.paid)}</td>${remTd(x.rem)}<td class="mut">${Ops.showDate(x.lw)}</td><td class="${x.gapD >= C.gap ? 'neg' : ''}">${x.gapD == null ? '—' : x.gapD + ' يوم' + (x.never ? ' (مشتغلش)' : '')}</td>
     <td>${gone(x) ? '<span class="chip r">منقطع وعليه</span>' : x.rem > 1000 ? '<span class="chip o">مبلغ كبير</span>' : ''}</td></tr>`).join('')
@@ -409,7 +411,6 @@ function lineHtml() {
   return `<div class="add-row mv-line" style="margin-top:6px"><select class="l-cat" onchange="lineCat(this)">${ITEMS.map(i => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('')}</select>
     <select class="l-size"></select><input class="l-qty n" type="number" min="1" step="1" value="1" style="max-width:90px" title="الكمية">
     <select class="l-cond" title="الحالة" onchange="moveInfo()" style="max-width:100px"><option value="n">جديد</option><option value="u">مستعمل</option><option value="d">تالف</option></select>
-    <input class="l-price n" type="number" min="0" step="any" placeholder="سعرها على المندوب" style="max-width:110px" title="سعرها على المندوب">
     <button type="button" class="ic-btn del" onclick="this.parentElement.remove();moveInfo()" title="شيل"><i class="fas fa-xmark"></i></button></div>`;
 }
 function lineCat(sel) {
@@ -417,8 +418,6 @@ function lineCat(sel) {
   const sz = it.sizes && it.sizes.length ? it.sizes : [''];
   row.querySelector('.l-size').innerHTML = sz.map(s => `<option value="${esc(s)}">${s ? esc(s) : 'مقاس واحد'}</option>`).join('');
   row.querySelector('.l-size').style.display = sz.length > 1 || sz[0] ? '' : 'none';
-  row.querySelector('.l-price').value = it.price || '';
-  row.querySelector('.l-price').style.display = MT === 'issueCourier' ? '' : 'none';
   row.querySelector('.l-cond').value = defCond();
   moveInfo();
 }
@@ -429,7 +428,7 @@ function openMove(type, unitKey, cid) {
   $('mvTypes').innerHTML = Object.entries(TYPES).map(([k, v]) => `<button type="button" data-k="${k}"><i class="fas ${v[1]}"></i>${v[0]}</button>`).join('');
   $('mvTypes').querySelectorAll('button').forEach(b => b.onclick = () => setMT(b.dataset.k));
   $('m_unit').innerHTML = '<option value="">اختار...</option>' + Ops.allUnits().sort((a, b) => a.label.localeCompare(b.label, 'ar')).map(u => `<option value="${esc(u.key)}">${esc(u.label)}</option>`).join('');
-  $('m_d').value = Ops.today(); $('m_d').max = Ops.today(); $('m_note').value = ''; $('m_amt').value = ''; $('m_co').value = ''; $('m_cid').value = cid || ''; $('mErr').textContent = '';
+  $('m_d').value = Ops.today(); $('m_d').max = Ops.today(); $('m_note').value = ''; $('m_amt').value = ''; $('m_cid').value = cid || ''; $('mErr').textContent = '';
   $('m_lines').innerHTML = ''; addLine();
   setMT(type || 'in');
   if (unitKey) $('m_unit').value = unitKey;
@@ -440,11 +439,9 @@ function setMT(k) {
   MT = k; $('mvTypes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
   const show = (id, on) => { $(id).style.display = on ? '' : 'none'; };
   const money_ = k === 'pay' || k === 'refund';
-  show('m_amtF', money_); show('m_linesF', !money_); show('m_coF', k === 'in' || k === 'retCompany');
+  show('m_amtF', money_); show('m_linesF', !money_);
   show('m_cidF', ['issueCourier', 'pay', 'refund', 'ret'].includes(k)); show('m_unitF', k === 'issueSup'); show('m_srcF', k === 'issueCourier' || k === 'ret');
-  $('m_lines').querySelectorAll('.l-price').forEach(p => p.style.display = k === 'issueCourier' ? '' : 'none');
   $('m_lines').querySelectorAll('.l-cond').forEach(p => { p.value = defCond(); });
-  $('m_coF').querySelector('label').textContent = k === 'in' ? 'جاي من' : 'راجع لـ'; if (!$('m_co').value) $('m_co').value = 'طلبات';
   if (k === 'issueCourier') { $('m_srcL').textContent = 'بيتسلّم من'; $('m_src').innerHTML = '<option value="sup">عهدة المشرف بتاعه</option><option value="wh">المخزن مباشرة</option>'; }
   if (k === 'ret') { $('m_srcL').textContent = 'المرتجع'; $('m_src').innerHTML = '<option value="c2wh">من المندوب ← للمخزن</option><option value="c2sup">من المندوب ← للمشرف</option><option value="sup2wh">من المشرف ← للمخزن</option>'; }
   srcUi(); moveInfo();
@@ -457,7 +454,7 @@ function findCourier(v) {
   const id = Ops.idOf(v); const c = Ops.courier(id); if (c) return c;
   const k = Ops.nkey(v); const m = (Ops.data.couriers || []).filter(c => Ops.nkey(c.name).startsWith(k)); return m.length === 1 ? m[0] : null;
 }
-function lines() { return [...$('m_lines').querySelectorAll('.mv-line')].map(r => ({ item: r.querySelector('.l-cat').value + '|' + (r.querySelector('.l-size').value || ''), cond: r.querySelector('.l-cond').value || 'n', qty: n0(r.querySelector('.l-qty').value), price: MT === 'issueCourier' && r.querySelector('.l-price').value !== '' ? n0(r.querySelector('.l-price').value) : null })).filter(l => l.qty !== 0); }
+function lines() { return [...$('m_lines').querySelectorAll('.mv-line')].map(r => ({ item: r.querySelector('.l-cat').value + '|' + (r.querySelector('.l-size').value || ''), cond: r.querySelector('.l-cond').value || 'n', qty: n0(r.querySelector('.l-qty').value), price: null })).filter(l => l.qty !== 0); }
 // مفتاح الرصيد: المخزن بالحالة، والمشرف والمندوب بالصنف بس
 const akey = (from, l) => from === 'wh' ? wk(l.item, l.cond) : l.item;
 // الرصيد المتاح لكل صنف في المكان اللي هيطلع منه
@@ -478,7 +475,9 @@ function moveInfo() {
   const from = MT === 'in' ? null : MT === 'issueSup' || MT === 'retCompany' ? 'wh' : MT === 'issueCourier' ? ($('m_src').value === 'wh' ? 'wh' : 'sup') : MT === 'ret' ? ($('m_src').value === 'sup2wh' ? 'sup' : 'c') : null;
   if (from && !(MT === 'pay' || MT === 'refund')) {
     const key = from === 'sup' ? (MT === 'issueCourier' ? (c ? Ops.unitOf(c).key : '') : $('m_unit').value) : from === 'c' ? (c ? c.id : '') : '';
-    const L = lines(); if (L.length) h += 'المتاح: ' + L.map(l => `${esc(itemLbl(akey(from, l)))} <b>${fmt(avail(from, key, akey(from, l)))}</b>`).join(' · ') + (from === 'wh' ? ' (في المخزن)' : from === 'sup' ? ' (مع المشرف)' : ' (مع المندوب)');
+    const L = lines();
+    if (MT === 'issueCourier' && L.length) h += 'هيتحسب على المندوب: ' + L.map(l => `${esc(itemLbl(l.item))} × ${fmt(l.qty)} = <b>${money(l.qty * priceOf(l.item))}</b> ج`).join(' · ') + '<br>';
+    if (L.length) h += 'المتاح: ' + L.map(l => `${esc(itemLbl(akey(from, l)))} <b>${fmt(avail(from, key, akey(from, l)))}</b>`).join(' · ') + (from === 'wh' ? ' (في المخزن)' : from === 'sup' ? ' (مع المشرف)' : ' (مع المندوب)');
   }
   box.innerHTML = h; box.classList.toggle('show', !!h);
 }
@@ -502,18 +501,17 @@ async function saveMove(e) {
     if (MT === 'retCompany') from = 'wh';
     if (MT === 'issueCourier') { from = $('m_src').value === 'wh' ? 'wh' : 'sup'; fkey = Ops.unitOf(c).key; if (from === 'sup' && !fkey) return err('المندوب ده مش تحت مشرف أو مكتب — اختار «المخزن مباشرة»'); }
     if (MT === 'ret') { const s = $('m_src').value; from = s === 'sup2wh' ? 'sup' : 'c'; fkey = s === 'sup2wh' ? $('m_unit').value : c.id; if (s === 'sup2wh' && !fkey) return err('اختار المشرف أو المكتب'); if (s === 'c2sup' && !Ops.unitOf(c).key) return err('المندوب ده مش تحت مشرف'); }
-    if (MT === 'issueCourier') { const np = L.filter(l => !((l.price != null ? l.price : priceOf(l.item)) > 0)); if (np.length) return err('حدد سعر القطعة: ' + np.map(l => itemLbl(l.item)).join('، ') + ' — المندوب لازم يتحسب عليه قيمة اللي استلمه'); }
-    if (L.some(l => l.price != null && l.price < 0)) return err('السعر مينفعش يبقى بالسالب');
+    if (MT === 'issueCourier') { const np = L.filter(l => !(priceOf(l.item) > 0)); if (np.length) return err('الصنف ده ملوش سعر: ' + np.map(l => itemLbl(l.item)).join('، ') + ' — حط سعره مرة واحدة في «الأصناف والأسعار»'); }
     // ميطلعش أكتر من المتاح
     const need = {}; L.forEach(l => { const k = akey(from, l); need[k] = (need[k] || 0) + l.qty; });
     if (from) { const short = Object.entries(need).filter(([it, q]) => q > avail(from, fkey, it)); if (short.length) return err('مفيش كفاية: ' + short.map(([it, q]) => `${itemLbl(it)} (المتاح ${fmt(avail(from, fkey, it))} والمطلوب ${fmt(q)})`).join('، ')); }
     L.forEach(l => {
       const m = { ...base, id: Ops.newId('m'), item: l.item, qty: l.qty };
       if (l.cond === 'u' || l.cond === 'd') m.cond = l.cond;
-      if (MT === 'in') { m.type = 'in'; m.co = $('m_co').value.trim(); }
-      if (MT === 'retCompany') { m.type = 'retCompany'; m.co = $('m_co').value.trim(); }
+      if (MT === 'in') { m.type = 'in'; m.co = 'طلبات'; }
+      if (MT === 'retCompany') { m.type = 'retCompany'; m.co = 'طلبات'; }
       if (MT === 'issueSup') { const u = Ops.unitByKey($('m_unit').value) || {}; m.type = 'issueSup'; m.unit = $('m_unit').value; m.unitName = u.label || ''; }
-      if (MT === 'issueCourier') { const u = Ops.unitOf(c); m.type = 'issueCourier'; m.cid = c.id; m.unit = u.key; m.unitName = u.label; m.src = from; m.price = l.price != null ? l.price : priceOf(l.item); }
+      if (MT === 'issueCourier') { const u = Ops.unitOf(c); m.type = 'issueCourier'; m.cid = c.id; m.unit = u.key; m.unitName = u.label; m.src = from; m.price = priceOf(l.item); }
       if (MT === 'ret') {
         const s = $('m_src').value;
         if (s === 'sup2wh') { const u = Ops.unitByKey(fkey) || {}; m.type = 'retStore'; m.from = 'sup'; m.unit = fkey; m.unitName = u.label || ''; }
@@ -548,14 +546,14 @@ async function delMove(id) {
 /* ---------- الأصناف ---------- */
 function renderItems() {
   $('iTbl').tBodies[0].innerHTML = ITEMS.map((it, i) => `<tr data-i="${i}"><td><input class="i-name" value="${esc(it.name)}" style="width:100%"></td><td><input class="i-sizes" value="${esc((it.sizes || []).join(', '))}" placeholder="من غير مقاسات" style="width:100%;direction:ltr"></td>
-    <td><input class="i-price n" type="number" min="0" step="any" value="${it.price || ''}" style="width:100px"></td><td><input class="i-co" value="${esc(it.company || '')}" list="dlCo" style="width:100%"></td>
+    <td><input class="i-price n" type="number" min="0" step="any" value="${it.price || ''}" style="width:110px"></td>
     <td><span class="ic-btn del" title="حذف" onclick="this.closest('tr').remove()"><i class="fas fa-trash"></i></span></td></tr>`).join('');
   $('iTbl').querySelectorAll('input').forEach(x => { x.style.background = 'rgba(0,0,0,.6)'; x.style.border = '1px solid #333'; x.style.borderRadius = '8px'; x.style.padding = '6px 8px'; x.style.color = '#fff'; });
 }
-function addCat() { ITEMS = readItems().concat([{ id: 'c' + Date.now().toString(36), name: 'صنف جديد', sizes: [], price: 0, company: '' }]); renderItems(); }
+function addCat() { ITEMS = readItems().concat([{ id: 'c' + Date.now().toString(36), name: 'صنف جديد', sizes: [], price: 0 }]); renderItems(); }
 function readItems() {
   return [...$('iTbl').tBodies[0].rows].map(tr => { const o = ITEMS[+tr.dataset.i] || { id: 'c' + Date.now().toString(36) + tr.rowIndex };
-    return { id: o.id, name: tr.querySelector('.i-name').value.trim() || o.name, sizes: tr.querySelector('.i-sizes').value.split(/[,،\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean), price: n0(tr.querySelector('.i-price').value), company: tr.querySelector('.i-co').value.trim() }; });
+    return { id: o.id, name: tr.querySelector('.i-name').value.trim() || o.name, sizes: tr.querySelector('.i-sizes').value.split(/[,،\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean), price: n0(tr.querySelector('.i-price').value) }; });
 }
 async function saveItems() {
   const list = readItems();
@@ -590,7 +588,7 @@ async function pickImport(f) {
     IMP = rows;
     const sum = k => rows.reduce((a, r) => a + r[k], 0);
     $('impPrev').innerHTML = `من تاب «${esc(s.name)}»: <b>${fmt(rows.length)}</b> مندوب · مدفوع <b>${money(sum('paid'))}</b> ج${sum('recv') ? ' · مستلم ' + money(sum('recv')) : ''}${sum('ret') ? ' · مرتجع ' + money(sum('ret')) : ''}`
-      + (unknown ? `<br><span style="color:#f59e0b">${unknown} كود مش متسجل في إدارة طلبات — هيتسجلوا برضه وهيظهروا «مش متسجل».</span>` : '')
+      + (unknown ? `<br><span style="color:#f59e0b">${unknown} كود مش من المناديب الشغالين (مقالين أو مش متسجلين) — هيتسجلوا برضه، والمقالين هيظهروا باسمهم بعد الحفظ.</span>` : '')
       + (MOVES.some(m => m.op) ? '<br>رصيد البداية القديم هيتمسح ويتبدّل بده.' : '');
     $('impPrev').classList.add('show'); $('impGo').disabled = false;
   } catch (e) { $('impErr').textContent = e.message; }

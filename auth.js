@@ -43,7 +43,7 @@ const AuthModule = (() => {
     function homeFor(u) {
         if (u && u.role === 'recruit') return inRc() ? './home.html' : './recruit/home.html';
         if (u && u.role === 'viewer') return VIEWER_HOME;
-        if (u && u.role === 'custom') { const s = SEC_ORDER.find(k => (u.perms || {})[k]); return s ? './' + secPage(s) : (inRc() ? '../systems.html' : './systems.html'); }   // v39: حساب الموارد البشرية بس => صفحة الأنظمة
+        if (u && u.role === 'custom') { const s = SEC_ORDER.find(k => (u.perms || {})[k]); return s ? './' + secPage(s) : './settings.html'; }
         return './dashboard.html';
     }
     // القسم ده مسموح للمستخدم؟ 'v' عرض أو 'e' تعديل (المدير والمحرر كله مسموح)
@@ -86,16 +86,17 @@ const AuthModule = (() => {
             if (sec && !can(u, sec, 'v')) { window.location.replace(homeFor(u)); return null; }
             applyCustom(u);
         }
-        if (!inRc()) sysLink(u);
+        if (!inRc()) rcLink(u);
         return u;
     }
-    // v39: لينك «تبديل النظام» (صفحة الترحيب) للي عنده أكتر من نظام: الموارد البشرية / إدارة مرشحين طلبات / إدارة تشغيل طلبات
-    function sysLink(u) {
-        if (!u || (u.systems || []).length < 2) return;
+    // v38: لينك «نظام الاستقطاب» في القائمة الجانبية للمدير والمشرف/المكتب/مدير المنطقة
+    function rcLink(u) {
+        const href = u.role === 'admin' ? './recruit/home.html' : (u.role === 'viewer' && RC_ENT.includes(u.scopeType)) ? './recruit/perf.html' : '';
+        if (!href) return;
         const add = () => {
-            const sb = document.querySelector('.sidebar'); if (!sb || sb.querySelector('.sys-link')) return;
-            const a = document.createElement('a'); a.href = './systems.html?pick=1'; a.className = 'nav-item v-ok sys-link';
-            a.innerHTML = '<i class="fas fa-table-cells-large"></i><span>تبديل النظام</span>';
+            const sb = document.querySelector('.sidebar'); if (!sb || sb.querySelector('.rc-sys-link')) return;
+            const a = document.createElement('a'); a.href = href; a.className = 'nav-item v-ok rc-sys-link';
+            a.innerHTML = '<i class="fas fa-user-plus"></i><span>نظام الاستقطاب</span>';
             const out = [...sb.querySelectorAll('a.nav-item')].find(x => /logout|تسجيل الخروج/.test((x.getAttribute('onclick') || '') + x.textContent));
             if (out) out.parentNode.insertBefore(a, out); else (sb.querySelector('nav') || sb).appendChild(a);
         };

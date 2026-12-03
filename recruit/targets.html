@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icons/favicon.png">
+<title>التارجت الشهري — نظام الاستقطاب — أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../ops.css">
+<link rel="stylesheet" href="../compact.css">
+<link rel="stylesheet" href="./rc.css">
+<script>window.APP_BASE='../';window.APP_HOME='./home.html';window.APP_NO_TOUR=1;
+window.APP_NAV_ITEMS=[['home.html','fa-house','الرئيسية'],['cands.html','fa-user-plus','المرشحين'],['perf.html','fa-ranking-star','الأداء'],['targets.html','fa-bullseye','التارجت'],['../chat.html','fa-comments','الشات']];</script>
+<script src="../compact.js" defer></script>
+</head>
+<body class="rcw">
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>التارجت الشهري</h2><p id="subTitle">عدد التعيينات المطلوبة من كل مسوّق ومشرف ومكتب ومدير مقر</p></div>
+    <div class="topbar-spacer"></div>
+    <div class="toolbar"><button class="btn btn-ghost btn-sm" onclick="exportX()" data-s="إكسيل"><i class="fas fa-file-excel"></i> تصدير</button>
+<button class="btn btn-primary btn-sm" id="saveBtn" onclick="saveAll()" data-s="حفظ"><i class="fas fa-floppy-disk"></i> حفظ التارجت</button></div>
+  </header>
+  <main class="content"><div class="wrap">
+
+    <div class="card" style="padding:12px 14px"><div class="rc-bar">
+      <label style="font-weight:800;font-size:.8rem">الشهر</label><select id="fMonth"></select>
+      <span class="grow"></span>
+      <button class="btn btn-ghost btn-sm" onclick="copyLast()"><i class="fas fa-copy"></i> انسخ تارجت الشهر اللي فات</button>
+      <button class="btn btn-ghost btn-sm" onclick="paste()"><i class="fas fa-paste"></i> لصق جدول</button>
+    </div></div>
+    <nav class="tabs" id="tabs">
+      <div class="tab on" data-t="mk"><i class="fas fa-bullhorn"></i> المسوقين <span class="n" id="n_mk">0</span></div>
+      <div class="tab" data-t="supervisor"><i class="fas fa-user-tie"></i> المشرفين <span class="n" id="n_supervisor">0</span></div>
+      <div class="tab" data-t="office"><i class="fas fa-building"></i> المكاتب 4PL <span class="n" id="n_office">0</span></div>
+      <div class="tab" data-t="areaManager"><i class="fas fa-location-dot"></i> مديرين المقرات <span class="n" id="n_areaManager">0</span></div>
+    </nav>
+    <div class="card" style="padding:12px">
+      <div class="sec-h"><h3><span class="bar"></span><span id="tTitle"></span></h3><small class="rc-pill" id="tSum"></small></div>
+      <div class="rc-bar" style="margin-bottom:10px"><input type="search" id="fQ" class="grow" placeholder="بحث بالاسم..."></div>
+      <div class="tbl-wrap"><table class="t" id="tbl"><thead><tr><th>الاسم</th><th id="thx">تفاصيل</th><th>تارجت التعيينات</th></tr></thead><tbody></tbody></table></div>
+      <div class="rc-note"><i class="fas fa-circle-info"></i>التارجت = <b>عدد التعيينات</b> المطلوبة في الشهر (المندوب بيتحسب «اتعيّن» لما مسؤول التواصل يأكد إنه استلم المرفقات). سيب الخانة فاضية لو مفيش تارجت. ومتنساش تدوس «حفظ».</div>
+    </div>
+    <div class="card empty" id="loading" style="padding:20px;text-align:center"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>
+
+  </div></main>
+</div>
+<script src="../storage.js"></script>
+<script src="../auth.js"></script>
+<script src="../chat.js" defer></script>
+<script src="./rc.js"></script>
+<script>
+
+const { $, esc, api, toast, modal, busy } = RC;
+let TAB = 'mk', VAL = {}, DIRTY = false;
+const LBL = { mk: 'المسوقين', supervisor: 'المشرفين', office: 'المكاتب 4PL', areaManager: 'مديرين المقرات' };
+const key = (t, n) => t + '|' + RC.nkey(n);
+function ents(t) {
+  const B = RC.B;
+  if (t === 'mk') return B.staff.filter(s => s.type === 'mk').map(s => ({ name: s.name, x: s.shift || 'نهاري' }));
+  if (t === 'supervisor') return B.org.sups.map(u => ({ name: u.name, x: u.zones.join('، ') }));
+  if (t === 'office') return B.org.offices.map(u => ({ name: u.name, x: u.zones.join('، ') }));
+  return B.org.ams.map(n => ({ name: n, x: B.org.hubs.filter(h => h.manager === n).map(h => h.name).join('، ') }));
+}
+function draw() {
+  ['mk', 'supervisor', 'office', 'areaManager'].forEach(t => $('n_' + t).textContent = ents(t).filter(e => +VAL[key(t, e.name)] > 0).length + '/' + ents(t).length);
+  document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('on', x.dataset.t === TAB));
+  const q = RC.nkey($('fQ').value), list = ents(TAB).filter(e => !q || RC.nkey(e.name).includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  $('tTitle').textContent = 'تارجت ' + LBL[TAB] + ' — ' + RC.monthName($('fMonth').value);
+  $('thx').textContent = TAB === 'mk' ? 'الوردية' : TAB === 'areaManager' ? 'المقرات' : 'الزونات';
+  $('tSum').textContent = 'الإجمالي: ' + ents(TAB).reduce((s, e) => s + (+VAL[key(TAB, e.name)] || 0), 0) + ' تعيين';
+  $('tbl').querySelector('tbody').innerHTML = list.map(e => `<tr><td class="nm" data-l="الاسم"><b>${esc(e.name)}</b></td><td data-l="تفاصيل"><span class="rc-sub">${esc(e.x || '—')}</span></td>
+    <td data-l="التارجت"><input type="number" min="0" step="1" class="rc-in rc-tgt" data-n="${esc(e.name)}" value="${VAL[key(TAB, e.name)] || ''}" placeholder="—"></td></tr>`).join('') || '<tr><td colspan="3">مفيش أسماء متسجلة هنا</td></tr>';
+}
+$('tbl').addEventListener('input', e => { const i = e.target.closest('input[data-n]'); if (!i) return; VAL[key(TAB, i.dataset.n)] = i.value; DIRTY = true; $('tSum').textContent = 'الإجمالي: ' + ents(TAB).reduce((s, x) => s + (+VAL[key(TAB, x.name)] || 0), 0) + ' تعيين'; });
+$('tabs').addEventListener('click', e => { const x = e.target.closest('.tab'); if (x) { TAB = x.dataset.t; draw(); } });
+$('fQ').addEventListener('input', draw);
+async function loadMonth() {
+  const r = await api('GET', '/api/rc/targets', { month: $('fMonth').value });
+  VAL = {}; r.rows.forEach(t => VAL[key(t.type, t.name)] = t.hires); DIRTY = false; draw();
+}
+$('fMonth').addEventListener('change', async () => { if (DIRTY && !confirm('فيه تعديلات متحفظتش — تكمّل من غير حفظ؟')) return; await loadMonth(); });
+function rowsOut() { const out = []; ['mk', 'supervisor', 'office', 'areaManager'].forEach(t => ents(t).forEach(e => { const v = VAL[key(t, e.name)]; if (String(v || '').trim() !== '') out.push({ type: t, name: e.name, hires: v }); })); return out; }
+function saveAll() { busy($('saveBtn'), async () => { const r = await api('POST', '/api/rc/targets', { month: $('fMonth').value, rows: rowsOut() }); DIRTY = false; toast('اتحفظ تارجت ' + r.n + ' جهة ✅'); await loadMonth(); }).catch(() => {}); }
+async function copyLast() {
+  const m = $('fMonth').value, d = new Date(m + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 1);
+  const pm = d.toISOString().slice(0, 7), r = await api('GET', '/api/rc/targets', { month: pm });
+  if (!r.rows.length) return toast('مفيش تارجت في ' + RC.monthName(pm), 'error');
+  r.rows.forEach(t => VAL[key(t.type, t.name)] = t.hires); DIRTY = true; draw(); toast('اتنسخ ' + r.rows.length + ' — راجع ودوس حفظ');
+}
+function paste() {
+  const m = modal(`<h4><i class="fas fa-paste" style="color:var(--apache-yellow)"></i> لصق جدول — ${LBL[TAB]}</h4><p class="rc-hint">انسخ عمودين من إكسيل: <b>الاسم</b> و<b>التارجت</b> والصقهم هنا.</p>
+    <textarea id="pT" class="rc-in" rows="8" dir="rtl"></textarea><div class="modal-actions"><button class="btn btn-ghost" data-x>إلغاء</button><button class="btn btn-primary" id="pGo">طبّق</button></div>`);
+  m.querySelector('#pGo').onclick = () => {
+    const names = ents(TAB); let ok = 0, bad = [];
+    m.querySelector('#pT').value.split(/\r?\n/).forEach(l => { const p = l.split(/\t|,|;/).map(x => x.trim()).filter(Boolean); if (p.length < 2) return; const v = RC.toEn(p[p.length - 1]).replace(/\D/g, ''), n = p.slice(0, -1).join(' ');
+      const hit = names.find(e => RC.nkey(e.name) === RC.nkey(n)); if (hit && v !== '') { VAL[key(TAB, hit.name)] = v; ok++; } else bad.push(n); });
+    m.remove(); DIRTY = true; draw(); toast(`اتطبّق ${ok}` + (bad.length ? ` — مش لاقي: ${bad.slice(0, 5).join('، ')}` : ''), bad.length ? 'error' : 'success');
+  };
+}
+function exportX() {
+  RC.exportXL('تارجت الاستقطاب ' + $('fMonth').value, ['mk', 'supervisor', 'office', 'areaManager'].map(t => ({ name: LBL[t], rows: [['الاسم', 'تفاصيل', 'تارجت التعيينات']].concat(ents(t).map(e => [e.name, e.x, +VAL[key(t, e.name)] || ''])) }))).catch(e => toast(e.message, 'error'));
+}
+(async () => {
+  const me = await RC.boot('admin mgr'); if (!me) return;
+  const cur = RC.B.today.slice(0, 7), ms = [];
+  for (let i = -6; i <= 2; i++) { const d = new Date(cur + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + i); ms.push(d.toISOString().slice(0, 7)); }
+  $('fMonth').innerHTML = ms.reverse().map(m => `<option value="${m}"${m === cur ? ' selected' : ''}>${RC.monthName(m)}</option>`).join('');
+  await loadMonth(); $('loading').style.display = 'none';
+})();
+
+</script>
+</body>
+</html>

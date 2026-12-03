@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icons/favicon.png">
+<title>المرشحين — نظام الاستقطاب — أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../ops.css">
+<link rel="stylesheet" href="../compact.css">
+<link rel="stylesheet" href="./rc.css">
+<script>window.APP_BASE='../';window.APP_HOME='./home.html';window.APP_NO_TOUR=1;
+window.APP_NAV_ITEMS=[['home.html','fa-house','الرئيسية'],['cands.html','fa-user-plus','المرشحين'],['perf.html','fa-ranking-star','الأداء'],['targets.html','fa-bullseye','التارجت'],['../chat.html','fa-comments','الشات']];</script>
+<script src="../compact.js" defer></script>
+</head>
+<body class="rcw">
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>المرشحين والمراحل</h2><p id="subTitle">من التسجيل لحد التعيين: الحضور ← البري سكريننج ← التسليم ← التعيين</p></div>
+    <div class="topbar-spacer"></div>
+    <div class="toolbar"><button class="btn btn-ghost btn-sm" onclick="exportX()" data-s="إكسيل"><i class="fas fa-file-excel"></i> تصدير إكسيل</button>
+<button class="btn btn-primary btn-sm" id="addBtn" onclick="openForm()" style="display:none" data-s="إضافة"><i class="fas fa-user-plus"></i> إضافة مرشح</button></div>
+  </header>
+  <main class="content"><div class="wrap">
+
+    <div class="card" style="padding:12px 14px">
+      <div class="rc-bar">
+        <input type="search" id="fQ" class="grow" placeholder="بحث بالاسم أو التليفون أو الرقم القومي..." autocomplete="off">
+        <select id="fZone"><option value="">كل الزونات</option></select>
+        <select id="fMk" style="display:none"><option value="">كل المسوقين</option></select>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="card" style="padding:12px">
+      <div class="sec-h"><h3><span class="bar"></span><span id="tTitle">المرشحين</span></h3><small id="tCount" class="rc-pill"></small></div>
+      <div class="tbl-wrap"><table class="t rt" id="tbl"><thead></thead><tbody></tbody></table></div>
+      <div class="rc-empty" id="empty" style="display:none"></div>
+      <div class="rc-note" id="tNote"></div>
+    </div>
+    <div class="card empty" id="loading" style="padding:20px;text-align:center"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>
+
+  </div></main>
+</div>
+<script src="../storage.js"></script>
+<script src="../auth.js"></script>
+<script src="../chat.js" defer></script>
+<script src="./rc.js"></script>
+<script>
+
+const { $, esc, fmt, chip, dShow, dFull, hoShow, api, toast, modal, confirmBox, busy } = RC;
+let L = [], TAB = 'att', R = '';
+const TABS = [
+  ['att', 'fa-chalkboard-user', 'الحضور', c => c.stage === 'att' && !(+c.miss), 'مرشحين لسه في أول مرحلة: مستنيين المحاضرة أو تأكيد الحضور من مسؤول التحضير.'],
+  ['l1', 'fa-clock', 'متأخر يوم', c => c.stage === 'att' && +c.miss === 1, 'غابوا يوم — المسوّق يكلمهم يحضروا المحاضرة الجاية.'],
+  ['l2', 'fa-clock', 'يومين', c => c.stage === 'att' && +c.miss === 2, 'غابوا يومين — محتاجين متابعة جامدة.'],
+  ['l3', 'fa-clock', '3 أيام', c => c.stage === 'att' && +c.miss === 3, 'غابوا 3 أيام — آخر فرصة، لو غاب بكرة بيتحول للفريز.'],
+  ['frz', 'fa-snowflake', '4 أيام (فريز)', c => c.stage === 'frz', 'غابوا 4 أيام واتحولوا للفريز. تقدر ترجّع أي حد بمحاضرة جديدة من زرار «رجّعه».'],
+  ['ps1', 'fa-phone', 'بري سكريننج ١', c => c.stage === 'ps1', 'مسؤول التحضير قال حضروا — مسؤول التواصل يكلمهم يتأكد وياخد ميعاد استلام المرفقات.'],
+  ['ho', 'fa-box-open', 'التسليمات', c => c.stage === 'ho', 'مستنيين يستلموا البوتش والتيشيرت والجاكيت والخوذة في الميعاد المتفق عليه.'],
+  ['ps2', 'fa-phone-volume', 'بري سكريننج ٢', c => c.stage === 'ps2', 'مسؤول التحضير قال استلموا — مسؤول التواصل يتأكد بمكالمة.'],
+  ['done', 'fa-user-check', 'اتعيّنوا', c => c.stage === 'done' || c.stage === 'linked', 'خلصوا كل المراحل واتحولوا لإدارة طلبات. اللي لسه «مستني إيدي» بيتربط من إدارة طلبات أول ما يظهر في السحبة.'],
+  ['all', 'fa-list', 'الكل', c => true, 'كل المرشحين في كل المراحل (اللي اتربطوا بإيدي بيفضلوا هنا شهرين).'],
+];
+window.RC_FIND = id => L.find(c => c.id === id);
+const lateAsk = c => c.stage === 'att' && c.attDate < RC.B.today;
+function refTxt(c) { return c.refType === 'mk' ? 'المسوّق' : (RC.REF[c.refType] || '') + (c.refName ? ': ' + c.refName : ''); }
+function when(c) {
+  if (c.stage === 'att') return `${dShow(c.attDate)}${c.attDate === RC.B.today ? ' <span class="rc-pill">النهارده</span>' : lateAsk(c) ? ' <span class="rc-pill warn">مستني تأكيد</span>' : ''}`;
+  if (c.stage === 'ho' || c.stage === 'ps2') return hoShow(c.hoAt);
+  if (c.stage === 'done') return 'اتعيّن ' + dShow(c.doneOn);
+  if (c.stage === 'linked') return 'إيدي <b dir="ltr">' + esc(c.linkedId) + '</b>';
+  if (c.stage === 'frz') return 'فريز ' + dShow(c.frzOn);
+  return dShow(c.attOn || c.attDate);
+}
+function rows() {
+  const t = TABS.find(x => x[0] === TAB), q = RC.nkey($('fQ').value), z = $('fZone').value, mk = $('fMk').value;
+  return L.filter(t[3]).filter(c => (!z || c.zone === z) && (!mk || String(c.mkId) === mk) && (!q || RC.nkey([c.nameAr, c.nameEn, c.phone, c.phone2, c.nid, c.linkedId].join(' ')).includes(q)))
+    .sort((a, b) => TAB === 'ho' ? String(a.hoAt).localeCompare(String(b.hoAt)) : TAB === 'att' || TAB.startsWith('l') ? String(a.attDate).localeCompare(String(b.attDate)) : b.id - a.id);
+}
+function draw() {
+  const ent = R === 'ent';
+  $('tabs').innerHTML = TABS.map(t => { const n = L.filter(t[3]).length; return `<div class="tab${t[0] === TAB ? ' on' : ''}${/^l|frz/.test(t[0]) && n ? ' alert' : ''}" data-t="${t[0]}"><i class="fas ${t[1]}"></i> ${t[2]} <span class="n">${n}</span></div>`; }).join('');
+  const t = TABS.find(x => x[0] === TAB), list = rows();
+  $('tTitle').textContent = t[2]; $('tCount').textContent = list.length + ' مرشح'; $('tNote').innerHTML = '<i class="fas fa-circle-info"></i>' + t[4];
+  const showSt = TAB === 'all' || TAB === 'done';
+  $('tbl').querySelector('thead').innerHTML = `<tr><th>الاسم</th><th>التليفون</th><th>الزون · المقر</th><th>${TAB === 'ho' || TAB === 'ps2' ? 'ميعاد التسليم' : TAB === 'done' ? 'الحالة' : 'المحاضرة'}</th><th>الترشيح</th>${ent ? '' : '<th>المسوّق</th>'}${showSt ? '<th>المرحلة</th>' : ''}<th></th></tr>`;
+  $('tbl').querySelector('tbody').innerHTML = list.map(c => `<tr>
+    <td class="nm rc-name" data-l="الاسم"><b>${esc(c.nameAr)}</b><small>${esc(c.nameEn || '')}</small>${+c.warn ? '<span class="rc-pill warn">تحذير ×' + c.warn + '</span>' : ''}</td>
+    <td data-l="التليفون">${c.phone ? `<a href="tel:${esc(c.phone)}" dir="ltr">${esc(c.phone)}</a>` : '—'}</td>
+    <td data-l="الزون">${esc(c.zone || '')}<span class="rc-sub">${esc(c.hub || '')}</span></td>
+    <td data-l="الميعاد">${when(c)}</td>
+    <td data-l="الترشيح">${esc(refTxt(c))}</td>
+    ${ent ? '' : `<td data-l="المسوّق">${esc(c.mkName || '—')}${c.shift ? '<span class="rc-sub">' + esc(c.shift) + '</span>' : ''}</td>`}
+    ${showSt ? `<td data-l="المرحلة">${chip(c.stage)}</td>` : ''}
+    <td><div class="rc-acts"><button class="ic-btn" title="عرض البيانات" onclick="details(${c.id})"><i class="fas fa-eye"></i></button>${ent ? '' : RC.acts(c)}${canEdit(c) ? `<button class="ic-btn" title="تعديل" onclick="openForm(${c.id})"><i class="fas fa-pen"></i></button>` : ''}${canDel(c) ? `<button class="ic-btn del" title="حذف" onclick="del(${c.id})"><i class="fas fa-trash"></i></button>` : ''}</div></td></tr>`).join('');
+  $('empty').style.display = list.length ? 'none' : ''; $('empty').textContent = 'مفيش مرشحين هنا' + ($('fQ').value ? ' بالبحث ده' : '') + '.';
+  $('tbl').style.display = list.length ? '' : 'none';
+}
+const boss = () => R === 'admin' || R === 'mgr';
+const canEdit = c => c.stage !== 'linked' && (boss() || (R === 'mk' && (c.stage === 'att' || c.stage === 'frz')));
+const canDel = c => c.stage !== 'linked' && boss();
+$('tabs').addEventListener('click', e => { const x = e.target.closest('.tab'); if (!x) return; TAB = x.dataset.t; try { history.replaceState(null, '', '#t=' + TAB); } catch (er) {} draw(); });
+['fQ', 'fZone', 'fMk'].forEach(id => $(id).addEventListener('input', draw));
+async function load() {
+  const r = await api('GET', '/api/rc/list');
+  L = r.list; RC.B.today = r.today || RC.B.today;
+  const zs = [...new Set(L.map(c => c.zone).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar')), zv = $('fZone').value;
+  $('fZone').innerHTML = '<option value="">كل الزونات</option>' + zs.map(z => `<option${z === zv ? ' selected' : ''}>${esc(z)}</option>`).join('');
+  $('loading').style.display = 'none'; draw();
+}
+RC.onAct(() => load());
+
+/* ---------- التفاصيل ---------- */
+function details(id) {
+  const c = L.find(x => x.id === id); if (!c) return;
+  const f = (l, v) => v ? `<div><span>${l}</span><b>${v}</b></div>` : '';
+  const ent = R === 'ent';
+  const m = modal(`<h4><i class="fas fa-id-card" style="color:var(--apache-yellow)"></i> ${esc(c.nameAr)} ${chip(c.stage)}</h4>
+    <div class="rc-dl">${f('الاسم بالإنجليزي', esc(c.nameEn))}${ent ? '' : f('الرقم القومي', '<span dir="ltr">' + esc(c.nid) + '</span>' + (c.birth ? ' <small style="color:#888">(' + RC.nid(c.nid, RC.B.today).age + ' سنة)</small>' : ''))}
+      ${ent ? '' : f('التليفون', `<a href="tel:${esc(c.phone)}" dir="ltr">${esc(c.phone)}</a>`) + f('رقم بديل', c.phone2 ? `<a href="tel:${esc(c.phone2)}" dir="ltr">${esc(c.phone2)}</a>` : '')}
+      ${ent ? '' : f('عنوان الإقامة', esc(c.addr)) + f('عنوان البطاقة', esc(c.nidAddr))}
+      ${f('الزون', esc(c.zone))}${f('المقر', esc(c.hub))}${f('مدير المقر', esc(c.hubMgr))}${f('الترشيح', esc(refTxt(c)))}
+      ${ent ? '' : f('المسوّق', esc((c.mkName || '—') + (c.shift ? ' (' + c.shift + ')' : '')))}${ent ? '' : f('بونص المندوب', c.bonus ? 'نعم — ' + fmt(c.bonusAmt) + ' ج' : 'لا')}
+      ${f('الساعات اليومية', esc(c.hours))}${f('تاريخ المحاضرة', dFull(c.lec))}${c.stage === 'att' ? f('المحاضرة الجاية', dFull(c.attDate)) : ''}${+c.miss ? f('أيام الغياب', c.miss + ' من ' + RC.B.maxMiss) : ''}
+      ${c.hoAt ? f('ميعاد التسليم', hoShow(c.hoAt)) : ''}${c.items && c.stage !== 'att' && c.stage !== 'ps1' ? f('المرفقات', esc(c.items.join('، '))) : ''}${c.linkedId ? f('إيدي طلبات', '<span dir="ltr">' + esc(c.linkedId) + '</span>') : ''}
+      ${ent ? '' : f('ملاحظات', esc(c.notes))}${f('اتسجل', dFull(c.createdOn) + (c.createdBy ? ' — ' + esc(c.createdBy) : ''))}</div>
+    ${ent ? '' : `<div class="sec-h" style="margin-top:14px"><h3><span class="bar"></span>اللي حصل خطوة بخطوة</h3></div>
+    <ol class="rc-tl">${(c.log || []).map(l => `<li><div>${esc(l.t)}<span>${esc(l.by || '')} · ${new Date(l.at).toLocaleString('ar-EG', { day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></div></li>`).join('')}</ol>
+    <div class="field" style="margin-top:10px;display:flex;gap:6px"><input id="dNote" class="rc-in" placeholder="اكتب ملاحظة على المرشح (مكالمة، ميعاد ...)" maxlength="300"><button class="btn btn-ghost btn-sm" id="dNoteBtn"><i class="fas fa-plus"></i></button></div>`}
+    <div class="modal-actions"><div class="rc-acts" style="margin-left:auto">${ent ? '' : RC.acts(c)}</div><button class="btn btn-ghost" data-x>قفل</button></div>`, true);
+  m.querySelectorAll('.rc-a').forEach(b => b.addEventListener('click', () => setTimeout(() => m.remove(), 50)));
+  const nb = m.querySelector('#dNoteBtn');
+  if (nb) nb.onclick = () => busy(nb, async () => { const v = m.querySelector('#dNote').value.trim(); if (!v) return; await api('POST', '/api/rc/act', { id, act: 'note', note: v }); toast('الملاحظة اتسجلت'); m.remove(); await load(); details(id); }).catch(() => {});
+}
+async function del(id) {
+  const c = L.find(x => x.id === id); if (!c) return;
+  if (!await confirmBox('مسح المرشح؟', `${c.nameAr} — هيتمسح نهائي من الاستقطاب (والمسح بيتسجل في سجل الحسابات).`, 'امسح', true)) return;
+  try { await api('POST', '/api/rc/del', { id }); toast('اتمسح'); load(); } catch (e) { toast(e.message, 'error'); }
+}
+
+/* ---------- إضافة / تعديل مرشح ---------- */
+function openForm(id) {
+  const B = RC.B, c = id ? L.find(x => x.id === id) : null, isMk = R === 'mk';
+  const zones = B.org.zones.slice().sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  const mks = B.staff.filter(s => s.type === 'mk');
+  const v = k => esc(c ? (c[k] == null ? '' : c[k]) : '');
+  const m = modal(`<h4><i class="fas ${c ? 'fa-user-pen' : 'fa-user-plus'}" style="color:var(--apache-yellow)"></i> ${c ? 'تعديل بيانات المرشح' : 'إضافة مندوب مرشح جديد'}</h4>
+    <div class="rc-grid">
+      <div class="rc-f"><label>تاريخ المحاضرة اللي هيحضرها</label><input type="date" id="fLec" class="rc-in" value="${v('lec') || esc(RC.addDays(B.today, 1))}"><small id="hLec"></small></div>
+      <div class="rc-f"><label>عدد الساعات اليومية المتفق عليها</label><input type="number" id="fHours" class="rc-in" min="1" max="16" step="0.5" value="${v('hours') || 8}"></div>
+      <div class="rc-f"><label>اسم المندوب بالعربي (زي البطاقة)</label><input id="fAr" class="rc-in" value="${v('nameAr')}" autocomplete="off"></div>
+      <div class="rc-f"><label>الاسم بالإنجليزي (بيتكتب لوحده — تقدر تعدّله)</label><input id="fEn" class="rc-in" dir="ltr" value="${v('nameEn')}" autocomplete="off"><small>زي ما هيتسجل في طلبات</small></div>
+      <div class="rc-f"><label>رقم بطاقة الرقم القومي</label><input id="fNid" class="rc-in" dir="ltr" inputmode="numeric" maxlength="14" value="${v('nid')}"><small id="hNid"></small></div>
+      <div class="rc-f"><label>رقم التليفون</label><input id="fPh" class="rc-in" dir="ltr" inputmode="tel" maxlength="14" value="${v('phone')}"><small id="hPh"></small></div>
+      <div class="rc-f"><label>رقم هاتف بديل (اختياري)</label><input id="fPh2" class="rc-in" dir="ltr" inputmode="tel" maxlength="14" value="${v('phone2')}"></div>
+      <div class="rc-f"><label>الزون اللي هينزل فيها</label><select id="fZone2" class="rc-in"><option value="">اختار الزون</option>${zones.map(z => `<option${c && c.zone === z.name ? ' selected' : ''}>${esc(z.name)}</option>`).join('')}</select><small id="hZone"></small></div>
+      <div class="rc-f full"><label>عنوان محل الإقامة</label><input id="fAddr" class="rc-in" value="${v('addr')}"></div>
+      <div class="rc-f full"><label>العنوان المسجل في البطاقة</label><input id="fNidAddr" class="rc-in" value="${v('nidAddr')}"></div>
+      <div class="rc-f"><label>مين اللي رشّحه؟</label><select id="fRef" class="rc-in">
+        <option value="mk">${isMk ? 'أنا (المسوّق) — ' + esc(B.me.name) : 'مسوّق'}</option><option value="supervisor">مشرف</option><option value="office">مكتب 4PL</option><option value="areaManager">مدير مقر</option></select></div>
+      <div class="rc-f" id="wRefName"><label id="lRefName">الاسم</label><select id="fRefName" class="rc-in"></select></div>
+      ${isMk ? '' : `<div class="rc-f" id="wMk"><label>المسوّق المسؤول عنه</label><select id="fMkId" class="rc-in"><option value="">— من غير مسوّق —</option>${mks.map(s => `<option value="${esc(s.id)}"${c && String(c.mkId) === String(s.id) ? ' selected' : ''}>${esc(s.name)} (${esc(s.shift || 'نهاري')})</option>`).join('')}</select></div>`}
+      <div class="rc-f"><label>بونص للمندوب؟</label><select id="fBonus" class="rc-in"><option value="no">لا</option><option value="yes">نعم</option></select><small id="hBonus"></small></div>
+      <div class="rc-f" id="wBonusAmt" style="display:none"><label>قيمة البونص (جنيه)</label><input type="number" id="fBonusAmt" class="rc-in" min="1" value="${v('bonusAmt') || ''}"></div>
+      <div class="rc-f full"><label>ملاحظات</label><input id="fNotes" class="rc-in" maxlength="500" value="${v('notes')}"></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" data-x>إلغاء</button><button class="btn btn-primary" id="fSave"><i class="fas fa-check"></i> ${c ? 'حفظ التعديل' : 'سجّل المرشح'}</button></div>`, true);
+  const q = s => m.querySelector(s);
+  let enTouched = !!(c && c.nameEn);
+  q('#fAr').addEventListener('input', () => { if (!enTouched || !q('#fEn').value.trim()) q('#fEn').value = RC.translit(q('#fAr').value); });
+  q('#fEn').addEventListener('input', () => { enTouched = !!q('#fEn').value.trim(); });
+  const nidChk = () => { const r = RC.nid(q('#fNid').value, B.today), h = q('#hNid'); h.className = r.err ? 'bad' : r.v ? 'good' : ''; h.textContent = r.err || (r.v ? `مواليد ${dFull(r.birth)} — ${r.age} سنة — ${r.gov}` : ''); };
+  q('#fNid').addEventListener('input', nidChk); nidChk();
+  const phChk = () => { const p = RC.phone(q('#fPh').value), h = q('#hPh'); h.className = !p ? '' : RC.phoneOk(p) ? 'good' : 'bad'; h.textContent = !p ? '' : RC.phoneOk(p) ? '✓' : '11 رقم ويبدأ بـ 010 / 011 / 012 / 015'; };
+  q('#fPh').addEventListener('input', phChk); phChk();
+  const lecChk = () => { const d = q('#fLec').value; q('#hLec').textContent = d ? RC.dayName(d) + (d === B.today ? ' — النهارده' : '') : ''; };
+  q('#fLec').addEventListener('input', lecChk); lecChk();
+  const zoneObj = () => B.org.zones.find(z => z.name === q('#fZone2').value);
+  const fillRef = keep => {
+    const t = q('#fRef').value, z = zoneObj(), sel = q('#fRefName');
+    q('#wRefName').style.display = t === 'mk' && isMk ? 'none' : '';
+    let opts = [];
+    if (t === 'mk') { opts = B.staff.filter(s => s.type === 'mk').map(s => s.name); q('#lRefName').textContent = 'اسم المسوّق'; }
+    if (t === 'supervisor' || t === 'office') {
+      const lst = t === 'supervisor' ? B.org.sups : B.org.offices, zk = z ? RC.nkey(z.name) : '';
+      const covers = u => zk && u.zones.some(x => RC.nkey(x) === zk);
+      opts = lst.slice().sort((a, b) => (covers(b) - covers(a)) || a.name.localeCompare(b.name, 'ar')).map(u => u.name + (covers(u) ? '' : ' ‎(زون تاني)'));
+      q('#lRefName').textContent = t === 'supervisor' ? 'اسم المشرف' : 'اسم المكتب';
+    }
+    if (t === 'areaManager') { opts = B.org.ams.slice().sort((a, b) => ((z && b === z.hubMgr) - (z && a === z.hubMgr)) || a.localeCompare(b, 'ar')); q('#lRefName').textContent = 'اسم مدير المقر'; }
+    const old = keep || sel.value;
+    sel.innerHTML = '<option value="">اختار الاسم</option>' + opts.map(o => { const val = o.replace(' ‎(زون تاني)', ''); return `<option value="${esc(val)}"${val === old ? ' selected' : ''}>${esc(o)}</option>`; }).join('');
+    if (t === 'mk' && !isMk) { sel.value = ''; q('#wRefName').style.display = 'none'; }
+    if (t === 'areaManager' && !sel.value && z && z.hubMgr) sel.value = z.hubMgr;
+    // البونص: لو حد غير المسوّق هو اللي رشّح، يبقى «لا» تلقائي
+    const bon = q('#fBonus'); bon.disabled = t !== 'mk'; if (t !== 'mk') bon.value = 'no';
+    q('#hBonus').textContent = t !== 'mk' ? 'لا تلقائي — بونص المندوب بس لو المسوّق هو اللي جابه' : '';
+    q('#wBonusAmt').style.display = bon.value === 'yes' ? '' : 'none';
+    if (q('#wMk')) q('#lMkNote');
+  };
+  const zoneInfo = () => { const z = zoneObj(); q('#hZone').textContent = z ? `المقر: ${z.hub || '—'} — مدير المقر: ${z.hubMgr || '—'}` : ''; fillRef(); };
+  q('#fZone2').addEventListener('change', zoneInfo);
+  q('#fRef').addEventListener('change', () => fillRef(''));
+  q('#fBonus').addEventListener('change', () => { q('#wBonusAmt').style.display = q('#fBonus').value === 'yes' ? '' : 'none'; });
+  if (c) { q('#fRef').value = c.refType || 'mk'; q('#fBonus').value = c.bonus ? 'yes' : 'no'; }
+  zoneInfo(); if (c) fillRef(c.refType === 'mk' ? '' : c.refName);
+  if (c && c.bonus) q('#wBonusAmt').style.display = '';
+  q('#fSave').onclick = () => busy(q('#fSave'), async () => {
+    const t = q('#fRef').value;
+    const data = { lec: q('#fLec').value, hours: q('#fHours').value, nameAr: q('#fAr').value, nameEn: q('#fEn').value, nid: q('#fNid').value, phone: q('#fPh').value, phone2: q('#fPh2').value,
+      zone: q('#fZone2').value, addr: q('#fAddr').value, nidAddr: q('#fNidAddr').value, refType: t, refName: q('#fRefName').value, bonus: q('#fBonus').value === 'yes', bonusAmt: q('#fBonusAmt').value, notes: q('#fNotes').value };
+    if (!isMk) { data.mkId = q('#fMkId').value; if (t === 'mk') { const s = B.staff.find(x => x.type === 'mk' && x.name === q('#fRefName').value); if (s) data.mkId = s.id; } }
+    const r = await api('POST', c ? '/api/rc/edit' : '/api/rc/add', c ? { id: c.id, c: data } : { c: data });
+    m.remove();
+    toast(c ? 'اتعدّل' : 'المرشح اتسجل ✅ واتبعتت رسالة لمسؤول التحضير');
+    if (r.warn) setTimeout(() => toast(r.warn, 'error'), 1800);
+    if (r.note) setTimeout(() => toast(r.note), 3600);
+    if (!c) { TAB = 'att'; }
+    await load();
+  }).catch(() => {});
+  // للمدير: لو اختار «مسوّق» في الترشيح، الاسم بيتاخد من قايمة المسوقين تحت
+  if (!isMk) { q('#fRef').addEventListener('change', () => { if (q('#fRef').value === 'mk') { q('#wRefName').style.display = 'none'; } }); }
+}
+function exportX() {
+  const list = rows();
+  RC.exportXL('مرشحين الاستقطاب - ' + TABS.find(t => t[0] === TAB)[2], [{ name: 'المرشحين', rows: [['الاسم', 'الاسم بالإنجليزي', 'الرقم القومي', 'التليفون', 'بديل', 'الزون', 'المقر', 'مدير المقر', 'الترشيح', 'المسوّق', 'المرحلة', 'المحاضرة', 'أيام الغياب', 'ميعاد التسليم', 'اتعيّن', 'إيدي طلبات', 'الساعات', 'بونص المندوب', 'العنوان', 'عنوان البطاقة', 'ملاحظات']]
+    .concat(list.map(c => [c.nameAr, c.nameEn, c.nid, c.phone, c.phone2, c.zone, c.hub, c.hubMgr, refTxt(c), c.mkName, (RC.ST[c.stage] || {}).l, c.attDate || c.lec, +c.miss || 0, c.hoAt || '', c.doneOn || '', c.linkedId || '', c.hours, c.bonus ? c.bonusAmt : 'لا', c.addr, c.nidAddr, c.notes])) }]).catch(e => toast(e.message, 'error'));
+}
+(async () => {
+  const me = await RC.boot('admin mgr mk prep comm ent'); if (!me) return;
+  R = me.rc.r;
+  if (R === 'admin' || R === 'mgr' || R === 'mk') $('addBtn').style.display = '';
+  if (R !== 'mk' && R !== 'ent') { const mk = $('fMk'); mk.style.display = ''; mk.innerHTML = '<option value="">كل المسوقين</option>' + RC.B.staff.filter(s => s.type === 'mk').map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(''); }
+  if (R === 'ent') TAB = 'all';
+  const h = location.hash; const mt = /t=(\w+)/.exec(h); if (mt && TABS.some(t => t[0] === mt[1])) TAB = mt[1];
+  if (R === 'prep') $('subTitle').textContent = 'المرشحين في مقراتك: ' + (RC.B.me.hubs || []).join('، ');
+  try { await load(); } catch (e) { $('loading').innerHTML = esc(e.message); return; }
+  const mc = /c=(\d+)/.exec(h); if (mc) { const c = L.find(x => x.id === +mc[1]); if (c) { TAB = TABS.find(t => t[0] !== 'all' && t[3](c))[0]; draw(); details(c.id); } }
+  if (/add/.test(h) && $('addBtn').style.display === '') openForm();
+})();
+
+</script>
+</body>
+</html>

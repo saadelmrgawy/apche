@@ -28,7 +28,7 @@ const sql = postgres(DB_URL, { prepare: false, ssl: /@(localhost|127\.0\.0\.1)[:
 var NOT_LOGGED = 'غير مسجل الدخول';
 var SESSION_SEC = 24 * 3600;
 var FAIL_MAX = 5, LOCK_SEC = 30;
-var ROLES = ['admin', 'user', 'viewer'];            // user = محرر ، viewer = مشاهد لجهة واحدة
+var ROLES = ['admin', 'user', 'viewer', 'custom', 'recruit'];  // v38: recruit = حساب نظام الاستقطاب بس (مسوّق / تحضير / تواصل / مسؤول تسويق)  // user = محرر ، viewer = مشاهد لجهة واحدة ، custom = صلاحيات مخصصة لكل قسم (v37)
 var SCOPE_TYPES = ['supervisor', 'office', 'followup', 'zone', 'hub', 'areaManager', 'governorate', 'ops', 'perf'];
 var ALL_SCOPE = '*';                                  // مشاهد «كل الفريق» (مثلاً فريق المتابعة كله)
 var STR_FIELDS = { id: 1, emp: 1, empId: 1, nationalId: 1, phone: 1 };   // دايماً نص حتى لو اتكتب رقم
@@ -80,7 +80,7 @@ end $$;
 `;
 var schemaReady = null;
 function ensureSchema() {
-  if (!schemaReady) schemaReady = sql.unsafe(SCHEMA_SQL + CHAT_SQL).then(function () { return true; }, function (e) { schemaReady = null; throw e; });
+  if (!schemaReady) schemaReady = sql.unsafe(SCHEMA_SQL + CHAT_SQL + RC_SQL + HR_SQL).then(function () { return true; }, function (e) { schemaReady = null; throw e; });
   return schemaReady;
 }
 
@@ -361,13 +361,14 @@ async function auditRead(d) {
 }
 
 var RESET_WORD = 'امسح كل حاجة';
-var SERVER_VER = 36;   // الصفحات بتتأكد إن السيرفر متحدّث قبل العمليات المهمة
+var SERVER_VER = 39;   // الصفحات بتتأكد إن السيرفر متحدّث قبل العمليات المهمة
 async function systemReset(me, d) {
   var nw = function (s) { return String(s || '').replace(/[ةه]/g, 'ه').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim(); };   // «حاجه» = «حاجة»
   if (nw(d.confirm) !== nw(RESET_WORD)) fail('اكتب «' + RESET_WORD + '» عشان تأكد');
   var names = listCollections();
   names.forEach(function (n) { deleteCollection(n); });
   await S.db`delete from apache.report`;
+  await S.db`delete from apache.rc_cand`;   // v38: مرشحين الاستقطاب
   names.concat(['report', 'couriers', 'reportCouriers', 'dailyHours', 'orgUnits', MT_NAME, 'fleetSettings', 'supervisorFleet', 'hubTargets']).forEach(bump);
   var nu = 0;
   if (d.users) {
@@ -383,7 +384,18 @@ async function systemReset(me, d) {
 function publicUser(u) {
   var o = { id: u.id, username: u.username, name: u.fullName || u.username, role: u.role };
   if (u.role === 'viewer') { o.scopeType = u.scopeType; o.scopeName = u.scopeName; }
+  if (u.role === 'custom') o.perms = permsOf(u);
+  if (u.role === 'recruit') { o.scopeType = u.scopeType; o.scopeName = u.scopeName; o.sub = RC_SUB[u.scopeType] || ''; }
+  o.systems = userSystems(u);
   return o;
+}
+// v39: الأنظمة اللي الحساب يقدر يدخلها (صفحة الترحيب بتعرضها بس): ops = إدارة تشغيل طلبات ، rc = إدارة مرشحين طلبات ، hr = الموارد البشرية
+function userSystems(u) {
+  var s = [], p = u.role === 'custom' ? permsOf(u) : {};
+  if (u.role === 'admin' || u.role === 'user' || u.role === 'viewer' || OPS_SECTIONS.some(function (k) { return p[k]; })) s.push('ops');
+  if (u.role === 'admin' || u.role === 'recruit' || (u.role === 'viewer' && ['supervisor', 'office', 'areaManager'].indexOf(u.scopeType) >= 0)) s.push('rc');
+  if (u.role === 'admin' || HR_SECS.some(function (k) { return p[k]; })) s.push('hr');
+  return s;
 }
 function nextUserId(users) {
   var p = props(), n = Number(p.getProperty('nextId')) || 0;
@@ -395,9 +407,48 @@ function nextUserId(users) {
 
 /* ================= الجلسات وحماية التخمين ================= */
 function requireAdmin(me) { if (me.role !== 'admin') fail('صلاحية المدير فقط'); }
-function requireEditor(me) { if (me.role !== 'admin' && me.role !== 'user') fail('الحساب ده للمشاهدة فقط'); }
+function requireEditor(me) {
+  if (me.role === 'admin' || me.role === 'user') return;
+  if (me.role === 'custom' && customAllow(me, CUR_KEY, CUR_PATH)) return;
+  fail(me.role === 'custom' ? 'صلاحيتك في القسم ده للعرض بس (أو مش مسموحلك بيه)' : 'الحساب ده للمشاهدة فقط');
+}
+/* ---------- v37: الصلاحيات المخصصة (custom) ----------
+   المدير بيختار لكل قسم: مش مسموح / عرض / تعديل. بتتخزن في scope_name زي «custody:e,wallets:e,bookings:v».
+   السيرفر هو اللي بيحكم: أي طلب كتابة لازم القسم بتاعه يبقى «تعديل»، والقراية لازم القسم «عرض» على الأقل. */
+var PERM_SECTIONS = ['dashboard', 'couriers', 'shifts', 'performance', 'targets', 'bookings', 'custody', 'wallets', 'hrEmp', 'hrPay', 'hrExp', 'hrDoc', 'hrPol', 'hrB'];   // v39: hr* = أقسام نظام الموارد البشرية (hrB = النظام الثاني)
+var OPS_SECTIONS = ['dashboard', 'couriers', 'shifts', 'performance', 'targets', 'bookings', 'custody', 'wallets'];
+var LEGACY_SECTIONS = ['dashboard', 'couriers', 'shifts', 'performance', 'targets'];
+var CUR_KEY = '', CUR_PATH = '';
+function permsOf(u) {
+  var o = {}; if (!u || u.role !== 'custom') return o;
+  String(u.scopeName || '').split(',').forEach(function (x) { var p = x.split(':'); if (PERM_SECTIONS.indexOf(p[0]) >= 0 && (p[1] === 'v' || p[1] === 'e')) o[p[0]] = p[1]; });
+  return o;
+}
+function permCan(me, sec, lvl) { if (me.role === 'admin' || me.role === 'user') return true; var p = permsOf(me)[sec]; return lvl === 'e' ? p === 'e' : p === 'v' || p === 'e'; }
+// كل مجموعة بيانات بتتكتب من أنهي قسم (رفع السحبة بيحدّث المناديب كمان، فمسموح لقسم السحبة)
+var PERM_COL = { couriers: ['couriers', 'shifts'], orgUnits: ['couriers'], fleetSettings: ['couriers'], supervisorFleet: ['couriers'], hubTracking: ['couriers'], bulkSeen: ['couriers'],
+  autoReactivated: ['shifts', 'couriers'], reportCouriers: ['shifts'], dailyHours: ['shifts'], monthlyTargets: ['targets'], hubTargets: ['targets'] };
+function customAllow(me, key, path) {
+  var P = permsOf(me), anyLegacy = LEGACY_SECTIONS.some(function (k) { return P[k]; });
+  var method = key.split(' ')[0];
+  if (key === 'POST /api/ops/moves' || key === 'POST /api/ops/items') return P.custody === 'e';
+  if (key === 'POST /api/ops/wallet') return P.wallets === 'e';
+  if (key === 'GET /api/rc/newcomers') return !!P.couriers;      // v38: المستجدين من الاستقطاب
+  if (key === 'POST /api/rc/link') return P.couriers === 'e';
+  if (/^\/api\/rc\//.test(path)) return false;
+  if (method === 'GET') return anyLegacy;
+  var dm = /^\/api\/(data|patch)\/([^/]+)$/.exec(path);
+  if (dm) { var secs = PERM_COL[decodeURIComponent(dm[2])] || LEGACY_SECTIONS; return secs.some(function (k) { return P[k] === 'e'; }); }
+  if (/^\/api\/report\//.test(path) || key === 'POST /api/chat/sysreport') return P.shifts === 'e';
+  if (/^\/api\/mt\//.test(path)) return P.targets === 'e';
+  if (key === 'POST /api/org/rename') return P.couriers === 'e';
+  return false;
+}
+var CUSTOM_BASIC = { 'POST /api/batch': 1, 'GET /api/me': 1, 'GET /api/account': 1, 'POST /api/account': 1, 'GET /api/ops/data': 1, 'GET /api/version': 1, 'GET /api/vers': 1 };
 // المشاهد: مسموح له بمسارات محددة بس (أي حاجة تانية مرفوضة من السيرفر حتى لو حد عدّل الصفحة)
-var VIEWER_ROUTES = { 'POST /api/batch': 1, 'GET /api/me': 1, 'GET /api/account': 1, 'POST /api/account': 1, 'GET /api/mt/view': 1, 'GET /api/mt/riders': 1, 'GET /api/ops/data': 1 };
+var VIEWER_ROUTES = { 'POST /api/batch': 1, 'GET /api/me': 1, 'GET /api/account': 1, 'POST /api/account': 1, 'GET /api/mt/view': 1, 'GET /api/mt/riders': 1, 'GET /api/ops/data': 1,
+  'GET /api/rc/boot': 1, 'GET /api/rc/perf': 1, 'GET /api/rc/list': 1 };   // v38: المشرف والمكتب ومدير المقر بيشوفوا تعييناتهم في الاستقطاب
+var RC_BASIC = { 'POST /api/batch': 1, 'GET /api/me': 1, 'GET /api/account': 1, 'POST /api/account': 1, 'GET /api/version': 1 };
 
 /* ================= البيانات: قراءة/كتابة مجموعة ================= */
 // كل الكتابة بقت في transaction واحدة مقفولة (pg_advisory_xact_lock) — فالـ withLock بقت مجرد تنفيذ
@@ -432,6 +483,9 @@ async function route(req, meIn) {
   var me = meIn || await authUser(req.token);
   AUDIT_BY = (me.fullName ? me.fullName + ' — ' : '') + me.username; AUDIT_HOW = '';
   if (me.role === 'viewer' && !VIEWER_ROUTES[key]) fail('الحساب ده للمشاهدة فقط: مسموح له يشوف التارجت والمحقق بتاعه بس');
+  if (me.role === 'recruit' && !RC_BASIC[key] && !/^\/api\/rc\//.test(path)) fail('الحساب ده لنظام الاستقطاب بس');
+  CUR_KEY = key; CUR_PATH = path;
+  if (me.role === 'custom' && !CUSTOM_BASIC[key] && !customAllow(me, key, path)) fail('مش مسموحلك بالقسم ده — اطلب من المدير يزوّد صلاحيتك');
 
   // ---- كذا قراءة في طلب واحد (كل طلب جوّه بيتأكد من صلاحياته لوحده) ----
   if (key === 'POST /api/batch') {
@@ -454,7 +508,8 @@ async function route(req, meIn) {
     if (key === 'GET /api/users') {
       return { users: readUsers().map(function (u) {
         return { id: u.id, username: u.username, fullName: u.fullName || '', role: u.role, createdAt: u.createdAt,
-          scopeType: u.role === 'viewer' ? u.scopeType : '', scopeName: u.role === 'viewer' ? u.scopeName : '',
+          scopeType: u.role === 'viewer' || u.role === 'custom' || u.role === 'recruit' ? u.scopeType : '', scopeName: u.role === 'viewer' || u.role === 'custom' || u.role === 'recruit' ? u.scopeName : '',
+          perms: u.role === 'custom' ? permsOf(u) : undefined,
           phone: u.phone || '', hasNid: !!u.nationalId, pw: u.passEnc ? decPw(u.passEnc) : '' }; }) };
     }
     if (key === 'POST /api/users') return withLock(function () { return addUser(data); });
@@ -477,7 +532,9 @@ async function route(req, meIn) {
   if (key === 'GET /api/version') return { ver: SERVER_VER, backend: 'supabase' };
   if (key === 'GET /api/audit') { requireAdmin(me); return auditRead(data); }
   if (key === 'POST /api/admin/reset') { requireAdmin(me); return systemReset(me, data); }
-  if (key === 'POST /api/org/rename') { requireEditor(me); return withLock(function () { return orgRename(data); }); }
+  if (key === 'POST /api/org/rename') { requireEditor(me); var orr = orgRename(data); orr.recruit = await rcOrgRename(data); return orr; }
+  // ---- v38: نظام الاستقطاب ----
+  if (/^\/api\/rc\//.test(path)) return rcRoute(me, key, data);
   if (key === 'POST /api/mt/fix') { requireEditor(me); return withLock(function () { return mtFix(me, data); }); }
 
   // ---- أرقام النسخ بس (للفحص الدوري بدل ما نقرا البيانات كلها) ----
@@ -631,6 +688,19 @@ function updateAccount(me, d) {
 
 // الصلاحية: admin / user (محرر) / viewer (مشاهد لجهة واحدة)
 function cleanScope(role, d) {
+  if (role === 'custom') {   // v37: الصلاحيات المخصصة
+    var src = d.perms && typeof d.perms === 'object' ? d.perms : permsOf({ role: 'custom', scopeName: d.scopeName }), parts = [];
+    PERM_SECTIONS.forEach(function (k) { var v = src[k]; if (v === 'v' || v === 'e') parts.push(k + ':' + v); });
+    if (!parts.length) fail('اختار قسم واحد على الأقل يقدر يشوفه أو يعدّل فيه');
+    return { scopeType: 'perms', scopeName: parts.join(',') };
+  }
+  if (role === 'recruit') {   // v38: حساب الاستقطاب مربوط بنوعه واسمه في سجلات الاستقطاب
+    var rt = String(d.scopeType || ''), rn = String(d.scopeName || '').trim().replace(/\s+/g, ' ');
+    if (!RC_SUB[rt]) fail('اختار نوع حساب الاستقطاب (مسوّق / تحضير / تواصل / مسؤول تسويق)');
+    if (!rn) fail('اختار الاسم من سجلات الاستقطاب');
+    if (RC_SUB[rt] !== 'mgr' && !rcStaffList().some(function (x) { return x.type === RC_SUB[rt] && nkey(x.name) === nkey(rn); })) fail('الاسم «' + rn + '» مش متسجل في سجلات الاستقطاب');
+    return { scopeType: rt, scopeName: rn.slice(0, 200) };
+  }
   if (role !== 'viewer') return { scopeType: '', scopeName: '' };
   var t = String(d.scopeType || ''), n = String(d.scopeName || '').trim();
   if (SCOPE_TYPES.indexOf(t) < 0) fail('اختار نوع الجهة اللي المشاهد مربوط بيها');
@@ -643,7 +713,7 @@ function splitScope(n) { return String(n || '').split('|').map(function (x) { re
 function addUser(d) {
   var username = String(d.username || '').trim(), role = d.role || 'user';
   if (!username || !HASH_RE.test(String(d.passHash))) fail('اسم المستخدم وكلمة مرور (6+ أحرف) مطلوبان');
-  if (!(role === 'viewer' && !d.nationalId) && !/^\d{14}$/.test(String(d.nationalId))) fail('الرقم القومي يجب أن يكون 14 رقماً');
+  if (!((role === 'viewer' || role === 'custom' || role === 'recruit') && !d.nationalId) && !/^\d{14}$/.test(String(d.nationalId))) fail('الرقم القومي يجب أن يكون 14 رقماً');
   if (ROLES.indexOf(role) < 0) fail('دور غير صالح');
   var sc = cleanScope(role, d);
   var users = readUsers();
@@ -1591,7 +1661,8 @@ function mtEntities() {
    - المجموعات: stockItems (الأصناف) · stockMoves (حركات المخزن والعهدة والمدفوعات) · walletSnap (آخر ملف محافظ) · walletHist (إجماليات كل ملف)
    - المحرر والمدير بيشوفوا كل حاجة ويكتبوا؛ المشاهد (مشرف/مكتب/مقر/...) بيشوف مناديب جهته بس (قراية بس)
    ===================================================================================== */
-var OPS_C_FIELDS = ['id', 'name', 'supervisor', 'office', 'hub', 'zone', 'followUp', 'areaManager', 'governorate', 'status', 'vehicle', 'lastWorkDate', 'contractDate', 'phone'];
+// v37: الحقول اللي الصفحات محتاجاها بس، وبتتبعت جدول (أعمدة + صفوف) مش كائنات — الرد بقى أصغر بكتير وأسرع على الموبايل
+var OPS_C_FIELDS = ['id', 'name', 'supervisor', 'office', 'hub', 'zone', 'areaManager', 'status', 'vehicle', 'lastWorkDate', 'contractDate'];
 function opsScopeFn(me) {
   if (me.role !== 'viewer' || MT_ALL_TYPES[me.scopeType]) return null;
   var f = MT_TYPE_FIELD[me.scopeType];
@@ -1632,8 +1703,15 @@ async function opsData(me, d) {
   var ids = {}, units = {};
   mine.forEach(function (c) { ids[String(c.id).trim()] = 1; var u = opsCourierUnit(c); if (u) units[u] = 1; });
   if (fn && (me.scopeType === 'supervisor' || me.scopeType === 'office') && me.scopeName !== ALL_SCOPE) splitScope(me.scopeName).forEach(function (n) { units[opsUnitKey(me.scopeType, n)] = 1; });
-  var out = { viewer: !!fn, editor: me.role !== 'viewer', scope: fn ? { type: me.scopeType, name: me.scopeName } : null, ver: SERVER_VER };
-  out.couriers = mine.map(function (c) { var o = {}; OPS_C_FIELDS.forEach(function (k) { if (c[k] != null && c[k] !== '') o[k] = c[k]; }); o.id = String(c.id).trim(); return o; });
+  var sec = String(d.sec || '');
+  var out = { viewer: !!fn, editor: me.role === 'custom' ? permCan(me, sec, 'e') : me.role !== 'viewer', scope: fn ? { type: me.scopeType, name: me.scopeName } : null, ver: SERVER_VER };
+  if (me.role === 'custom') {   // v37: كل جزء بيتبعت بس لو القسم بتاعه مسموح
+    if (parts.custody && !permCan(me, 'custody', 'v')) fail('مش مسموحلك بالعهدة والمخزن');
+    if (parts.wallets && !permCan(me, 'wallets', 'v')) fail('مش مسموحلك بالمحافظ');
+    if (parts.rows && !permCan(me, 'bookings', 'v')) fail('مش مسموحلك بالحجوزات');
+    out.perms = permsOf(me);
+  }
+
   var org = orgUnits();
   out.hubs = org.filter(function (u) { return u.type === 'hub'; }).map(function (u) { return { name: u.name, manager: u.manager || '', governorate: u.governorate || '' }; });
   out.units = org.filter(function (u) { return (u.type === 'supervisor' || u.type === 'office') && (!fn || units[opsUnitKey(u.type, u.name)]); })
@@ -1661,6 +1739,18 @@ async function opsData(me, d) {
     if (fn) rr.rows = rr.rows.filter(function (r) { return ids[String(r[1])]; });
     out.rows = rr.rows; out.cols = rr.cols;
   }
+  // v37: المناديب المقالين (أغلب السجل) بيتبعتوا بس لو ليهم عهدة / محفظة / صفوف في الفترة — الرد أصغر 4 مرات تقريباً
+  var need = {};
+  (out.moves || []).forEach(function (m) { if (m && m.cid) need[String(m.cid)] = 1; });
+  ((out.wallet && out.wallet.rows) || []).forEach(function (r) { need[String(r[0])] = 1; });
+  (out.rows || []).forEach(function (r) { need[String(r[1])] = 1; });
+  var gone = /اقال|إقال|مفصول|terminat|fired|left/i, dict = [], di = {};
+  var D = function (v) { v = v == null ? '' : String(v); if (v === '') return ''; if (!(v in di)) { di[v] = dict.length; dict.push(v); } return di[v]; };
+  var DICT_F = { supervisor: 1, office: 1, hub: 1, zone: 1, areaManager: 1, status: 1, vehicle: 1 };
+  out.ccols = OPS_C_FIELDS; out.cdict = dict;
+  out.crows = mine.filter(function (c) { return !gone.test(String(c.status || '')) || need[String(c.id).trim()]; })
+    .map(function (c) { return OPS_C_FIELDS.map(function (k) { return k === 'id' ? String(c.id).trim() : DICT_F[k] ? D(c[k]) : (c[k] == null ? '' : String(c[k])); }); });
+  out.cdictF = Object.keys(DICT_F);
   return out;
 }
 
@@ -1686,7 +1776,14 @@ function opsBalances(moves) {
   });
   return b;
 }
-function opsCleanMove(m, cmap, me, at) {
+// v37: أسعار طلبات الثابتة (على المندوب) — بتتعدل من «الأصناف والأسعار»، ولو الصنف ملوش سعر بيتاخد ده
+var OPS_DEF_PRICE = { bagBike: 700, bagBicycle: 600, tshirt: 100, jacket: 590, helmet: 2500 };
+function opsPriceMap() {
+  var out = {}; Object.keys(OPS_DEF_PRICE).forEach(function (k) { out[k] = OPS_DEF_PRICE[k]; });
+  var its = colRead('stockItems'); (Array.isArray(its) ? its : []).forEach(function (i) { if (i && i.id && Number(i.price) > 0) out[i.id] = opsR2(i.price); });
+  return out;
+}
+function opsCleanMove(m, cmap, me, at, prices) {
   if (!m || typeof m !== 'object' || !OPS_TYPES[m.type]) fail('نوع حركة غير معروف');
   var o = { id: String(m.id || '').slice(0, 40), type: m.type, d: String(m.d || ''), at: at, by: me.fullName || me.username, g: String(m.g || '').slice(0, 40) };
   if (!realDate(o.d)) fail('تاريخ الحركة غلط');
@@ -1714,7 +1811,11 @@ function opsCleanMove(m, cmap, me, at) {
     if (!m.op && !cmap[cid]) fail('المندوب ' + cid + ' مش متسجل في إدارة طلبات');
     o.cid = cid;
   }
-  if (m.type === 'issueCourier') { o.src = m.src === 'wh' ? 'wh' : 'sup'; if (!(o.price > 0)) fail('حدد سعر القطعة قبل التسليم للمندوب (من «الأصناف والأسعار» أو في الحركة)'); }
+  if (m.type === 'issueCourier') {   // السعر تلقائي من قايمة الأسعار يوم الحركة
+    o.src = m.src === 'wh' ? 'wh' : 'sup';
+    if (!(o.price > 0)) o.price = (prices && prices[o.item.split('|')[0]]) || 0;
+    if (!(o.price > 0)) fail('الصنف ده ملوش سعر — حط سعره مرة واحدة في «الأصناف والأسعار»');
+  }
   if (m.type === 'retStore') o.from = m.from === 'sup' ? 'sup' : 'c';
   if (m.co) o.co = String(m.co).slice(0, 80);
   // الوحدة (المشرف/المكتب): للمندوب بتتحسب من إدارة طلبات على السيرفر، مش من الصفحة
@@ -1735,8 +1836,9 @@ async function opsMoves(me, d) {
   var del = {}; (Array.isArray(d.del) ? d.del : []).forEach(function (x) { del[String(x)] = 1; });
   var add = (Array.isArray(d.add) ? d.add : []);
   if (add.length > 5000) fail('حركات كتير قوي في مرة واحدة');
+  var prices = opsPriceMap();
   var clean = add.map(function (m) {
-    var o = opsCleanMove(m, cmap, me, at);
+    var o = opsCleanMove(m, cmap, me, at, prices);
     if (!o.id || ids[o.id]) o.id = 'm' + randomUUID().replace(/-/g, '').slice(0, 14);
     ids[o.id] = 1; return o;
   });
@@ -1767,7 +1869,7 @@ function opsItems(d) {
     sizes.forEach(function (s) { if (!/^[A-Za-z0-9_-]{1,10}$/.test(s)) fail('المقاس «' + s + '» غلط — استخدم حروف إنجليزي وأرقام بس (زي XL أو 2XL)'); });
     if (sizes.length !== Object.keys(sizes.reduce(function (a, s) { a[s] = 1; return a; }, {})).length) fail('مقاس مكرر في «' + name + '»');
     var price = opsR2(it.price || 0); if (!isFinite(price) || price < 0) fail('سعر «' + name + '» غلط');
-    return { id: id, name: name, sizes: sizes, price: price, company: String(it.company || '').trim().slice(0, 80) };
+    return { id: id, name: name, sizes: sizes, price: price };
   });
   var moves = colRead('stockMoves'); if (!Array.isArray(moves)) moves = [];
   var used = {}; moves.forEach(function (m) { if (m && m.item) used[String(m.item).split('|')[0]] = 1; });
@@ -1912,8 +2014,9 @@ async function chUsers() {
   return rows.map(function (r) {
     var role = ROLES.indexOf(r.role) >= 0 ? r.role : 'viewer', f = {};
     try { f = JSON.parse(r.flags) || {}; } catch (e) {}
-    return { id: Number(r.id), username: r.username, name: r.full_name || r.username, role: role, st: role === 'viewer' ? (r.scope_type || '') : '',
-      sn: role === 'viewer' ? (r.scope_name || '') : '', ph: r.pass_hash, flags: f };
+    var sc = role === 'viewer' || role === 'recruit';
+    return { id: Number(r.id), username: r.username, name: r.full_name || r.username, role: role, st: sc ? (r.scope_type || '') : '',
+      sn: sc ? (r.scope_name || '') : '', ph: r.pass_hash, flags: f };
   });
 }
 // الصلاحيات: الافتراضي حسب الدور، والمدير يقدر يغيّرها لكل حساب من لوحة الشات
@@ -1959,6 +2062,8 @@ function chMeets(a, b) {
 function chSub(u) {
   if (u.role === 'admin') return 'مدير النظام';
   if (u.role === 'user') return 'الإدارة';
+  if (u.role === 'custom') return 'الإدارة — صلاحيات مخصصة';
+  if (u.role === 'recruit') return 'الاستقطاب — ' + (RC_SUB_LBL[u.st] || '') + (u.sn ? ' — ' + u.sn : '');
   var n = u.sn === ALL_SCOPE ? 'الكل' : splitScope(u.sn).join('، ');
   return (CH_LBL[u.st] || 'حساب') + (n ? ' — ' + n : '');
 }
@@ -1978,7 +2083,8 @@ function chDir(users, org) {
   var contacts = {}, sup = {};
   users.forEach(function (u) {
     var P = chPerm(u), s = {};
-    if (u.role !== 'viewer' || P.all) users.forEach(function (x) { if (x.id !== u.id) s[x.id] = 1; });
+    if (u.role === 'recruit' && !P.all) users.forEach(function (x) { if (x.id !== u.id && (x.role === 'admin' || x.role === 'recruit')) s[x.id] = 1; });   // v38: فريق الاستقطاب + المدير
+    else if (u.role !== 'viewer' || P.all) users.forEach(function (x) { if (x.id !== u.id) s[x.id] = 1; });
     else {
       users.forEach(function (x) { if (x.role === 'admin' && x.id !== u.id) s[x.id] = 1; });
       var ab = above[u.id], best = 0;
@@ -1997,6 +2103,7 @@ function chCan(D, a, b) { return !!((D.contacts[a] && D.contacts[a][b]) || (D.co
 function chUnderAll(D, me) {   // جمهور الإعلانات: كل اللي تحت الحساب (المدير والإدارة = الكل)
   var u = D.by[me.id];
   if (!u) return [];
+  if (u.role === 'recruit') return u.st === 'rcMgr' ? Object.keys(D.by).map(Number).filter(function (id) { return id !== u.id && D.by[id].role === 'recruit'; }) : [];   // v38: مسؤول التسويق بيعلن لفريقه
   if (u.role !== 'viewer') return Object.keys(D.by).map(Number).filter(function (id) { return id !== u.id; });
   return D.under[u.id].slice();
 }
@@ -2122,7 +2229,7 @@ function chPreview(kind, text, file) {
   if (kind === 'i') return '📷 صورة' + (text ? ': ' + text : '');
   if (kind === 'v') return '🎤 رسالة صوتية';
   if (kind === 'f') { var n = ''; try { n = JSON.parse(file).n; } catch (e) {} return '📎 ' + (n || 'ملف'); }
-  return String(text || '').replace(/\s+/g, ' ').slice(0, 140);
+  return String(text || '').replace(/⟦[^⟧]*⟧/g, '').replace(/\s+/g, ' ').trim().slice(0, 140);   // v38: أزرار الاستقطاب متظهرش في الإشعار
 }
 function chMsgOut(r) {
   var f = null;
@@ -2239,8 +2346,9 @@ CHAT_ROUTES['GET /api/chat/contacts'] = async function (me, d, D) {
     groups.push({ l: label, u: ids.map(card).sort(function (a, b) { return a.n.localeCompare(b.n, 'ar'); }) }); };
   var ids = Object.keys(c).map(Number);
   put('مدير النظام', ids.filter(function (id) { return D.by[id] && D.by[id].role === 'admin'; }));
-  put('الإدارة', ids.filter(function (id) { return D.by[id] && D.by[id].role === 'user'; }));
+  put('الإدارة', ids.filter(function (id) { return D.by[id] && (D.by[id].role === 'user' || D.by[id].role === 'custom'); }));
   put('المسؤول عنك', sup);
+  put('فريق الاستقطاب', ids.filter(function (id) { return D.by[id] && D.by[id].role === 'recruit'; }));
   ['governorate', 'ops', 'perf', 'hub', 'areaManager', 'followup', 'zone', 'office', 'supervisor'].forEach(function (t) {
     put((under.length && u.role === 'viewer' ? 'تحتك — ' : '') + ({ governorate: 'المحافظات', ops: 'مسؤولين التشغيل', perf: 'مسؤولين الأداء', hub: 'المقرات', areaManager: 'مديرين المقرات',
       followup: 'المتابعة', zone: 'الزونات', office: 'المكاتب', supervisor: 'المشرفين' })[t], ids.filter(function (id) { return D.by[id] && D.by[id].st === t; }));
@@ -2521,6 +2629,7 @@ async function chatHandle(req) {
   var fn = CHAT_ROUTES[key];
   if (!fn) fail('غير موجود');
   var me = await chAuth(req.token);
+  rcTickMaybe();
   await chKey();
   var D = chDir(await chUsers(), await chOrg());
   if (!D.by[me.id]) fail(NOT_LOGGED);
@@ -2576,6 +2685,1055 @@ async function chatReportAlert(me, d) {
   return { sent: n, date: date };
 }
 
+/* =====================================================================================
+ * v38: نظام الاستقطاب (التسويق) — نظام منفصل بواجهته (/recruit)، بس نفس قاعدة البيانات ونفس الحسابات ونفس الشات
+ *  - المرشحين في جدول لوحده apache.rc_cand (صف لكل مرشح) عشان يكبر سنين من غير ما يتقل
+ *  - السجلات (المسوقين / التحضير / التواصل / مسؤول التسويق) في kv: rcStaff — والبونص لكل زون في rcSettings — والتارجت في rcTargets
+ *  - المراحل: att (الحضور) ← ps1 (بري سكريننج حضور) ← ho (التسليمات) ← ps2 (بري سكريننج استلام) ← done (اتعيّن ومستني ID) ← linked (اتربط بإيدي طلبات)
+ *              4 أيام غياب = frz (الفريز)
+ *  - الرسايل التلقائية بتروح «تنبيهات السيستم» في الشات (chatNotify) وفيها أزرار حضر / محضرش / استلم
+ * ===================================================================================== */
+var RC_SQL = `
+create table if not exists apache.rc_cand (id bigserial primary key, stage text not null, nid text not null default '', phone text not null default '',
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(), done_on date, data jsonb not null);
+create index if not exists rc_cand_stage_idx on apache.rc_cand (stage);
+create index if not exists rc_cand_nid_idx on apache.rc_cand (nid);
+create index if not exists rc_cand_done_idx on apache.rc_cand (done_on);
+alter table apache.rc_cand enable row level security;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then execute 'revoke all on apache.rc_cand from anon, authenticated'; end if;
+end $$;
+`;
+var RC_SUB = { rcMgr: 'mgr', rcMk: 'mk', rcPrep: 'prep', rcComm: 'comm' };
+var RC_SUB_OF = { mgr: 'rcMgr', mk: 'rcMk', prep: 'rcPrep', comm: 'rcComm' };
+var RC_SUB_LBL = { rcMgr: 'مسؤول التسويق', rcMk: 'مسوّق', rcPrep: 'مسؤول التحضير', rcComm: 'مسؤول التواصل' };
+var RC_STAFF_T = { mk: 'مسوّق', prep: 'مسؤول تحضير', comm: 'مسؤول تواصل', mgr: 'مسؤول تسويق' };
+var RC_REF_LBL = { mk: 'المسوّق', supervisor: 'مشرف', office: 'مكتب 4PL', areaManager: 'مدير مقر' };
+var RC_STAGE_LBL = { att: 'مرحلة الحضور', ps1: 'بري سكريننج (الحضور)', ho: 'التسليمات', ps2: 'بري سكريننج (الاستلام)', done: 'اتعيّن — مستني ID', linked: 'اتعيّن واتربط بإيدي', frz: 'الفريز' };
+var RC_STAGES = Object.keys(RC_STAGE_LBL);
+var RC_ITEMS = ['البوتش', 'التيشيرت', 'الجاكيت', 'الخوذة'];
+var RC_MAX_MISS = 4;
+var RC_ENT = { supervisor: 1, office: 1, areaManager: 1 };
+var RC_TGT_T = { mk: 1, supervisor: 1, office: 1, areaManager: 1 };
+var RC_OUT = [];          // رسايل الطلب الحالي (بتتبعت بعد الحفظ)
+var RC_TICK = 0, RC_CRON = 0;
+var RC_LINK_BASE = 'https://apache-system.vercel.app/recruit/';
+
+/* ---------- أدوات ---------- */
+function rcT(v, max) { return String(v == null ? '' : v).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 0x0660; }).replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 0x06F0; }).replace(/\s+/g, ' ').trim().slice(0, max || 300); }
+function rcToday() { return cairoDate(new Date(), true); }
+function rcAddDays(d, n) { var t = Date.parse(d + 'T12:00:00Z'); return new Date(t + n * 86400000).toISOString().slice(0, 10); }
+function rcDays(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
+function rcIsDate(d) { if (!DATE_RE.test(String(d))) return false; var t = new Date(d + 'T12:00:00Z'); return isFinite(t) && t.toISOString().slice(0, 10) === d; }
+function rcNowTxt() { return new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); }
+function rcHour() { return Number(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hour12: false }).format(new Date())) % 24; }
+function rcStaffList() { var l = colRead('rcStaff'); return Array.isArray(l) ? l.filter(isPlain) : []; }
+function rcSettings() { var s = colRead('rcSettings'); return isPlain(s) ? s : {}; }
+function rcTargetsAll() { var l = colRead('rcTargets'); return Array.isArray(l) ? l.filter(isPlain) : []; }
+function rcPhone(v) {
+  var d = rcT(v).replace(/\D/g, '');
+  if (!d) return '';
+  if (d.indexOf('0020') === 0) d = d.slice(4); else if (d.indexOf('20') === 0 && d.length === 12) d = d.slice(2);
+  if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;
+  return d;
+}
+var RC_GOV = { '01': 1, '02': 1, '03': 1, '04': 1, '11': 1, '12': 1, '13': 1, '14': 1, '15': 1, '16': 1, '17': 1, '18': 1, '19': 1, '21': 1, '22': 1, '23': 1, '24': 1, '25': 1, '26': 1, '27': 1, '28': 1, '29': 1, '31': 1, '32': 1, '33': 1, '34': 1, '35': 1, '88': 1 };
+// الرقم القومي المصري: [2/3] سنة شهر يوم (6) + كود المحافظة (2) + 4 + رقم تحقق — بيرجّع تاريخ الميلاد أو رسالة الغلط
+function rcNid(v) {
+  var d = rcT(v).replace(/\D/g, '');
+  if (!/^[23]\d{13}$/.test(d)) return { err: 'الرقم القومي لازم يبقى 14 رقم ويبدأ بـ 2 أو 3' };
+  var y = (d.charAt(0) === '2' ? 1900 : 2000) + Number(d.slice(1, 3)), bd = y + '-' + d.slice(3, 5) + '-' + d.slice(5, 7);
+  if (!rcIsDate(bd)) return { err: 'تاريخ الميلاد اللي في الرقم القومي مش صحيح (اتأكد من الأرقام)' };
+  if (!RC_GOV[d.slice(7, 9)]) return { err: 'كود المحافظة في الرقم القومي مش صحيح (الرقمين 8 و9)' };
+  var age = rcDays(bd, rcToday()) / 365.25;
+  if (age < 18) return { err: 'السن أقل من 18 سنة (حسب الرقم القومي)' };
+  if (age > 65) return { err: 'السن أكبر من 65 سنة (حسب الرقم القومي) — اتأكد من الرقم' };
+  return { v: d, birth: bd, age: Math.floor(age), male: Number(d.charAt(12)) % 2 === 1 };
+}
+function rcOrg() {
+  var units = orgUnits(), out = { zones: [], hubs: [], sups: [], offices: [], ams: [] }, seenAm = {};
+  units.forEach(function (u) {
+    var nm = String(u.name || '').trim(); if (!nm) return;
+    if (u.type === 'hub') { out.hubs.push({ name: nm, manager: String(u.manager || '').trim(), gov: String(u.governorate || '').trim() });
+      var m = String(u.manager || '').trim(); if (m && !seenAm[nkey(m, 'areaManager')]) { seenAm[nkey(m, 'areaManager')] = 1; out.ams.push(m); } }
+    else if (u.type === 'zone') out.zones.push({ name: nm, hub: String(u.hub || '').trim() });
+    else if (u.type === 'supervisor') out.sups.push({ name: nm, zones: splitList(u.zones) });
+    else if (u.type === 'office') out.offices.push({ name: nm, zones: splitList(u.zones), manager: String(u.manager || '').trim() });
+  });
+  var hk = {}; out.hubs.forEach(function (h) { hk[nkey(h.name, 'hub')] = h; });
+  out.zones.forEach(function (z) { var h = hk[nkey(z.hub, 'hub')]; z.hubMgr = h ? h.manager : ''; z.gov = h ? h.gov : ''; if (h) z.hub = h.name; });
+  return out;
+}
+function rcFindName(list, name, field) { var k = nkey(name, field); return list.filter(function (x) { return nkey(typeof x === 'string' ? x : x.name, field) === k; })[0]; }
+
+/* ---------- مين الحساب ده في الاستقطاب ---------- */
+function rcWho(me) {
+  if (me.role === 'admin') return { r: 'admin', name: me.fullName || me.username };
+  if (me.role === 'recruit') {
+    var r = RC_SUB[me.scopeType]; if (!r) return { r: null };
+    var st = rcStaffList().filter(function (x) { return x.type === r && nkey(x.name) === nkey(me.scopeName); })[0] || null;
+    if (r !== 'mgr' && !st) return { r: null, why: 'حسابك مش مربوط باسم في سجلات الاستقطاب (ممكن الاسم اتمسح) — كلّم المدير' };
+    return { r: r, staff: st, name: st ? st.name : me.scopeName };
+  }
+  if (me.role === 'viewer' && RC_ENT[me.scopeType] && me.scopeName && me.scopeName !== ALL_SCOPE) return { r: 'ent', type: me.scopeType, names: splitScope(me.scopeName), name: me.scopeName };
+  return { r: null };
+}
+var rcBoss = function (W) { return W.r === 'admin' || W.r === 'mgr'; };
+
+/* ---------- المستلمين للرسايل ---------- */
+// ctx = { users, staff } (بيتبعت من الطلب أو من المراجعة اليومية)
+function rcUsersOf(ctx, sub, names) {
+  var keys = names ? names.map(function (n) { return nkey(n); }) : null;
+  return ctx.users.filter(function (u) { return u.role === 'recruit' && RC_SUB[u.scopeType] === sub && (!keys || keys.indexOf(nkey(u.scopeName)) >= 0); }).map(function (u) { return Number(u.id); });
+}
+function rcPrepFor(ctx, hub) {
+  var hk = nkey(hub, 'hub');
+  var names = ctx.staff.filter(function (x) { return x.type === 'prep' && splitList(x.hubs).some(function (h) { return nkey(h, 'hub') === hk; }); }).map(function (x) { return x.name; });
+  return names.length ? rcUsersOf(ctx, 'prep', names) : [];
+}
+function rcMgrs(ctx) {
+  var m = rcUsersOf(ctx, 'mgr');
+  return m.length ? m : ctx.users.filter(function (u) { return u.role === 'admin'; }).map(function (u) { return Number(u.id); });
+}
+function rcMkUser(ctx, c) {
+  var st = ctx.staff.filter(function (x) { return x.type === 'mk' && String(x.id) === String(c.mkId); })[0];
+  return st ? rcUsersOf(ctx, 'mk', [st.name]) : [];
+}
+function rcPush(out, ids, text) { ids = (ids || []).filter(function (id, i, a) { return id && a.indexOf(id) === i; }); if (ids.length && text) out.push({ ids: ids, text: text }); }
+async function rcSend(list) {
+  for (var i = 0; i < list.length; i++) {
+    var t = {}; list[i].ids.forEach(function (id) { t[id] = list[i].text; });
+    try { await chatNotify(t); } catch (e) { console.error('rc notify', e); }
+  }
+}
+
+/* ---------- نص الرسالة ---------- */
+function rcRefTxt(c) { return (RC_REF_LBL[c.refType] || '') + (c.refType === 'mk' ? ' — ' + (c.mkName || '') : c.refName ? ' — ' + c.refName : ''); }
+function rcCard(c) {
+  var L = [];
+  L.push('👤 ' + c.nameAr + (c.nameEn ? ' (' + c.nameEn + ')' : ''));
+  L.push('🪪 الرقم القومي: ' + c.nid);
+  L.push('📞 ' + c.phone + (c.phone2 ? ' — بديل: ' + c.phone2 : ''));
+  L.push('🏠 السكن: ' + c.addr);
+  L.push('📄 عنوان البطاقة: ' + c.nidAddr);
+  L.push('📍 الزون: ' + c.zone + ' — المقر: ' + (c.hub || '—') + (c.hubMgr ? ' — مدير المقر: ' + c.hubMgr : ''));
+  L.push('🤝 الترشيح: ' + rcRefTxt(c));
+  L.push('🎁 بونص المندوب: ' + (c.bonus ? 'نعم — ' + c.bonusAmt + ' ج' : 'لا'));
+  L.push('⏱️ الساعات اليومية المتفق عليها: ' + c.hours);
+  if (c.mkName && c.refType !== 'mk') L.push('🧑‍💼 المسوّق: ' + c.mkName + (c.shift ? ' (' + c.shift + ')' : ''));
+  if (c.notes) L.push('📝 ملاحظات: ' + c.notes);
+  return L.join('\n');
+}
+function rcShort(c) { return c.nameAr + ' — ' + c.phone + ' — ' + c.zone; }
+function rcLog(c, by, t) { c.log = Array.isArray(c.log) ? c.log : []; c.log.push({ at: new Date().toISOString(), by: by, t: t }); if (c.log.length > 60) c.log = c.log.slice(-60); }
+
+/* ---------- الجدول ---------- */
+function rcRow(r) { var c = JSON.parse(r.d); c.id = Number(r.id); c.stage = r.stage; return c; }
+async function rcGet(id, lock) {
+  id = Number(id); if (!(id > 0)) fail('مرشح غير معروف');
+  var r = lock ? await S.db`select id, stage, data::text as d from apache.rc_cand where id = ${id} for update` : await S.db`select id, stage, data::text as d from apache.rc_cand where id = ${id}`;
+  if (!r.length) fail('المرشح ده مش موجود (ممكن يكون اتمسح) — حدّث الصفحة');
+  return rcRow(r[0]);
+}
+async function rcPut(c) {
+  var o = {}; Object.keys(c).forEach(function (k) { if (k !== 'id') o[k] = c[k]; });
+  var txt = JSON.stringify(o);
+  await S.db`update apache.rc_cand set stage = ${c.stage}, nid = ${c.nid || ''}, phone = ${c.phone || ''}, done_on = ${c.doneOn || null}, updated_at = now(), data = ${txt}::text::jsonb where id = ${c.id}`;
+}
+function rcCanSee(W, c) {
+  if (W.r === 'admin' || W.r === 'mgr' || W.r === 'comm') return true;
+  if (W.r === 'mk') return String(c.mkId) === String(W.staff.id);
+  if (W.r === 'prep') { var hk = nkey(c.hub, 'hub'); return splitList(W.staff.hubs).some(function (h) { return nkey(h, 'hub') === hk; }); }
+  if (W.r === 'ent') return c.refType === W.type && W.names.some(function (n) { return nkey(n, W.type) === nkey(c.refName, W.type); });
+  return false;
+}
+function rcPublic(W, c) {
+  if (W.r !== 'ent') return c;
+  return { id: c.id, stage: c.stage, nameAr: c.nameAr, nameEn: c.nameEn, zone: c.zone, hub: c.hub, refType: c.refType, refName: c.refName, lec: c.lec, createdOn: c.createdOn, doneOn: c.doneOn, linkedId: c.linkedId, miss: c.miss };
+}
+
+/* ---------- تنظيف بيانات المرشح والتأكد منها ---------- */
+var RC_AR_RE = /^[ء-ي٠-٩ ]+$/, RC_EN_RE = /^[A-Za-z][A-Za-z .'-]*$/;
+function rcClean(W, x, old) {
+  x = isPlain(x) ? x : {};
+  var today = rcToday(), c = old ? JSON.parse(JSON.stringify(old)) : {};
+  var lec = rcT(x.lec, 10);
+  if (!rcIsDate(lec)) fail('اختار تاريخ المحاضرة');
+  if (!old || lec !== old.lec) {
+    if (rcDays(today, lec) > 60) fail('تاريخ المحاضرة بعيد أوي (أكتر من شهرين)');
+    if (rcDays(lec, today) > 7) fail('تاريخ المحاضرة فات عليه أكتر من أسبوع — اختار تاريخ المحاضرة الجاية');
+  }
+  var nameAr = rcT(x.nameAr, 120).replace(/[ـ]/g, '');
+  if (!nameAr) fail('اكتب اسم المندوب بالعربي');
+  if (!RC_AR_RE.test(nameAr)) fail('اسم المندوب بالعربي لازم يبقى حروف عربي بس');
+  if (nameAr.split(' ').length < 3) fail('اكتب اسم المندوب ثلاثي على الأقل (زي البطاقة)');
+  var nameEn = rcT(x.nameEn, 120).replace(/\b([a-z])/g, function (m) { return m.toUpperCase(); });
+  if (!nameEn) fail('الاسم بالإنجليزي فاضي');
+  if (!RC_EN_RE.test(nameEn)) fail('الاسم بالإنجليزي لازم يبقى حروف إنجليزي بس');
+  if (nameEn.split(' ').length < 3) fail('الاسم بالإنجليزي لازم يبقى ثلاثي على الأقل');
+  var n = rcNid(x.nid); if (n.err) fail(n.err);
+  var phone = rcPhone(x.phone), phone2 = rcPhone(x.phone2);
+  if (!/^01[0125]\d{8}$/.test(phone)) fail('رقم التليفون لازم يبقى 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015');
+  if (phone2 && !/^01[0125]\d{8}$/.test(phone2)) fail('الرقم البديل لازم يبقى 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015 (أو سيبه فاضي)');
+  if (phone2 && phone2 === phone) fail('الرقم البديل نفس رقم التليفون — اكتب رقم تاني أو سيبه فاضي');
+  var addr = rcT(x.addr, 250), nidAddr = rcT(x.nidAddr, 250);
+  if (addr.length < 5) fail('اكتب عنوان محل الإقامة بالتفصيل');
+  if (nidAddr.length < 5) fail('اكتب العنوان المسجل في البطاقة');
+  var org = rcOrg(), z = rcFindName(org.zones, x.zone, 'zone');
+  if (!z) fail('اختار الزون من القايمة');
+  if (!z.hub) fail('الزون «' + z.name + '» مش مربوط بمقر في إدارة طلبات — اربطه الأول');
+  var refType = String(x.refType || ''), refName = '', mkId = '', mkName = '', shift = '';
+  var mks = rcStaffList().filter(function (s) { return s.type === 'mk'; });
+  if (W.r === 'mk') { mkId = String(W.staff.id); mkName = W.staff.name; shift = W.staff.shift || ''; }
+  else if (x.mkId) { var m = mks.filter(function (s) { return String(s.id) === String(x.mkId); })[0]; if (!m) fail('المسوّق اللي اخترته مش موجود'); mkId = String(m.id); mkName = m.name; shift = m.shift || ''; }
+  else if (old && old.mkId && !('mkId' in x)) { mkId = old.mkId; mkName = old.mkName; shift = old.shift; }
+  if (!RC_REF_LBL[refType]) fail('اختار مين اللي رشّح المندوب');
+  if (refType === 'mk') { if (!mkId) fail('اختار المسوّق اللي جاب المندوب'); refName = mkName; }
+  else {
+    var lst = refType === 'supervisor' ? org.sups : refType === 'office' ? org.offices : org.ams, hit = rcFindName(lst, x.refName, refType);
+    if (!hit) fail('اختار اسم ال' + RC_REF_LBL[refType] + ' من القايمة');
+    refName = typeof hit === 'string' ? hit : hit.name;
+  }
+  var bonus = refType === 'mk' && (x.bonus === true || x.bonus === 'yes' || x.bonus === 'نعم'), bonusAmt = 0;
+  if (bonus) { bonusAmt = Number(rcT(x.bonusAmt)); if (!(bonusAmt > 0) || bonusAmt > 100000) fail('اكتب قيمة البونص (رقم أكبر من صفر)'); bonusAmt = Math.round(bonusAmt); }
+  var hours = Number(rcT(x.hours));
+  if (!(hours >= 1 && hours <= 16)) fail('عدد الساعات اليومية المتفق عليها لازم يبقى من 1 لـ 16');
+  Object.assign(c, { lec: lec, nameAr: nameAr, nameEn: nameEn, nid: n.v, birth: n.birth, phone: phone, phone2: phone2, addr: addr, nidAddr: nidAddr,
+    zone: z.name, hub: z.hub, hubMgr: z.hubMgr || '', gov: z.gov || '', refType: refType, refName: refName, mkId: mkId, mkName: mkName, shift: shift,
+    bonus: bonus, bonusAmt: bonusAmt, hours: Math.round(hours * 2) / 2, notes: rcT(x.notes, 500) });
+  return c;
+}
+// الرقم القومي/التليفون متكرر؟ (في المرشحين أو في إدارة طلبات)
+async function rcDupCheck(c, selfId) {
+  var LEFT = /اقال|إقال|مفصول|terminat|fired|left/i;
+  var cs = colRead('couriers'), hit = Array.isArray(cs) ? cs.filter(function (k) { return isPlain(k) && String(k.nationalId || '') === c.nid; })[0] : null;
+  if (hit && !LEFT.test(String(hit.status || ''))) fail('الرقم القومي ده لمندوب شغال فعلاً في إدارة طلبات (إيدي ' + hit.id + ' — ' + (hit.name || '') + ')');
+  var r = await S.db`select id, stage, data->>'nameAr' as n, data->>'mkName' as m from apache.rc_cand where (nid = ${c.nid} or phone = ${c.phone}) and id <> ${selfId || 0} and stage <> 'linked' limit 1`;
+  if (r.length) {
+    var x = r[0];
+    fail('المندوب ده متسجل قبل كده كمرشح: ' + x.n + ' — ' + (RC_STAGE_LBL[x.stage] || x.stage) + (x.m ? ' — المسوّق: ' + x.m : '') + (x.stage === 'frz' ? ' (رجّعه من قايمة الفريز بدل ما تضيفه تاني)' : ''));
+  }
+  return hit ? 'ملحوظة: الرقم القومي ده كان لمندوب قديم متسجل إقالة (إيدي ' + hit.id + ')' : '';
+}
+
+/* ---------- الرسايل حسب المرحلة ---------- */
+function rcCtx() { return { users: readUsers(), staff: rcStaffList() }; }
+function rcAskAtt(c, late) {
+  return '📋 تأكيد حضور المحاضرة' + (late ? ' (متأخر في التأكيد)' : '') + '\n' + rcShort(c) + '\n📅 يوم المحاضرة: ' + c.attDate + (c.miss ? '\n⚠️ غاب قبل كده ' + c.miss + ' ' + (c.miss === 1 ? 'يوم' : 'أيام') + ' — فاضل ' + (RC_MAX_MISS - c.miss) + ' وبعدها يتحول للفريز' : '') + '\nالمندوب حضر المحاضرة؟\n⟦rc:' + c.id + ':att⟧';
+}
+function rcAskHo(c) { return '📦 تسليم مرفقات العمل النهارده\n' + rcShort(c) + '\n🕒 الميعاد: ' + rcHoTxt(c.hoAt) + '\n🧰 ' + (c.items || RC_ITEMS).join(' — ') + '\nلما المندوب يستلم دوس «استلم»\n⟦rc:' + c.id + ':ho⟧'; }
+function rcHoTxt(v) { var m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(String(v || '')); if (!m) return String(v || '—'); var h = +m[2], ap = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return m[1] + ' الساعة ' + h + ':' + m[3] + ' ' + ap; }
+
+/* ---------- v38: الأوتوميشن المجدول (عام لكل الأنظمة) ----------
+   Supabase Cron بيكلّم /api/cron كل 15 دقيقة (حتى لو محدش فاتح السيستم). كل نظام بيضيف شغلانته هنا:
+   { name, fn } — الشغلانة نفسها مسؤولة تعرف ميعادها جه ولا لأ، وتبعت رسايلها بـ chatNotify (تنبيهات السيستم في الشات).
+   نظام HR (أو أي نظام جاي) يضيف سطر في CRON_JOBS بس. */
+var CRON_JOBS = [
+  { name: 'recruit', label: 'الاستقطاب: تأكيد الحضور والتسليمات + ملخص الصبح', fn: function () { return rcTick(); } }
+];
+async function cronRun() {
+  var out = [];
+  for (var i = 0; i < CRON_JOBS.length; i++) {
+    var j = CRON_JOBS[i];
+    try { await j.fn(); out.push(j.name); } catch (e) { console.error('cron ' + j.name, e); out.push(j.name + ': ' + String((e && e.message) || e)); }
+  }
+  try { await sql`insert into apache.meta (key, value) values ('cron:last', ${new Date().toISOString()}) on conflict (key) do update set value = excluded.value`; } catch (e) {}
+  return out;
+}
+/* ---------- المراجعة اليومية (رسايل التأكيد كل يوم) — بتشتغل لوحدها مع أي طلب، مرة كل 10 دقايق بالكتير ---------- */
+function rcTickMaybe() { if (Date.now() - RC_TICK < 10 * 60 * 1000) return; RC_TICK = Date.now(); later(cronRun()); }   // احتياطي: لو الـ Cron مش متظبط، أي استخدام للسيستم بيشغّل الأوتوميشن
+async function rcTick() {
+  var hr = rcHour(); if (hr < 8 || hr >= 23) return;    // من 8 الصبح لـ 11 بالليل بس
+  var today = rcToday(), out = [];
+  await sql.begin(async function (tx) {
+    await tx`select pg_advisory_xact_lock(84211022)`;
+    var rows = await tx`select id, stage, data::text as d from apache.rc_cand where stage in ('att', 'ho')`;
+    if (!rows.length) return;
+    var users = (await tx`select id, role, scope_type, scope_name from apache.users`).map(function (u) { return { id: Number(u.id), role: u.role, scopeType: u.scope_type || '', scopeName: u.scope_name || '' }; });
+    var sv = await tx`select value::text as v from apache.kv where name = 'rcStaff'`, staff = [];
+    try { staff = sv.length ? (JSON.parse(sv[0].v) || []).filter(isPlain) : []; } catch (e) {}
+    var ctx = { users: users, staff: staff };
+    for (var i = 0; i < rows.length; i++) {
+      var c = rcRow(rows[i]), ch = false;
+      if (c.stage === 'att' && c.attDate && c.attDate <= today && c.lastAsk !== today) {
+        var to = rcPrepFor(ctx, c.hub); if (!to.length) to = rcMgrs(ctx);
+        rcPush(out, to, rcAskAtt(c, c.attDate < today)); c.lastAsk = today; ch = true;
+      }
+      if (c.stage === 'ho' && c.hoAt && String(c.hoAt).slice(0, 10) <= today && c.lastHoAsk !== today) {
+        var to2 = rcPrepFor(ctx, c.hub); if (!to2.length) to2 = rcMgrs(ctx);
+        rcPush(out, to2, rcAskHo(c)); c.lastHoAsk = today; ch = true;
+      }
+      if (ch) { var o = {}; Object.keys(c).forEach(function (k) { if (k !== 'id') o[k] = c[k]; }); await tx`update apache.rc_cand set data = ${JSON.stringify(o)}::text::jsonb where id = ${c.id}`; }
+    }
+    // ملخص الصبح لمسؤول التسويق (مرة واحدة في اليوم بعد 9): المتأخرين والفريز والتسليمات
+    if (hr >= 9) {
+      var mk = await tx`select value from apache.meta where key = 'rc:sum'`;
+      if (!mk.length || mk[0].value !== today) {
+        await tx`insert into apache.meta (key, value) values ('rc:sum', ${today}) on conflict (key) do update set value = excluded.value`;
+        var all = rows.map(rcRow), cnt = function (f) { return all.filter(f).length; };
+        var fz = await tx`select count(*)::int as n from apache.rc_cand where stage = 'frz' and data->>'frzOn' = ${rcAddDays(today, -1)}`;
+        var ps = await tx`select stage, count(*)::int as n from apache.rc_cand where stage in ('ps1','ps2','done') group by stage`, psn = {}; ps.forEach(function (r) { psn[r.stage] = r.n; });
+        var lines = ['☀️ ملخص الاستقطاب — ' + today,
+          '📋 مرحلة الحضور: ' + cnt(function (c) { return c.stage === 'att'; }) + ' (محاضرة النهارده: ' + cnt(function (c) { return c.stage === 'att' && c.attDate === today; }) + ')',
+          '⏰ متأخرين يوم: ' + cnt(function (c) { return c.stage === 'att' && c.miss === 1; }) + ' — يومين: ' + cnt(function (c) { return c.stage === 'att' && c.miss === 2; }) + ' — 3 أيام: ' + cnt(function (c) { return c.stage === 'att' && c.miss === 3; }),
+          '❓ مستنيين تأكيد حضور من أيام فاتت: ' + cnt(function (c) { return c.stage === 'att' && c.attDate < today; }),
+          '🧊 اتحولوا للفريز امبارح: ' + (fz[0] ? fz[0].n : 0),
+          '📞 بري سكريننج: ' + ((psn.ps1 || 0) + (psn.ps2 || 0)) + ' — 📦 تسليمات النهارده: ' + cnt(function (c) { return c.stage === 'ho' && String(c.hoAt || '').slice(0, 10) === today; }) + ' — ✅ مستنيين إيدي: ' + (psn.done || 0),
+          '🔗 ' + RC_LINK_BASE + 'home.html'];
+        rcPush(out, rcMgrs(ctx), lines.join('\n'));
+      }
+    }
+  });
+  if (out.length) await rcSend(out);
+}
+
+/* ---------- المسارات ---------- */
+async function rcRoute(me, key, d) {
+  // إدارة طلبات (المتابعة): المستجدين اللي خلصوا تسليم ومستنيين إيدي طلبات
+  if (key === 'GET /api/rc/newcomers') {
+    if (me.role === 'viewer' || me.role === 'recruit') fail('مش مسموح');
+    var nr = await S.db`select id, stage, data::text as d from apache.rc_cand where stage = 'done' order by done_on, id`;
+    return { list: nr.map(rcRow), today: rcToday() };
+  }
+  if (key === 'POST /api/rc/link') { if (me.role === 'viewer' || me.role === 'recruit') fail('مش مسموح'); requireEditor(me); return rcLink(me, d); }
+
+  var W = rcWho(me);
+  if (!W.r) fail(W.why || 'حسابك مش ليه صلاحية على نظام الاستقطاب');
+  var who = (W.name || me.username) + (W.r === 'admin' ? ' (المدير)' : '');
+  var ctx = rcCtx();
+
+  if (key === 'GET /api/rc/boot') {
+    var org = rcOrg(), st = rcStaffList();
+    return { me: { r: W.r, name: W.name || '', staffId: W.staff ? W.staff.id : '', shift: W.staff ? W.staff.shift || '' : '', hubs: W.staff ? splitList(W.staff.hubs) : [], type: W.type || '', names: W.names || [] },
+      staff: W.r === 'ent' ? [] : st, org: W.r === 'ent' ? { zones: [], hubs: [], sups: [], offices: [], ams: [] } : org,
+      settings: rcSettings(), items: RC_ITEMS, maxMiss: RC_MAX_MISS, today: rcToday(), stages: RC_STAGE_LBL, ver: SERVER_VER, cronLast: props().getProperty('cron:last') || '' };
+  }
+  if (key === 'GET /api/rc/list') {
+    var rows = d.all && rcBoss(W) ? await S.db`select id, stage, data::text as d from apache.rc_cand order by id desc`
+      : await S.db`select id, stage, data::text as d from apache.rc_cand where stage <> 'linked' or updated_at > now() - interval '62 days' order by id desc`;
+    return { list: rows.map(rcRow).filter(function (c) { return rcCanSee(W, c); }).map(function (c) { return rcPublic(W, c); }), today: rcToday() };
+  }
+  if (key === 'GET /api/rc/perf') return rcPerf(W, d);
+  if (W.r === 'ent') fail('حسابك للعرض بس');
+
+  if (key === 'POST /api/rc/add') {
+    if (!(rcBoss(W) || W.r === 'mk')) fail('إضافة المرشحين للمسوقين ومسؤول التسويق بس');
+    var c = rcClean(W, d.c, null);
+    var note = await rcDupCheck(c, 0);
+    var today = rcToday();
+    Object.assign(c, { stage: 'att', miss: 0, warn: 0, attDate: c.lec, lastAsk: '', createdOn: today, createdBy: who, createdById: me.id, items: RC_ITEMS.slice(), log: [] });
+    rcLog(c, who, 'سجّل المرشح — محاضرة يوم ' + c.lec);
+    var ins = await S.db`insert into apache.rc_cand (stage, nid, phone, data) values ('att', ${c.nid}, ${c.phone}, ${JSON.stringify(c)}::text::jsonb) returning id`;
+    c.id = Number(ins[0].id);
+    var prep = rcPrepFor(ctx, c.hub), warnTxt = '';
+    if (!prep.length) { warnTxt = 'مفيش مسؤول تحضير بحساب ماسك مقر «' + c.hub + '» — الرسالة راحت لمسؤول التسويق. سجّله من «السجلات».'; prep = rcMgrs(ctx); }
+    rcPush(RC_OUT, prep, '🆕 مرشح جديد — محاضرة يوم ' + c.lec + '\n' + rcCard(c) + '\n\nهيوصلك تأكيد الحضور يوم المحاضرة.');
+    if (c.attDate <= today) { c.lastAsk = today; rcPush(RC_OUT, prep, rcAskAtt(c, false)); await rcPut(c); }
+    return { success: true, id: c.id, note: note, warn: warnTxt };
+  }
+  if (key === 'POST /api/rc/edit') {
+    var e = await rcGet(d.id, true);
+    if (!rcCanSee(W, e)) fail('مش مسموحلك بالمرشح ده');
+    if (!(rcBoss(W) || (W.r === 'mk' && (e.stage === 'att' || e.stage === 'frz')))) fail('التعديل لمسؤول التسويق (والمسوّق قبل ما المندوب يحضر)');
+    if (e.stage === 'linked') fail('المندوب ده اتربط بإيدي في إدارة طلبات — عدّل بياناته من هناك');
+    var oldHub = e.hub, n2 = rcClean(W, d.c, e);
+    await rcDupCheck(n2, e.id);
+    if (n2.stage === 'att' && n2.lec !== e.lec) { n2.attDate = n2.lec; n2.lastAsk = ''; }
+    rcLog(n2, who, 'عدّل البيانات');
+    await rcPut(n2);
+    if (nkey(oldHub, 'hub') !== nkey(n2.hub, 'hub') && (n2.stage === 'att' || n2.stage === 'ho')) rcPush(RC_OUT, rcPrepFor(ctx, n2.hub), '🔁 مرشح اتنقل لمقرك\n' + rcCard(n2) + '\n📅 المحاضرة: ' + n2.attDate);
+    return { success: true };
+  }
+  if (key === 'POST /api/rc/del') {
+    if (!rcBoss(W)) fail('المسح لمسؤول التسويق بس');
+    var dl = await rcGet(d.id, true);
+    if (dl.stage === 'linked') fail('المندوب ده اتعيّن واتربط بإيدي — مينفعش يتمسح من هنا');
+    await S.db`delete from apache.rc_cand where id = ${dl.id}`;
+    auditAdd([[new Date().toISOString(), AUDIT_BY, 'الاستقطاب: مسح مرشح', '', '', JSON.stringify({ 'الاسم': dl.nameAr, 'الرقم القومي': dl.nid, 'المرحلة': RC_STAGE_LBL[dl.stage] })]]);
+    return { success: true };
+  }
+  if (key === 'POST /api/rc/act') return rcAct(me, W, who, ctx, d);
+  if (key === 'POST /api/rc/staff') { if (!rcBoss(W)) fail('السجلات لمسؤول التسويق والمدير بس'); return rcStaffSave(d); }
+  if (key === 'POST /api/rc/settings') { if (!rcBoss(W)) fail('الإعدادات لمسؤول التسويق والمدير بس'); return rcSettingsSave(d); }
+  if (key === 'POST /api/rc/targets') { if (!rcBoss(W)) fail('التارجت لمسؤول التسويق والمدير بس'); return rcTargetsSave(d); }
+  if (key === 'GET /api/rc/targets') { if (!rcBoss(W)) fail('التارجت لمسؤول التسويق والمدير بس'); var tm = rcT(d.month, 7); return { month: tm, rows: rcTargetsAll().filter(function (t) { return t.month === tm; }), months: rcTargetsAll().map(function (t) { return t.month; }).filter(function (m, i, x) { return x.indexOf(m) === i; }).sort() }; }
+  fail('غير موجود');
+}
+
+/* ---------- الأزرار (حضر / محضرش / استلم ...) ---------- */
+async function rcAct(me, W, who, ctx, d) {
+  var act = String(d.act || ''), c = await rcGet(d.id, true), today = rcToday();
+  if (!rcCanSee(W, c)) fail('المرشح ده مش تبعك');
+  var boss = rcBoss(W), prepOk = boss || W.r === 'prep', commOk = boss || W.r === 'comm';
+  var done = function (msg) { return { success: true, stage: c.stage, msg: msg }; };
+  var already = function () { fail('المرشح ده مبقاش في المرحلة دي (حالته دلوقتي: ' + (RC_STAGE_LBL[c.stage] || c.stage) + ') — حدّث الصفحة'); };
+  var prep = function () { var p = rcPrepFor(ctx, c.hub); return p.length ? p : rcMgrs(ctx); };
+  var comm = function () { var p = rcUsersOf(ctx, 'comm'); return p.length ? p : rcMgrs(ctx); };
+
+  if (act === 'att1' || act === 'att0') {   // مسؤول التحضير: حضر / محضرش المحاضرة
+    if (!prepOk) fail('تأكيد الحضور لمسؤول التحضير');
+    if (c.stage !== 'att') already();
+    if (c.attDate > today) fail('لسه يوم المحاضرة مجاش (' + c.attDate + ')');
+    if (act === 'att1') {
+      c.stage = 'ps1'; c.attOn = today; rcLog(c, who, 'حضر المحاضرة يوم ' + c.attDate);
+      await rcPut(c);
+      rcPush(RC_OUT, comm(), '📞 بري سكريننج — مرشح حضر المحاضرة (حسب مسؤول التحضير)\n' + rcShort(c) + '\nكلّمه واتأكد إنه حضر فعلاً، وخد منه ميعاد استلام مرفقات العمل.\n⟦rc:' + c.id + '⟧');
+      return done('اتسجل إنه حضر ✅ — اتحول لمسؤول التواصل يتأكد');
+    }
+    c.miss = (Number(c.miss) || 0) + 1; rcLog(c, who, 'محضرش محاضرة يوم ' + c.attDate + ' (غياب رقم ' + c.miss + ')');
+    if (c.miss >= RC_MAX_MISS) {
+      c.stage = 'frz'; c.frzOn = today; rcLog(c, 'السيستم', 'اتحول للفريز بعد ' + RC_MAX_MISS + ' أيام غياب');
+      await rcPut(c);
+      rcPush(RC_OUT, rcMgrs(ctx).concat(rcMkUser(ctx, c)), '🧊 مرشح اتحول للفريز (غاب ' + RC_MAX_MISS + ' أيام)\n' + rcShort(c) + '\nالمسوّق: ' + (c.mkName || '—'));
+      return done('غاب ' + RC_MAX_MISS + ' أيام — اتحول للفريز 🧊');
+    }
+    c.attDate = rcAddDays(c.attDate < today ? today : c.attDate, 1); c.lastAsk = '';
+    await rcPut(c);
+    rcPush(RC_OUT, rcMkUser(ctx, c), '⚠️ المرشح ' + rcShort(c) + ' محضرش المحاضرة (غياب ' + c.miss + ' من ' + RC_MAX_MISS + '). كلّمه يحضر يوم ' + c.attDate + '.');
+    return done('اتسجل غياب (' + c.miss + ' من ' + RC_MAX_MISS + ') — هيوصلك تأكيد تاني يوم ' + c.attDate);
+  }
+  if (act === 'ps1ok') {   // مسؤول التواصل: اتأكد إنه حضر + ميعاد الاستلام
+    if (!commOk) fail('البري سكريننج لمسؤول التواصل');
+    if (c.stage !== 'ps1') already();
+    var at = rcT(d.hoAt, 16);
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at) || !rcIsDate(at.slice(0, 10))) fail('اختار تاريخ ووقت التسليم اللي اتفقت عليه مع المندوب');
+    if (at.slice(0, 10) < today) fail('ميعاد التسليم لازم يبقى النهارده أو بعد كده');
+    if (rcDays(today, at.slice(0, 10)) > 30) fail('ميعاد التسليم بعيد أوي');
+    var items = Array.isArray(d.items) ? d.items.filter(function (x) { return RC_ITEMS.indexOf(x) >= 0; }) : RC_ITEMS.slice();
+    if (!items.length) fail('اختار مرفقات العمل اللي هيستلمها');
+    c.stage = 'ho'; c.hoAt = at; c.items = items; c.ps1On = today; c.lastHoAsk = ''; c.ps1Note = rcT(d.note, 300);
+    rcLog(c, who, 'أكد الحضور بالتليفون — ميعاد التسليم ' + rcHoTxt(at));
+    var ask = at.slice(0, 10) <= today; if (ask) c.lastHoAsk = today;
+    await rcPut(c);
+    rcPush(RC_OUT, prep(), '📦 تسليم جديد — مسؤول التواصل أكد الحضور\n' + rcCard(c) + '\n\n🕒 ميعاد التسليم: ' + rcHoTxt(at) + '\n🧰 مرفقات العمل: ' + items.join(' — ') + (c.ps1Note ? '\n📝 ' + c.ps1Note : '') + (ask ? '\nلما المندوب يستلم دوس «استلم»\n⟦rc:' + c.id + ':ho⟧' : '\nهيوصلك تذكير يوم التسليم.'));
+    return done('اتحول لقايمة التسليمات 📦 واتبعت لمسؤول التحضير');
+  }
+  if (act === 'ps1no') {   // مسؤول التواصل: طلع محضرش
+    if (!commOk) fail('البري سكريننج لمسؤول التواصل');
+    if (c.stage !== 'ps1') already();
+    c.warn = (Number(c.warn) || 0) + 1; c.miss = (Number(c.miss) || 0) + 1;
+    rcLog(c, who, 'كلّمه وطلع محضرش المحاضرة — تحذير لمسؤول التحضير');
+    var wtxt = '⚠️ تحذير: انت أكدت إن المرشح حضر المحاضرة، ومسؤول التواصل كلّمه وطلع محضرش.\n' + rcShort(c) + '\nمن فضلك اتأكد بنفسك قبل ما تدوس «حضر».';
+    if (c.miss >= RC_MAX_MISS) { c.stage = 'frz'; c.frzOn = today; rcLog(c, 'السيستم', 'اتحول للفريز بعد ' + RC_MAX_MISS + ' أيام غياب'); }
+    else { c.stage = 'att'; c.attDate = rcAddDays(today, 1); c.lastAsk = ''; }
+    await rcPut(c);
+    rcPush(RC_OUT, prep(), wtxt);
+    rcPush(RC_OUT, rcMgrs(ctx), '⚠️ تحذير اتبعت لمسؤول التحضير (مقر ' + c.hub + '): أكد حضور ' + c.nameAr + ' وطلع محضرش.');
+    return done(c.stage === 'frz' ? 'اتحول للفريز 🧊 واتبعت تحذير لمسؤول التحضير' : 'رجع لمرحلة الحضور (محاضرة يوم ' + c.attDate + ') واتبعت تحذير لمسؤول التحضير');
+  }
+  if (act === 'hoat') {    // تغيير ميعاد التسليم
+    if (!commOk) fail('ميعاد التسليم لمسؤول التواصل');
+    if (c.stage !== 'ho') already();
+    var at2 = rcT(d.hoAt, 16);
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at2) || !rcIsDate(at2.slice(0, 10)) || at2.slice(0, 10) < today) fail('اختار ميعاد تسليم صحيح (النهارده أو بعد كده)');
+    c.hoAt = at2; c.lastHoAsk = ''; rcLog(c, who, 'غيّر ميعاد التسليم لـ ' + rcHoTxt(at2));
+    await rcPut(c);
+    rcPush(RC_OUT, prep(), '🔁 ميعاد التسليم اتغيّر\n' + rcShort(c) + '\n🕒 الميعاد الجديد: ' + rcHoTxt(at2));
+    return done('الميعاد اتغيّر واتبعت لمسؤول التحضير');
+  }
+  if (act === 'ho1') {     // مسؤول التحضير: المندوب استلم
+    if (!prepOk) fail('تأكيد الاستلام لمسؤول التحضير');
+    if (c.stage !== 'ho') already();
+    c.stage = 'ps2'; c.hoOn = today; rcLog(c, who, 'سلّم المرفقات للمندوب');
+    await rcPut(c);
+    rcPush(RC_OUT, comm(), '📞 بري سكريننج تاني — مسؤول التحضير بيقول المندوب استلم\n' + rcShort(c) + '\n🧰 ' + (c.items || []).join(' — ') + '\nكلّمه واتأكد إنه استلم.\n⟦rc:' + c.id + '⟧');
+    return done('اتسجل إنه استلم ✅ — اتحول لمسؤول التواصل يتأكد');
+  }
+  if (act === 'ps2ok') {   // مسؤول التواصل: اتأكد إنه استلم ← اتعيّن ويروح لإدارة طلبات
+    if (!commOk) fail('البري سكريننج لمسؤول التواصل');
+    if (c.stage !== 'ps2') already();
+    c.stage = 'done'; c.doneOn = today; rcLog(c, who, 'أكد الاستلام — اتعيّن ✅ واتحول لإدارة طلبات (مستجدين)');
+    await rcPut(c);
+    rcPush(RC_OUT, rcMgrs(ctx).concat(rcMkUser(ctx, c), prep()), '✅ تعيين جديد: ' + rcShort(c) + '\n🤝 ' + rcRefTxt(c) + '\nاتحول لقايمة «المستجدين» في إدارة طلبات لحد ما ياخد إيدي.');
+    var ops = ctx.users.filter(function (u) { return u.role === 'admin' || u.role === 'user' || (u.role === 'custom' && permCan(u, 'couriers', 'e')); }).map(function (u) { return Number(u.id); });
+    rcPush(RC_OUT, ops, '🆕 مستجد من الاستقطاب: ' + c.nameEn + ' (' + c.nameAr + ')\n📍 ' + c.zone + ' — ' + c.hub + '\nأول ما يظهر في السحبة اربطه بالإيدي بتاعه من «إدارة طلبات ← تنبيهات المناديب ← المستجدين».');
+    return done('اتعيّن ✅ واتحول لإدارة طلبات');
+  }
+  if (act === 'ps2no') {   // مسؤول التواصل: مستلمش
+    if (!commOk) fail('البري سكريننج لمسؤول التواصل');
+    if (c.stage !== 'ps2') already();
+    c.stage = 'ho'; c.warn = (Number(c.warn) || 0) + 1; c.lastHoAsk = ''; c.hoAt = today + 'T' + (String(c.hoAt || '').slice(11, 16) || '12:00');
+    rcLog(c, who, 'كلّمه وطلع مستلمش — رجع للتسليمات وتحذير لمسؤول التحضير');
+    await rcPut(c);
+    rcPush(RC_OUT, prep(), '⚠️ تحذير: انت أكدت إن المندوب استلم، ومسؤول التواصل كلّمه وطلع مستلمش.\n' + rcShort(c) + '\nرجع لقايمة التسليمات — سلّمه واتأكد قبل ما تدوس «استلم».\n⟦rc:' + c.id + ':ho⟧');
+    rcPush(RC_OUT, rcMgrs(ctx), '⚠️ تحذير اتبعت لمسؤول التحضير (مقر ' + c.hub + '): أكد استلام ' + c.nameAr + ' وطلع مستلمش.');
+    return done('رجع لقايمة التسليمات واتبعت تحذير لمسؤول التحضير');
+  }
+  if (act === 'unfrz') {   // رجوع من الفريز بمحاضرة جديدة
+    if (!(boss || (W.r === 'mk' && String(c.mkId) === String(W.staff.id)))) fail('الرجوع من الفريز لمسؤول التسويق أو المسوّق بتاعه');
+    if (c.stage !== 'frz') already();
+    var lec = rcT(d.lec, 10);
+    if (!rcIsDate(lec) || lec < today || rcDays(today, lec) > 60) fail('اختار تاريخ محاضرة جديد (النهارده أو بعد كده)');
+    c.stage = 'att'; c.lec = lec; c.attDate = lec; c.miss = 0; c.lastAsk = ''; delete c.frzOn;
+    rcLog(c, who, 'رجّعه من الفريز — محاضرة جديدة يوم ' + lec);
+    if (lec <= today) c.lastAsk = today;
+    await rcPut(c);
+    rcPush(RC_OUT, prep(), '🔁 مرشح راجع من الفريز — محاضرة يوم ' + lec + '\n' + rcCard(c) + (lec <= today ? '\n\n' + rcAskAtt(c, false) : ''));
+    return done('رجع لمرحلة الحضور — محاضرة يوم ' + lec);
+  }
+  if (act === 'note') {
+    var nt = rcT(d.note, 300); if (!nt) fail('اكتب الملاحظة');
+    rcLog(c, who, '📝 ' + nt); await rcPut(c);
+    return done('الملاحظة اتسجلت');
+  }
+  fail('أمر غير معروف');
+}
+
+/* ---------- الربط بإيدي طلبات (من إدارة طلبات) ---------- */
+async function rcLink(me, d) {
+  var c = await rcGet(d.id, true), id = rcT(d.courierId, 20).replace(/\s+/g, '');
+  if (c.stage !== 'done') fail(c.stage === 'linked' ? 'المندوب ده اتربط قبل كده بالإيدي ' + c.linkedId : 'المندوب ده لسه مخلصش التسليم');
+  if (!/^\d{3,12}$/.test(id)) fail('اكتب إيدي طلبات صحيح (أرقام بس)');
+  var unitType = d.unitType === 'office' ? 'office' : 'supervisor', unitName = rcT(d.unitName, 200);
+  var veh = d.vehicle === 'Bicycle' ? 'Bicycle' : d.vehicle === 'Bike' ? 'Bike' : '';
+  if (!veh) fail('اختار المركبة (موتوسيكل Bike أو عجلة Bicycle)');
+  var org = rcOrg(), lst = unitType === 'office' ? org.offices : org.sups, u = rcFindName(lst, unitName, unitType);
+  if (!u) fail('اختار ال' + (unitType === 'office' ? 'مكتب' : 'مشرف') + ' من القايمة');
+  if (!u.zones.some(function (z) { return nkey(z, 'zone') === nkey(c.zone, 'zone'); })) fail('«' + u.name + '» مش ماسك زون «' + c.zone + '» — اختار حد ماسك الزون أو غيّر زون المندوب في الاستقطاب');
+  var cs = colRead('couriers'); if (!Array.isArray(cs)) cs = [];
+  var nidHit = cs.filter(function (k) { return isPlain(k) && String(k.nationalId || '') === c.nid && String(k.id) !== id; })[0];
+  if (nidHit && !/اقال|إقال|مفصول|terminat|fired|left/i.test(String(nidHit.status || ''))) fail('الرقم القومي ده متسجل لمندوب شغال تاني (إيدي ' + nidHit.id + ')');
+  var S2 = buildStruct(), zi = zoneDerive(S2, c.zone) || { zone: c.zone, hub: c.hub, governorate: c.gov || '', areaManager: c.hubMgr || '', followUp: '' };
+  var ex = cs.filter(function (k) { return isPlain(k) && String(k.id) === id; })[0];
+  var rec = { id: id, name: c.nameEn, nameAr: c.nameAr, vehicle: veh, zone: zi.zone, hub: zi.hub, governorate: zi.governorate, areaManager: zi.areaManager, followUp: zi.followUp,
+    supervisor: unitType === 'supervisor' ? u.name : '', office: unitType === 'office' ? u.name : '', phone: '20' + c.phone.slice(1), nationalId: c.nid, status: 'شغال',
+    contractDate: c.doneOn || rcToday(), lastWorkDate: '', contractEnd: '', address: c.addr, nidAddress: c.nidAddr, phone2: c.phone2 ? '20' + c.phone2.slice(1) : '', recruitId: c.id };
+  var merged = false;
+  if (ex) {   // الإيدي موجود (اتضاف من التنبيهات مثلاً): بنكمّل الناقص بس ونسيب الموجود
+    merged = true; var o = JSON.parse(JSON.stringify(ex));
+    Object.keys(rec).forEach(function (k) { if (o[k] == null || String(o[k]).trim() === '') o[k] = rec[k]; });
+    o.recruitId = c.id; if (!/اقال|إقال/.test(String(o.status || ''))) o.status = 'شغال';
+    rec = o;
+  }
+  var r = patchCollection('couriers', { base: props().getProperty('v:couriers') || '0', upsert: [rec], remove: [] });
+  if (r.stale) fail('حصل تعارض في الحفظ — حدّث الصفحة وجرب تاني');
+  c.stage = 'linked'; c.linkedId = id; c.linkedOn = rcToday();
+  rcLog(c, (me.fullName || me.username) + ' (إدارة طلبات)', 'اتربط بإيدي طلبات ' + id + (merged ? ' (كان متسجل — اتكمّلت بياناته)' : ''));
+  await rcPut(c);
+  var ctx = rcCtx();
+  rcPush(RC_OUT, rcMgrs(ctx).concat(rcMkUser(ctx, c)), '🎉 ' + c.nameAr + ' نزل الشغل واتربط بإيدي طلبات ' + id + ' (' + (unitType === 'office' ? 'مكتب ' : 'المشرف ') + u.name + ').');
+  return { success: true, merged: merged, id: id, msg: c.nameAr + (merged ? ' — اتكمّلت بيانات الإيدي ' : ' — اتسجل في المناديب بالإيدي ') + id };
+}
+
+/* ---------- السجلات (المسوقين / التحضير / التواصل / مسؤول التسويق) ---------- */
+async function rcStaffSave(d) {
+  var list = Array.isArray(d.list) ? d.list.slice(0, 500) : null;
+  if (!list) fail('مفيش بيانات');
+  var old = rcStaffList(), oldBy = {}, org = rcOrg(), used = {}, out = [];
+  old.forEach(function (x) { oldBy[String(x.id)] = x; });
+  list.forEach(function (x, i) {
+    if (!isPlain(x)) return;
+    var t = String(x.type || ''); if (!RC_STAFF_T[t]) fail('نوع غير معروف في السطر ' + (i + 1));
+    var nm = rcT(x.name, 120); if (!nm) fail('الاسم فاضي (' + RC_STAFF_T[t] + ')');
+    var k = t + '|' + nkey(nm); if (used[k]) fail('الاسم «' + nm + '» متكرر في ' + RC_STAFF_T[t]); used[k] = 1;
+    var o = { id: String(x.id || '') || ('s' + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5)), type: t, name: nm, phone: rcPhone(x.phone) };
+    if (x.hrId && /^[ab]:[\w.-]{1,60}$/.test(String(x.hrId))) o.hrId = String(x.hrId);   // v39: مربوط بموظف في الموارد البشرية
+    if (o.phone && !/^01[0125]\d{8}$/.test(o.phone)) fail('رقم تليفون «' + nm + '» مش صحيح');
+    if (t === 'mk') o.shift = rcT(x.shift) === 'ليلي' ? 'ليلي' : 'نهاري';
+    if (t === 'prep') {
+      var hs = splitList(x.hubs).map(function (h) { var hh = rcFindName(org.hubs, h, 'hub'); if (!hh) fail('المقر «' + h + '» مش متسجل في إدارة طلبات'); return hh.name; });
+      if (!hs.length) fail('اختار مقر واحد على الأقل لمسؤول التحضير «' + nm + '»');
+      o.hubs = hs.filter(function (h, j, a) { return a.indexOf(h) === j; });
+    }
+    if (oldBy[o.id] && oldBy[o.id].type !== t) o.id = 's' + Date.now().toString(36) + i;
+    out.push(o);
+  });
+  // الحسابات المربوطة باسم اتمسح = مينفعش
+  var users = readUsers(), byId = {}; out.forEach(function (o) { byId[o.id] = o; });
+  var gone = old.filter(function (x) { return !byId[String(x.id)]; });
+  gone.forEach(function (g) { if (g.type !== 'mgr' && users.some(function (u) { return u.role === 'recruit' && RC_SUB[u.scopeType] === g.type && nkey(u.scopeName) === nkey(g.name); })) fail('«' + g.name + '» ليه حساب دخول — امسح الحساب الأول أو غيّر اسمه بدل ما تمسحه'); });
+  // تغيير الاسم بيسري في كل حتة: الحسابات + المرشحين + التارجت
+  var ren = [];
+  out.forEach(function (o) { var p = oldBy[o.id]; if (p && p.type === o.type && p.name !== o.name) ren.push({ t: o.type, id: o.id, from: p.name, to: o.name }); });
+  if (ren.length) {
+    var ch = false;
+    users.forEach(function (u) { ren.forEach(function (r) { if (u.role === 'recruit' && RC_SUB[u.scopeType] === r.t && nkey(u.scopeName) === nkey(r.from)) { u.scopeName = r.to; ch = true; } }); });
+    if (ch) writeUsers(users);
+    var tg = rcTargetsAll(), tch = false;
+    tg.forEach(function (x) { ren.forEach(function (r) { if (r.t === 'mk' && x.type === 'mk' && nkey(x.name) === nkey(r.from)) { x.name = r.to; tch = true; } }); });
+    if (tch) { writeCollection('rcTargets', tg); bump('rcTargets'); }
+    for (var i = 0; i < ren.length; i++) if (ren[i].t === 'mk') {
+      await S.db`update apache.rc_cand set data = jsonb_set(jsonb_set(data, '{mkName}', to_jsonb(${ren[i].to}::text)), '{refName}', case when data->>'refType' = 'mk' then to_jsonb(${ren[i].to}::text) else data->'refName' end) where data->>'mkId' = ${ren[i].id}`;
+    }
+  }
+  writeCollection('rcStaff', out); bump('rcStaff');
+  return { success: true, list: out, renamed: ren.length };
+}
+function rcSettingsSave(d) {
+  var zb = isPlain(d.zoneBonus) ? d.zoneBonus : {}, org = rcOrg(), out = {};
+  Object.keys(zb).forEach(function (z) {
+    var v = Number(rcT(zb[z])); if (!v) return;
+    var zz = rcFindName(org.zones, z, 'zone'); if (!zz) fail('الزون «' + z + '» مش متسجل');
+    if (!(v > 0 && v <= 100000)) fail('بونص زون «' + z + '» لازم يبقى رقم موجب');
+    out[zz.name] = Math.round(v);
+  });
+  var s = rcSettings(); s.zoneBonus = out;
+  writeCollection('rcSettings', s); bump('rcSettings');
+  return { success: true, settings: s };
+}
+function rcTargetsSave(d) {
+  var month = rcT(d.month, 7); if (!/^\d{4}-\d{2}$/.test(month)) fail('اختار الشهر');
+  var rows = Array.isArray(d.rows) ? d.rows.slice(0, 1000) : [], org = rcOrg(), st = rcStaffList(), seen = {}, out = [];
+  rows.forEach(function (x) {
+    if (!isPlain(x)) return;
+    var t = String(x.type || ''); if (!RC_TGT_T[t]) fail('نوع غير معروف');
+    var hs = rcT(x.hires); if (hs === '') return;
+    var hires = Number(hs);
+    if (!(hires >= 0 && hires <= 10000) || Math.round(hires) !== hires) fail('التارجت لازم يبقى رقم صحيح (عدد تعيينات)');
+    var lst = t === 'mk' ? st.filter(function (s) { return s.type === 'mk'; }) : t === 'supervisor' ? org.sups : t === 'office' ? org.offices : org.ams;
+    var hit = rcFindName(lst, x.name, t); if (!hit) fail('«' + rcT(x.name) + '» مش متسجل (' + (t === 'mk' ? 'مسوّق' : RC_REF_LBL[t]) + ')');
+    var nm = typeof hit === 'string' ? hit : hit.name, k = t + '|' + nkey(nm);
+    if (seen[k]) return; seen[k] = 1;
+    if (hires > 0) out.push({ month: month, type: t, name: nm, hires: hires });
+  });
+  var all = rcTargetsAll().filter(function (x) { return x.month !== month; }).concat(out);
+  writeCollection('rcTargets', all); bump('rcTargets');
+  return { success: true, n: out.length };
+}
+
+/* ---------- الأداء الشهري ---------- */
+async function rcPerf(W, d) {
+  var month = rcT(d.month, 7); if (!/^\d{4}-\d{2}$/.test(month)) month = rcToday().slice(0, 7);
+  var a = month + '-01', b = rcAddDays(rcAddDays(a, 32).slice(0, 7) + '-01', 0);
+  var rows = (await S.db`select id, stage, data::text as d from apache.rc_cand where (done_on >= ${a} and done_on < ${b}) or (data->>'createdOn' >= ${a} and data->>'createdOn' < ${b})`).map(rcRow);
+  var zb = rcSettings().zoneBonus || {}, zbk = {}; Object.keys(zb).forEach(function (z) { zbk[nkey(z, 'zone')] = Number(zb[z]) || 0; });
+  var staff = rcStaffList(), mkBy = {}; staff.forEach(function (s) { if (s.type === 'mk') mkBy[String(s.id)] = s; });
+  var E = {}, ent = function (t, nm) { var k = t + '|' + nkey(nm, t); return E[k] || (E[k] = { type: t, name: nm, target: 0, hires: 0, bonus: 0, added: 0, att: 0, frz: 0, active: 0, zones: {} }); };
+  var past = { att: 0, ps1: 1, ho: 2, ps2: 3, done: 4, linked: 4, frz: -1 };
+  staff.forEach(function (s) { if (s.type === 'mk') ent('mk', s.name).shift = s.shift || ''; });
+  rcTargetsAll().forEach(function (t) { if (t.month === month) ent(t.type, t.name).target = Number(t.hires) || 0; });
+  var F = { added: 0, att: 0, ho: 0, hired: 0, frz: 0, active: 0 }, zones = {};
+  rows.forEach(function (c) {
+    var mk = c.mkId && mkBy[String(c.mkId)] ? mkBy[String(c.mkId)].name : c.mkName;
+    var hired = c.doneOn && c.doneOn >= a && c.doneOn < b, created = c.createdOn >= a && c.createdOn < b;
+    var refE = c.refType === 'mk' ? (mk ? ent('mk', mk) : null) : c.refName ? ent(c.refType, c.refName) : null;
+    if (hired) {
+      F.hired++;
+      var bz = zbk[nkey(c.zone, 'zone')] || 0;
+      if (refE) { refE.hires++; refE.bonus += bz; refE.zones[c.zone] = (refE.zones[c.zone] || 0) + 1; }
+      var zk = c.zone; zones[zk] = zones[zk] || { zone: c.zone, hub: c.hub, hires: 0, bonus: 0 }; zones[zk].hires++; zones[zk].bonus += bz;
+    }
+    if (created) {
+      F.added++;
+      if ((past[c.stage] || 0) >= 1) F.att++;
+      if ((past[c.stage] || 0) >= 2) F.ho++;
+      if (c.stage === 'frz') F.frz++;
+      if (c.stage === 'att' || c.stage === 'ps1' || c.stage === 'ho' || c.stage === 'ps2') F.active++;
+      var me2 = mk ? ent('mk', mk) : null;
+      if (me2) { me2.added++; if ((past[c.stage] || 0) >= 1) me2.att++; if (c.stage === 'frz') me2.frz++; if (past[c.stage] >= 0 && past[c.stage] < 4) me2.active++; }
+    }
+  });
+  var list = Object.keys(E).map(function (k) { var e = E[k]; e.pct = e.target ? e.hires / e.target : null; e.zones = Object.keys(e.zones).map(function (z) { return z + ' (' + e.zones[z] + ')'; }).join('، '); return e; });
+  // مين يشوف إيه
+  if (W.r === 'ent') list = list.filter(function (e) { return e.type === W.type && W.names.some(function (n) { return nkey(n, W.type) === nkey(e.name, W.type); }); });
+  else if (W.r === 'mk') list = list.filter(function (e) { return e.type === 'mk' && nkey(e.name) === nkey(W.staff.name); });
+  var targetsSet = rcTargetsAll().some(function (t) { return t.month === month; });
+  return { month: month, rows: list, funnel: W.r === 'ent' || W.r === 'mk' ? null : F, zones: W.r === 'ent' || W.r === 'mk' ? [] : Object.keys(zones).map(function (k) { return zones[k]; }),
+    zoneBonus: zb, targetsSet: targetsSet, today: rcToday() };
+}
+
+/* ---------- تغيير اسم جهة في إدارة طلبات بيسري على الاستقطاب كمان ---------- */
+async function rcOrgRename(d) {
+  var ty = String(d.type || ''), from = String(d.from == null ? '' : d.from).trim(), to = String(d.to == null ? '' : d.to).trim().slice(0, 200), f = ORG_FIELD[ty];
+  if (!f || !from || !to) return 0;
+  var fk = nkey(from, f), same = function (v) { return v != null && String(v).trim() !== '' && nkey(v, f) === fk; }, n = 0;
+  var rows = (await S.db`select id, stage, data::text as d from apache.rc_cand where stage <> 'linked'`).map(rcRow);
+  for (var i = 0; i < rows.length; i++) {
+    var c = rows[i], ch = false;
+    if (ty === 'zone' && same(c.zone)) { c.zone = to; ch = true; }
+    if (ty === 'hub' && same(c.hub)) { c.hub = to; ch = true; }
+    if (ty === 'areaManager' && same(c.hubMgr)) { c.hubMgr = to; ch = true; }
+    if (c.refType === ty && same(c.refName)) { c.refName = to; ch = true; }
+    if (ch) { await rcPut(c); n++; }
+  }
+  var st = rcStaffList(), sch = false;
+  if (ty === 'hub') st.forEach(function (s) { if (s.type === 'prep' && splitList(s.hubs).some(same)) { s.hubs = splitList(s.hubs).map(function (h) { return same(h) ? to : h; }); sch = true; } });
+  if (sch) { writeCollection('rcStaff', st); bump('rcStaff'); }
+  var tg = rcTargetsAll(), tch = false;
+  tg.forEach(function (t) { if (t.type === ty && same(t.name)) { t.name = to; tch = true; } });
+  if (tch) { writeCollection('rcTargets', tg); bump('rcTargets'); }
+  if (ty === 'zone') { var s2 = rcSettings(), zb = s2.zoneBonus || {}, zch = false; Object.keys(zb).forEach(function (z) { if (same(z)) { zb[to] = zb[z]; delete zb[z]; zch = true; } }); if (zch) { writeCollection('rcSettings', s2); bump('rcSettings'); } }
+  return n;
+}
+
+
+/* ================= v39: نظام الموارد البشرية (HR) =================
+   نفس صفحات الموارد البشرية القديمة بالظبط، بس التخزين بقى هنا في Supabase بدل ملف data/apache-data.json على الجهاز.
+   - نظامين منفصلين: a = الرسمي (المؤمَّن عليهم) ، b = النظام الثاني (غير المؤمَّن عليهم). كل واحد ليه بياناته لوحده.
+   - مين يدخل: المدير (كله) + حساب «مخصص» اختارله المدير أقسام الموارد البشرية (والنظام الثاني لو مسموحله).
+   - الصور (الصورة الشخصية والبطاقة) في Supabase Storage باكت خاص apache-hr، والمتصفح بياخد روابط مؤقتة بس.
+   - كل حفظ بيحتفظ بآخر 15 نسخة قديمة (apache.hr_hist) للأمان.
+   - الموظف المؤمَّن عليه مكانه النظام الرسمي، وغير المؤمَّن عليه مكانه النظام الثاني (بيتنقل لوحده زي الأول).
+   - موظفين الموارد البشرية هم المصدر لفريق المتابعة وفريق التسويق: الاسم والتليفون بيتحدّثوا لوحدهم في إدارة طلبات ونظام الاستقطاب. */
+var HR_SQL = `
+create table if not exists apache.hr_kv (ws text not null, name text not null, value text not null, ver text not null, size integer not null default 0,
+  updated_at timestamptz not null default now(), updated_by text not null default '', primary key (ws, name));
+create table if not exists apache.hr_hist (n bigserial primary key, ws text not null, name text not null, value text not null,
+  at timestamptz not null default now(), by text not null default '');
+create index if not exists hr_hist_idx on apache.hr_hist (ws, name, n);
+alter table apache.hr_kv enable row level security;
+alter table apache.hr_hist enable row level security;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    execute 'revoke all on apache.hr_kv, apache.hr_hist from anon, authenticated';
+  end if;
+end $$;
+`;
+var HR_SECS = ['hrEmp', 'hrPay', 'hrExp', 'hrDoc', 'hrPol'];
+var HR_BUCKET = 'apache-hr', HR_MAX_FILE = 10 * 1024 * 1024, HR_KEEP = 15, HR_LOCK = 84211039;
+var HR_NAME_RE = /^[\w.-]{1,80}$/;
+var HR_FILE_RE = /^[\w.-]{1,150}$/;
+var HR_IMG_RE = /\.(jpe?g|png|webp|gif)$/i;
+// كل مجموعة بيانات بتتكتب من أنهي قسم
+var HR_COL = { employees: ['hrEmp', 'hrPay', 'hrDoc'], payrollCfg: ['hrPay', 'hrEmp'], reportRecipients: ['hrEmp'], empLists: ['hrEmp'],
+  payMonths: ['hrPay'], hrxTpl: ['hrPay'], penCfg: ['hrPol'], rewCfg: ['hrPol'], companyInfo: ['hrPol', 'hrDoc'],
+  expCfg: ['hrExp'], expOverrides: ['hrExp'], expTemplates: ['hrExp'], expenses: ['hrExp'],
+  contracts: ['hrDoc'], extContracts: ['hrDoc'], contractsTexts: ['hrDoc'] };
+function hrSecsOf(name) {
+  if (HR_COL[name]) return HR_COL[name];
+  if (/^pay_\d{4}-\d{2}$/.test(name)) return ['hrPay'];
+  if (/^tpl\./.test(name)) return ['hrDoc'];
+  return HR_SECS;
+}
+function hrPermsOf(u) {
+  var o = {};
+  if (!u) return o;
+  if (u.role === 'admin') { HR_SECS.forEach(function (k) { o[k] = 'e'; }); o.hrB = 'e'; o.admin = true; return o; }
+  if (u.role !== 'custom') return o;
+  var p = permsOf(u);
+  HR_SECS.concat(['hrB']).forEach(function (k) { if (p[k]) o[k] = p[k]; });
+  return o;
+}
+function hrHas(P) { return HR_SECS.some(function (k) { return !!P[k]; }); }
+function hrLvl(P, ws, sec) {
+  var p = P[sec] || '';
+  if (ws === 'b') { if (!P.hrB) return ''; if (P.hrB === 'v' && p === 'e') p = 'v'; }
+  return p;
+}
+function hrCanRead(P, ws) { return HR_SECS.some(function (k) { return !!hrLvl(P, ws, k); }); }
+function hrCanWrite(P, ws, name) { return hrSecsOf(name).some(function (k) { return hrLvl(P, ws, k) === 'e'; }); }
+function hrAnyWrite(P, ws) { return HR_SECS.some(function (k) { return hrLvl(P, ws, k) === 'e'; }); }
+
+async function hrAuth(token) {
+  if (!token) fail(NOT_LOGGED);
+  var r = await sql`select u.id, u.username, u.full_name, u.role, u.scope_type, u.scope_name from apache.sessions s join apache.users u on u.id = s.user_id
+    where s.token_hash = ${sha(token)} and s.expires_at > now()`;
+  if (!r.length) fail(NOT_LOGGED);
+  var x = r[0];
+  return { id: Number(x.id), username: x.username, fullName: x.full_name || '', role: x.role, scopeType: x.scope_type || '', scopeName: x.scope_name || '' };
+}
+async function hrVers(db, ws) {
+  var o = {};
+  (await db`select name, ver from apache.hr_kv where ws = ${ws}`).forEach(function (r) { o[r.name] = r.ver; });
+  return o;
+}
+async function hrRead(db, ws, name) {
+  var r = await db`select value from apache.hr_kv where ws = ${ws} and name = ${name}`;
+  return r.length ? JSON.parse(r[0].value) : undefined;
+}
+// بيكتب مجموعة (ويحتفظ بالنسخة القديمة في السجل)
+async function hrWrite(db, ws, name, value, by) {
+  var old = await db`select value from apache.hr_kv where ws = ${ws} and name = ${name}`;
+  if (value === null || value === undefined) {
+    if (old.length) { await db`insert into apache.hr_hist (ws, name, value, by) values (${ws}, ${name}, ${old[0].value}, ${by})`; await db`delete from apache.hr_kv where ws = ${ws} and name = ${name}`; }
+    return '';
+  }
+  var txt = JSON.stringify(value), ver = newVer();
+  if (txt.length > 20 * 1024 * 1024) fail('البيانات كبيرة جداً (' + name + ')');
+  if (old.length && old[0].value === txt) { var v0 = await db`select ver from apache.hr_kv where ws = ${ws} and name = ${name}`; return v0[0].ver; }
+  if (old.length) {
+    await db`insert into apache.hr_hist (ws, name, value, by) values (${ws}, ${name}, ${old[0].value}, ${by})`;
+    await db`delete from apache.hr_hist where ws = ${ws} and name = ${name} and n < (select n from apache.hr_hist where ws = ${ws} and name = ${name} order by n desc offset ${HR_KEEP - 1} limit 1)`;
+  }
+  await db`insert into apache.hr_kv (ws, name, value, ver, size, updated_at, updated_by) values (${ws}, ${name}, ${txt}, ${ver}, ${txt.length}, now(), ${by})
+    on conflict (ws, name) do update set value = excluded.value, ver = excluded.ver, size = excluded.size, updated_at = now(), updated_by = excluded.updated_by`;
+  return ver;
+}
+
+/* ---------- فصل الموظفين بين النظامين (نفس منطق storage.js القديم بالظبط) ---------- */
+function hrNoIns(e) { return !!e && (e.insured === false || e.insured === 'غير مؤمن عليه'); }
+function hrHomeOf(e) { return hrNoIns(e) ? 'b' : 'a'; }
+function hrEmpsOf(db) { db.kv = db.kv || {}; if (!Array.isArray(db.kv.employees)) db.kv.employees = []; return db.kv.employees; }
+function hrFreeId(list, id) {
+  var m = /^(.*?)(\d+)$/.exec(String(id));
+  var p = m ? m[1] : String(id) + '-', w = m ? m[2].length : 4;
+  var n = list.reduce(function (mx, x) { var s = String(x.id); return s.indexOf(p) === 0 ? Math.max(mx, parseInt(s.slice(p.length), 10) || 0) : mx; }, 0) + 1;
+  return p + String(n).padStart(w, '0');
+}
+function hrMovePay(src, dst, oldId, newId, emp) {
+  var sc = src.kv.payrollCfg;
+  var prof = sc && sc.prof && sc.prof[oldId];
+  if (prof || (sc && Array.isArray(sc.shifts))) {
+    var dc = (dst.kv.payrollCfg = dst.kv.payrollCfg || {});
+    dc.prof = dc.prof || {};
+    var np = Object.assign({}, prof || {});
+    var sh = sc && Array.isArray(sc.shifts) && sc.shifts.find(function (x) { return x.n === emp.schedule; });
+    var known = (dc.shifts || [{ id: 's1' }, { id: 's2' }, { id: 's3' }, { id: 's4' }, { id: 's5' }, { id: 's6' }]).some(function (x) { return sh && x.id === sh.id; });
+    if (sh && known) np.shift = sh.id;
+    if (Object.keys(np).length) dc.prof[newId] = np;
+    if (prof) delete sc.prof[oldId];
+  }
+  Object.keys(src.kv).forEach(function (k) {
+    if (!/^pay_\d{4}-\d{2}$/.test(k)) return;
+    var M = src.kv[k];
+    if (!M || M.closed) return;
+    var att = M.att && M.att[oldId];
+    var mine = (M.tx || []).filter(function (t) { return String(t.emp) === oldId; });
+    if (!att && !mine.length) return;
+    var D = (dst.kv[k] = dst.kv[k] || { att: {}, tx: [], closed: null });
+    D.att = D.att || {}; D.tx = D.tx || [];
+    if (att) { D.att[newId] = att; delete M.att[oldId]; }
+    M.tx = (M.tx || []).filter(function (t) { return String(t.emp) !== oldId; });
+    mine.forEach(function (t) { t.emp = newId; D.tx.push(t); });
+    var ix = (dst.kv.payMonths = Array.isArray(dst.kv.payMonths) ? dst.kv.payMonths : []);
+    var mo = k.slice(4);
+    if (ix.indexOf(mo) < 0) { ix.push(mo); ix.sort(); }
+  });
+}
+function hrMoveMisplaced(src, dst, srcWs) {
+  var sl = hrEmpsOf(src), dl = hrEmpsOf(dst);
+  var go = sl.filter(function (e) { return e && hrHomeOf(e) !== srcWs; });
+  if (!go.length) return 0;
+  go.forEach(function (e) {
+    var oldId = String(e.id);
+    var twin = e.nationalId && dl.find(function (x) { return x && x.nationalId === e.nationalId; });
+    if (twin) { e.id = twin.id; dl[dl.indexOf(twin)] = e; }
+    else {
+      if (dl.some(function (x) { return x && String(x.id) === oldId; })) e.id = hrFreeId(dl, oldId);
+      dl.push(e);
+    }
+    hrMovePay(src, dst, oldId, String(e.id), e);
+  });
+  src.kv.employees = sl.filter(function (e) { return !(e && hrHomeOf(e) !== srcWs); });
+  return go.length;
+}
+function hrDedupe(a, b) {
+  var A = hrEmpsOf(a), B = hrEmpsOf(b), byN = new Map(), n = 0;
+  B.forEach(function (e) { if (e && e.nationalId) byN.set(e.nationalId, e); });
+  A.slice().forEach(function (x) {
+    var y = x && x.nationalId && byN.get(x.nationalId);
+    if (!y) return;
+    if (String(x.updatedAt || '') >= String(y.updatedAt || '')) b.kv.employees = hrEmpsOf(b).filter(function (e) { return e !== y; });
+    else a.kv.employees = hrEmpsOf(a).filter(function (e) { return e !== x; });
+    n++;
+  });
+  return n;
+}
+async function hrLoadPaySet(db, ws) {
+  var kv = {};
+  (await db`select name, value from apache.hr_kv where ws = ${ws} and (name in ('employees', 'payrollCfg', 'payMonths') or starts_with(name, 'pay_'))`).forEach(function (r) {
+    if (r.name === 'employees' || r.name === 'payrollCfg' || r.name === 'payMonths' || /^pay_\d{4}-\d{2}$/.test(r.name)) kv[r.name] = JSON.parse(r.value);
+  });
+  return { kv: kv };
+}
+// بيظبط النظامين مع بعض ويكتب اللي اتغير بس. بيرجع عدد الموظفين اللي اتنقلوا/اتشالوا
+async function hrReconcile(db, by) {
+  var A = await hrLoadPaySet(db, 'a'), B = await hrLoadPaySet(db, 'b');
+  var before = { a: {}, b: {} };
+  Object.keys(A.kv).forEach(function (k) { before.a[k] = JSON.stringify(A.kv[k]); });
+  Object.keys(B.kv).forEach(function (k) { before.b[k] = JSON.stringify(B.kv[k]); });
+  var n = hrDedupe(A, B) + hrMoveMisplaced(A, B, 'a') + hrMoveMisplaced(B, A, 'b');
+  if (!n) return 0;
+  var sets = [['a', A], ['b', B]];
+  for (var i = 0; i < sets.length; i++) {
+    var w = sets[i][0], X = sets[i][1];
+    var keys = Object.keys(X.kv);
+    for (var j = 0; j < keys.length; j++) if (JSON.stringify(X.kv[keys[j]]) !== before[w][keys[j]]) await hrWrite(db, w, keys[j], X.kv[keys[j]], by + ' (نقل تلقائي حسب التأمين)');
+  }
+  return n;
+}
+
+/* ---------- الصور (Supabase Storage) ---------- */
+async function hrBucket() {
+  if (CH.hrBucket) return;
+  try { await chStorage('POST', '/bucket', { id: HR_BUCKET, name: HR_BUCKET, public: false, file_size_limit: HR_MAX_FILE }); }
+  catch (e) { if (!(e.status === 400 || e.status === 409) || !/exist|Duplicate/i.test(String(e.message))) throw e; }
+  CH.hrBucket = true;
+}
+function hrOkFile(n) { n = String(n || ''); return HR_FILE_RE.test(n) && n.indexOf('..') < 0 && HR_IMG_RE.test(n); }
+async function hrSign(ws, names) {
+  names = (Array.isArray(names) ? names : []).map(String).filter(hrOkFile).slice(0, 500);
+  if (!names.length) return {};
+  var k = chKeys(), out = {}, paths = names.map(function (n) { return ws + '/' + n; });
+  for (var i = 0; i < paths.length; i += 100) {
+    var r = await chStorage('POST', '/object/sign/' + HR_BUCKET, { expiresIn: 24 * 3600, paths: paths.slice(i, i + 100) });
+    (Array.isArray(r) ? r : []).forEach(function (x) {
+      if (x && x.signedURL && x.path && !x.error) out[String(x.path).slice(2)] = k.url + '/storage/v1' + (x.signedURL.charAt(0) === '/' ? '' : '/') + x.signedURL;
+    });
+  }
+  return out;
+}
+
+/* ---------- موظفين الموارد البشرية = المصدر لفريق المتابعة وفريق التسويق ---------- */
+function hrLeft(e) { return !!(e && (e.endDate || /استقال|منته|resign|ترك|فصل/i.test(String(e.status || '')))); }
+function hrKind(e) {
+  var t = String((e && e.title) || '') + ' ' + String((e && e.department) || '');
+  if (/follow|فلو|متابع/i.test(t)) return 'fu';
+  if (/recruit|تسويق|استقطاب|مسوق|مسوّق|تحضير|تواصل/i.test(t)) return 'mk';
+  return '';
+}
+function hrPerson(ws, e) {
+  return { hid: ws + ':' + String(e.id), name: String(e.nameAr || e.name || '').trim(), phone: String(e.phone || '').trim(), title: String(e.title || ''),
+    department: String(e.department || ''), company: String(e.company || ''), kind: hrKind(e), left: hrLeft(e) };
+}
+async function hrPeople(db, withB) {
+  var out = [], wss = withB ? ['a', 'b'] : ['a'];
+  for (var i = 0; i < wss.length; i++) {
+    var l = await hrRead(db, wss[i], 'employees');
+    (Array.isArray(l) ? l : []).forEach(function (e) { if (isPlain(e) && e.id != null && String(e.nameAr || e.name || '').trim()) out.push(hrPerson(wss[i], e)); });
+  }
+  return out;
+}
+// بعد أي حفظ للموظفين: الاسم/التليفون الجديد بيتطبّق على طول على جهات إدارة طلبات وسجلات الاستقطاب المربوطة بيهم
+async function hrSyncLinks() {
+  var people = await hrPeople(sql, true), by = {};
+  people.forEach(function (p) { by[p.hid] = p; });
+  return serial(async function () {
+    try {
+      var res = await sql.begin(async function (tx) {
+        await tx`select pg_advisory_xact_lock(84211022)`;
+        await loadSnap(tx);
+        AUDIT_BY = 'الموارد البشرية (تحديث تلقائي)'; AUDIT_HOW = 'تعديل بيانات موظف في الموارد البشرية';
+        var n = 0, units = colRead(ORG_NAME);
+        (Array.isArray(units) ? units : []).slice().forEach(function (u) {
+          if (!isPlain(u) || !u.hrId || !by[u.hrId]) return;
+          var p = by[u.hrId];
+          if (p.name && p.name !== u.name) {
+            if (ORG_FIELD[u.type]) orgRename({ type: u.type, from: u.name, to: p.name, id: u.id });
+            else { var l0 = colRead(ORG_NAME); l0.forEach(function (x) { if (String(x.id) === String(u.id)) x.name = p.name; }); writeCollection(ORG_NAME, l0); bump(ORG_NAME); }
+            n++;
+          }
+        });
+        var l2 = colRead(ORG_NAME), ch2 = false;
+        (Array.isArray(l2) ? l2 : []).forEach(function (u) { if (isPlain(u) && u.hrId && by[u.hrId] && by[u.hrId].phone && by[u.hrId].phone !== u.phone) { u.phone = by[u.hrId].phone; ch2 = true; n++; } });
+        if (ch2) { writeCollection(ORG_NAME, l2); bump(ORG_NAME); }
+        var st = rcStaffList(), sch = false;
+        st.forEach(function (s) {
+          var p = s.hrId && by[s.hrId]; if (!p) return;
+          if (p.name && p.name !== s.name) { s.name = p.name; sch = true; }
+          var ph = rcPhone(p.phone); if (ph && /^01[0125]\d{8}$/.test(ph) && ph !== s.phone) { s.phone = ph; sch = true; }
+        });
+        if (sch) { await rcStaffSave({ list: st }); n++; }
+        await flush(tx);
+        return n;
+      });
+      afterCommit();
+      return res;
+    } finally { S = null; }
+  });
+}
+
+var HR_ROUTES = {};
+HR_ROUTES['GET /api/hr/boot'] = async function (u, P, ws, d) {
+  return { user: { id: u.id, username: u.username, name: u.fullName || u.username, role: P.admin ? 'admin' : 'user' },
+    perms: P, ws: ws, canB: !!P.hrB, vers: await hrVers(sql, ws), ver: SERVER_VER };
+};
+HR_ROUTES['GET /api/hr/vers'] = async function (u, P, ws) { return { vers: await hrVers(sql, ws) }; };
+HR_ROUTES['POST /api/hr/get'] = async function (u, P, ws, d) {
+  var names = (Array.isArray(d.names) ? d.names : []).map(String).filter(function (n) { return HR_NAME_RE.test(n); }).slice(0, 300);
+  var have = isPlain(d.have) ? d.have : {}, items = {};
+  var rows = d.prefix && /^[\w.-]{1,20}$/.test(String(d.prefix))
+    ? await sql`select name, ver, value from apache.hr_kv where ws = ${ws} and (name = any(${names}) or starts_with(name, ${String(d.prefix)}))`
+    : await sql`select name, ver, value from apache.hr_kv where ws = ${ws} and name = any(${names})`;
+  rows.forEach(function (r) { items[r.name] = have[r.name] === r.ver ? { ver: r.ver, same: true } : { ver: r.ver, value: JSON.parse(r.value) }; });
+  names.forEach(function (n) { if (!items[n]) items[n] = { ver: '0', value: null }; });
+  return { items: items };
+};
+HR_ROUTES['POST /api/hr/put'] = async function (u, P, ws, d) {
+  var name = String(d.name || '');
+  if (!HR_NAME_RE.test(name)) fail('اسم مجموعة بيانات غير صالح');
+  if (!hrCanWrite(P, ws, name)) fail('صلاحيتك في القسم ده عرض بس — اطلب من المدير يزوّد صلاحيتك');
+  var by = (u.fullName ? u.fullName + ' — ' : '') + u.username, moved = 0;
+  var out = await sql.begin(async function (tx) {
+    await tx`select pg_advisory_xact_lock(${HR_LOCK})`;
+    var ver = await hrWrite(tx, ws, name, d.value === undefined ? null : d.value, by);
+    if (name === 'employees' && !d.noReconcile) moved = await hrReconcile(tx, by);
+    return { success: true, ver: moved ? (await hrVers(tx, ws))[name] || ver : ver, moved: moved };
+  });
+  if (name === 'employees') later(hrSyncLinks());
+  return out;
+};
+HR_ROUTES['POST /api/hr/upload'] = async function (u, P, ws, d) {
+  if (!hrAnyWrite(P, ws)) fail('صلاحيتك عرض بس');
+  var name = String(d.name || ''), z = Number(d.size) || 0;
+  if (!hrOkFile(name)) fail('اسم ملف غير صالح');
+  if (z <= 0 || z > HR_MAX_FILE) fail('أقصى حجم للصورة 10 ميجا');
+  await hrBucket();
+  var k = chKeys(), path = ws + '/' + name;
+  var r = await fetch(k.url + '/storage/v1/object/upload/sign/' + HR_BUCKET + '/' + path, { method: 'POST', headers: Object.assign(svcHeaders(k, true), { 'x-upsert': 'true' }), body: '{}' });
+  var t = await r.text(), j = null; try { j = JSON.parse(t); } catch (e) {}
+  if (!r.ok) fail('مقدرناش نجهز رفع الصورة: ' + t.slice(0, 150));
+  var url = String((j && (j.url || j.signedURL)) || '');
+  if (!url) fail('مقدرناش نجهز رفع الصورة');
+  return { url: k.url + '/storage/v1' + (url.charAt(0) === '/' ? '' : '/') + url };
+};
+HR_ROUTES['POST /api/hr/sign'] = async function (u, P, ws, d) { return { urls: await hrSign(ws, d.names) }; };
+HR_ROUTES['POST /api/hr/delfile'] = async function (u, P, ws, d) {
+  if (!hrAnyWrite(P, ws)) fail('صلاحيتك عرض بس');
+  if (!hrOkFile(d.name)) return { success: true };
+  await chStorage('DELETE', '/object/' + HR_BUCKET, { prefixes: [ws + '/' + String(d.name)] }).catch(function () {});
+  return { success: true };
+};
+// للمدير: كل البيانات (للنسخة الاحتياطية)
+HR_ROUTES['GET /api/hr/all'] = async function (u, P, ws) {
+  if (!P.admin) fail('صلاحية المدير فقط');
+  var kv = {};
+  (await sql`select name, value from apache.hr_kv where ws = ${ws}`).forEach(function (r) { kv[r.name] = JSON.parse(r.value); });
+  return { kv: kv, by: u.fullName || u.username };
+};
+// للمدير: نقل البيانات القديمة / الاستعادة — أجزاء صغيرة ورا بعض
+HR_ROUTES['POST /api/hr/import'] = async function (u, P, ws, d) {
+  if (!P.admin) fail('صلاحية المدير فقط');
+  var items = isPlain(d.items) ? d.items : {}, names = Object.keys(items);
+  if (!names.every(function (n) { return HR_NAME_RE.test(n); })) fail('أسماء المجموعات غير صالحة');
+  var by = (u.fullName || u.username) + ' (نقل البيانات)';
+  return sql.begin(async function (tx) {
+    await tx`select pg_advisory_xact_lock(${HR_LOCK})`;
+    if (d.wipe) {
+      var all = await tx`select name, value from apache.hr_kv where ws = ${ws}`;
+      for (var i = 0; i < all.length; i++) await tx`insert into apache.hr_hist (ws, name, value, by) values (${ws}, ${all[i].name}, ${all[i].value}, ${by + ' — قبل الاستبدال'})`;
+      await tx`delete from apache.hr_kv where ws = ${ws}`;
+    }
+    for (var j = 0; j < names.length; j++) await hrWrite(tx, ws, names[j], items[names[j]], by);
+    return { success: true, n: names.length };
+  });
+};
+HR_ROUTES['POST /api/hr/reconcile'] = async function (u, P, ws) {
+  if (!P.admin) fail('صلاحية المدير فقط');
+  var n = await sql.begin(async function (tx) { await tx`select pg_advisory_xact_lock(${HR_LOCK})`; return hrReconcile(tx, u.fullName || u.username); });
+  later(hrSyncLinks());
+  return { moved: n };
+};
+HR_ROUTES['GET /api/hr/stats'] = async function (u, P, ws) {
+  var r = await sql`select count(*)::int as n, coalesce(sum(size), 0)::bigint as z from apache.hr_kv where ws = ${ws}`;
+  var e = await hrRead(sql, ws, 'employees');
+  return { collections: r[0].n, size: Number(r[0].z), employees: Array.isArray(e) ? e.length : 0 };
+};
+
+// موظفين الموارد البشرية للاختيار منهم في «فريق المتابعة» و«سجلات الاستقطاب» (اسم وتليفون ووظيفة بس — من غير مرتبات)
+async function hrPeopleRoute(req) {
+  var u = await hrAuth(req.token);
+  var ok = u.role === 'admin' || u.role === 'user' || (u.role === 'custom' && /couriers:e/.test(u.scopeName)) || (u.role === 'recruit' && u.scopeType === 'rcMgr');
+  if (!ok) fail('مش مسموحلك');
+  var P = hrPermsOf(u);
+  return { people: await hrPeople(sql, u.role === 'admin' || u.role === 'user' || u.role === 'recruit' || !!P.hrB) };
+}
+
+async function hrHandle(req) {
+  await ensureSchema();
+  var method = String(req.method || '').toUpperCase(), path = String(req.path || '').split('?')[0], key = method + ' ' + path, d = req.data || {};
+  if (key === 'GET /api/hr/people' || key === 'POST /api/hr/people') return hrPeopleRoute(req);
+  var fn = HR_ROUTES[key];
+  if (!fn) fail('غير موجود');
+  var u = await hrAuth(req.token), P = hrPermsOf(u);
+  if (!hrHas(P)) fail('حسابك مش ليه صلاحية على نظام الموارد البشرية — اطلب من المدير');
+  var ws = d.ws === 'b' ? 'b' : 'a';
+  if (ws === 'b' && !P.hrB) { if (key === 'GET /api/hr/boot') ws = 'a'; else fail('مش مسموحلك بالنظام ده'); }
+  if (!hrCanRead(P, ws)) fail('مش مسموحلك بالنظام ده');
+  rcTickMaybe();
+  return fn(u, P, ws, d);
+}
+
 /* ================= نقطة الدخول ================= */
 var CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS' };
 var QUEUE = Promise.resolve();
@@ -2591,14 +3749,16 @@ async function handle(req) {
       var out = await sql.begin(async function (tx) {
         if (write) await tx`select pg_advisory_xact_lock(84211022)`;
         await loadSnap(tx);
-        AUDIT_BY = ''; AUDIT_HOW = '';
+        AUDIT_BY = ''; AUDIT_HOW = ''; RC_OUT = [];
         var r = await route(req);
         await flush(tx);
         return r;
       });
       afterCommit();
+      if (RC_OUT.length) { var ro = RC_OUT; RC_OUT = []; later(rcSend(ro)); }   // v38: رسايل الاستقطاب بعد الحفظ بس
+      rcTickMaybe();
       return out;
-    } finally { S = null; }
+    } finally { S = null; RC_OUT = []; }
   });
 }
 function errText(e) {
@@ -2615,7 +3775,9 @@ Deno.serve(async function (request) {
     var body = JSON.parse(await request.text());
     var bp = String((body && body.path) || '').split('?')[0];
     // v29: الشات بيشتغل لوحده (مش ورا طابور باقي السيستم) عشان يبقى لحظي
-    out = { ok: true, result: /^\/api\/chat\//.test(bp) && bp !== '/api/chat/sysreport' ? await chatHandle(body) : await handle(body) };
+    // v38: المراجعة اليومية للاستقطاب من Supabase Cron (كل 15 دقيقة) — من غير تسجيل دخول، وبتبعت بس الرسايل اللي ميعادها جه
+    if (bp === '/api/cron' || bp === '/api/rc/cron') { var ran = []; if (Date.now() - RC_CRON > 60000) { RC_CRON = Date.now(); await ensureSchema(); ran = await cronRun(); } return new Response(JSON.stringify({ ok: true, result: { ran: ran } }), { headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, CORS) }); }
+    out = { ok: true, result: /^\/api\/hr\//.test(bp) ? await hrHandle(body) : /^\/api\/chat\//.test(bp) && bp !== '/api/chat/sysreport' ? await chatHandle(body) : await handle(body) };
   } catch (err) {
     out = { ok: false, error: errText(err) };
   }

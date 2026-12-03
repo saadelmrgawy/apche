@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>APACHE - إدارة المرتبات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--y:#FFC72C;--yd:#E0A800;--r:#D22630;--rl:#FF1A1A;--dark:#0f0f0f;--gray:#141414;--bd:#262626;--mut:#8a8a8a;--green:#10b981;--blue:#3b82f6;--sw:262px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+body{background:#000;color:#fff;min-height:100vh;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+button,input,select{font-family:inherit;outline:none}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:8px}
+.sidebar{position:fixed;top:0;right:0;bottom:0;width:var(--sw);z-index:200;background:linear-gradient(180deg,#0e0e0e,#040404);border-left:1px solid var(--bd);display:flex;flex-direction:column;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:0 6px 20px;border-bottom:1px solid var(--bd);margin-bottom:16px}
+.bm{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,rgba(255,199,44,.18),rgba(210,38,48,.12));border:1px solid rgba(255,199,44,.35);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.bm img{width:36px;height:36px;object-fit:contain}.bm span{font-family:Orbitron;font-weight:900;color:var(--y);font-size:1.3rem;display:none}
+.brand h1{font-family:Orbitron;font-size:.78rem;letter-spacing:2.5px}.brand small{display:block;font-size:.62rem;color:var(--rl);font-weight:800}
+.nl{font-size:.62rem;font-weight:900;color:#555;padding:12px 12px 6px}
+.ni{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;color:#b5b5b5;font-size:.87rem;font-weight:700;margin-bottom:3px;position:relative;transition:.25s}
+.ni i{width:20px;text-align:center;color:#6b6b6b}.ni:hover{background:rgba(255,255,255,.045);color:#fff}.ni:hover i{color:var(--y)}
+.ni.active{background:linear-gradient(270deg,rgba(255,199,44,.16),rgba(255,199,44,.02));color:var(--y)}.ni.active i{color:var(--y)}
+.ni.active::before{content:'';position:absolute;right:0;top:18%;bottom:18%;width:3px;border-radius:3px;background:var(--y)}
+.sf{margin-top:auto;padding-top:14px;border-top:1px solid var(--bd)}
+.uc{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--bd)}
+.ua{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--y),var(--r));display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:.85rem}
+.main{margin-right:var(--sw);min-height:100vh}
+.top{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:16px;padding:14px 26px;background:rgba(0,0,0,.8);backdrop-filter:blur(18px);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.top h2{font-family:Orbitron,Cairo;font-size:1.05rem;font-weight:800}.top p{font-size:.72rem;color:var(--mut)}.sp{flex:1}
+.wrap{padding:20px 26px 60px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--bd);padding-bottom:12px}
+.tab{padding:10px 16px;border-radius:11px;background:var(--gray);border:1px solid var(--bd);color:#b5b5b5;font-weight:800;font-size:.82rem;cursor:pointer}
+.tab.on{background:rgba(255,199,44,.14);border-color:var(--y);color:var(--y)}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--dark);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h3{font-size:.95rem;font-weight:900;margin-bottom:12px;color:var(--y)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:5px;min-width:130px}.f label{font-size:.7rem;color:var(--mut);font-weight:700}
+input,select{background:#080808;border:1px solid #2c2c2c;border-radius:9px;color:#fff;padding:8px 10px;font-size:.82rem;min-width:0}
+input:focus,select:focus{border-color:var(--y)}input:disabled,select:disabled{opacity:.5}
+input[type=time],input[type=date],input[type=month]{color-scheme:dark;direction:ltr}
+.btn{padding:9px 16px;border-radius:10px;border:1.5px solid var(--bd);background:#111;color:#fff;font-weight:800;font-size:.82rem;cursor:pointer}
+.btn.p{background:var(--y);border-color:var(--y);color:#000}.btn.d{border-color:var(--rl);color:var(--rl)}.btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.sc{overflow-x:auto;border:1px solid var(--bd);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:.78rem}
+th{background:#0a0a0a;color:var(--mut);font-weight:800;padding:10px 8px;text-align:right;white-space:nowrap;position:sticky;top:0}
+td{padding:8px;border-top:1px solid #1d1d1d;vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.02)}
+td input,td select{width:100%;min-width:90px}td input.ti,td input.to{min-width:105px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--rl)}.pos{color:var(--green)}.warn{color:var(--y)}.mut{color:var(--mut)}
+tfoot td{background:#0a0a0a;font-weight:900;border-top:2px solid var(--y)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--dark);border:1px solid var(--bd);border-radius:14px;padding:14px}.kpi b{display:block;font-size:1.15rem;margin-top:4px}.kpi span{font-size:.72rem;color:var(--mut)}
+.banner{padding:11px 14px;border-radius:11px;margin-bottom:14px;font-size:.82rem;font-weight:700}
+.banner.w{background:rgba(255,199,44,.1);border:1px solid rgba(255,199,44,.4);color:var(--y)}.banner.e{background:rgba(255,26,26,.1);border:1px solid rgba(255,26,26,.4);color:var(--rl)}
+.link{color:var(--y);cursor:pointer;font-weight:800}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--gray);border:1px solid var(--bd);padding:12px 25px;border-radius:50px;z-index:9999;opacity:0;transition:.4s;font-weight:700;font-size:.85rem;max-width:90vw}
+#toast.show{transform:translateX(-50%);opacity:1}#toast.err{border-color:var(--rl);color:var(--rl)}
+.burger{display:none}
+.ptitle{display:none}
+.tag{display:inline-block;font-size:.62rem;font-weight:800;padding:1px 8px;border-radius:20px;border:1px solid var(--bd);color:var(--mut);margin:3px 0 0 4px}
+.sel2{min-width:150px}
+.qa{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+tr.sub td{background:#0c0c0c;font-weight:800}tr.tot td{background:#0a0a0a;font-weight:900;border-top:2px solid var(--y)}
+@media(max-width:900px){.sidebar{display:none}.main{margin-right:0}.top,.wrap{padding-inline:14px}}
+.txdd{position:absolute;top:100%;right:0;left:0;z-index:60;max-height:270px;overflow:auto;background:#0b0b0b;border:1px solid var(--bd);border-radius:10px;margin-top:4px;box-shadow:0 14px 34px rgba(0,0,0,.65)}.txdd[hidden]{display:none}.txo{padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-size:.82rem;align-items:center}.txo:hover,.txo.on{background:rgba(255,199,44,.14)}.txo small{color:var(--mut)}.txo.none{cursor:default;color:var(--mut)}
+#mon{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);display:none;align-items:flex-start;justify-content:center;padding:3vh 2vw;overflow:auto}
+#mon.on{display:flex}
+#mon .mb{background:var(--dark);border:1px solid var(--bd);border-radius:16px;width:min(1250px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden}
+#mon .mh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--bd);background:var(--gray)}
+#mon .mh h3{margin:0 0 0 10px;font-size:1rem;color:var(--y)}#mon .mh select{min-width:210px}#mon .mh .sp{flex:1}
+#mon .mbd{padding:16px 18px;overflow:auto}
+#mon tr.wo td{background:rgba(16,185,129,.09)}
+#imp{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);display:none;align-items:flex-start;justify-content:center;padding:3vh 2vw;overflow:auto}
+#imp.on{display:flex}
+#imp .mb{background:var(--dark);border:1px solid var(--bd);border-radius:16px;width:min(1250px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden}
+#imp .mh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--bd);background:var(--gray)}
+#imp .mh h3{margin:0 0 0 10px;font-size:1rem;color:var(--y)}#imp .mh .sp{flex:1}
+#imp .mbd{padding:16px 18px;overflow:auto}
+#imp textarea{width:100%;min-height:280px;background:#080808;border:1px solid #2c2c2c;border-radius:9px;color:#fff;padding:10px;font-size:.78rem;direction:rtl;font-family:inherit;resize:vertical}
+#imp textarea:focus{border-color:var(--y);outline:none}
+#imp .chip{display:inline-block;padding:3px 11px;border-radius:20px;border:1px solid var(--bd);font-size:.74rem;font-weight:800;margin:0 0 6px 6px}
+#imp tr.sk td{opacity:.5}#imp td select{min-width:150px}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div class="bm"><img src="../assets/apache.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span>A</span></div><div><h1>APACHE</h1><small>HR SYSTEM</small></div></div>
+  <div class="nl">القائمة الرئيسية</div>
+  <a href="./dashboard.html" class="ni"><i class="fas fa-chart-pie"></i><span>لوحة التحكم</span></a>
+  <a href="./employees.html" class="ni"><i class="fas fa-users"></i><span>إدارة الموظفين</span></a>
+  <a href="./payroll.html" class="ni active"><i class="fas fa-money-check-dollar"></i><span>إدارة المرتبات</span></a>
+  <a href="./performance.html" class="ni"><i class="fas fa-chart-line"></i><span>إدارة الأداء</span></a>
+  <a href="./expenses.html" class="ni"><i class="fas fa-receipt"></i><span>إدارة المصروفات</span></a>
+  <a href="./reports.html" class="ni"><i class="fas fa-file-signature"></i><span>التقارير والعقود</span></a>
+  <a href="./policies.html" class="ni"><i class="fas fa-scale-balanced"></i><span>اللوائح والسياسات</span></a>
+  <div class="nl">النظام</div>
+  <a href="./settings.html" class="ni"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+  <a href="./index.html" class="ni" id="lo"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+  <div class="sf"><div class="uc"><div class="ua" id="avatarTxt">—</div><div style="min-width:0"><div id="userName" style="font-size:.78rem;font-weight:800">—</div><div id="userRole" style="font-size:.65rem;color:var(--mut)">—</div></div></div></div>
+</aside>
+
+<div class="main">
+  <div class="top">
+    <div><h2>إدارة المرتبات</h2><p>الحضور والانصراف، الخصومات، السلف، والإضافي، وسجل الموظف</p></div>
+    <div class="sp"></div>
+    <div class="f" style="min-width:150px"><label>شهر المرتب</label><div class="row" style="gap:6px;flex-wrap:nowrap"><select id="mM"></select><select id="mY" style="min-width:84px"></select></div></div>
+    <div class="f sel2"><label>الجهة</label><select id="sC"><option value="all">الكل</option><option value="apache">موظفو أباتشي (المقر)</option><option value="three">موظفو الشركات الثلاث</option><option value="طلبات">— طلبات</option><option value="أمازون">— أمازون</option><option value="رابيت">— رابيت</option><option value="other">غير محدد</option></select></div>
+    <div class="f" style="min-width:190px"><label>بحث باسم الموظف</label><div class="row" style="gap:4px;flex-wrap:nowrap"><input type="search" id="sQ" placeholder="اكتب الاسم…" autocomplete="off" style="min-width:140px"><button class="btn" id="sQx" title="مسح البحث" style="padding:6px 10px"><i class="fas fa-xmark"></i></button></div></div>
+    <button class="btn" id="btnRef" title="تحديث بيانات الموظفين والإعدادات"><i class="fas fa-rotate"></i></button>
+    <div id="mstate"></div>
+  </div>
+  <div class="wrap">
+    <div class="ptitle" id="ptitle"></div>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-a="tab" data-t="att"><i class="fas fa-clock"></i> الحضور اليومي</button>
+      <button class="tab" data-a="tab" data-t="tx"><i class="fas fa-file-invoice-dollar"></i> خصومات / سلف / إضافي / مكافآت</button>
+      <button class="tab" data-a="tab" data-t="sum"><i class="fas fa-table"></i> مرتبات الشهر</button>
+      <button class="tab" data-a="tab" data-t="wages"><i class="fas fa-shield-halved"></i> الأجور والتأمين</button>
+      <button class="tab" data-a="tab" data-t="rep"><i class="fas fa-layer-group"></i> التقرير التفصيلي</button>
+      <button class="tab" data-a="tab" data-t="rec"><i class="fas fa-folder-open"></i> سجل الموظف</button>
+<button class="tab" data-a="tab" data-t="lv"><i class="fas fa-umbrella-beach"></i> الإجازات</button>
+      <button class="tab" data-a="tab" data-t="set"><i class="fas fa-sliders"></i> إعدادات الحساب</button>
+    </div>
+    <div class="panel on" id="p_att"></div>
+    <div class="panel" id="p_tx"></div>
+    <div class="panel" id="p_sum"></div>
+    <div class="panel" id="p_wages"></div>
+    <div class="panel" id="p_rep"></div>
+    <div class="panel" id="p_rec"></div>
+<div class="panel" id="p_lv"></div>
+    <div class="panel" id="p_set"></div>
+  </div>
+</div>
+<div id="imp"><div class="mb"><div class="mh"><h3><i class="fas fa-file-import"></i> استيراد من جدول الحضور</h3><div class="sp"></div><button class="btn" id="impBack" data-a="impBack" style="display:none"><i class="fas fa-arrow-right"></i> رجوع</button><button class="btn p" id="impGo" data-a="impGo" style="display:none"></button><button class="btn" data-a="impX" title="إغلاق"><i class="fas fa-xmark"></i></button></div><div class="mbd" id="impB"></div></div></div>
+<div id="toast"></div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="db.js"></script>
+<script src="paycore.js"></script>
+<script src="printkit.js"></script>
+<script>
+/* ================= أدوات ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=v=>Math.round((+v||0)*100)/100;
+const n2=v=>(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const mLabel=mo=>MN[+mo.slice(5,7)-1]+' '+mo.slice(0,4);
+const TX={ded:'خصم مخالفة',adv:'سلفة',bon:'مكافأة',otd:'إضافي نهاري',otn:'إضافي ليلي'};
+const ST={p:'حضور',ad:'غياب بخصم يوم',ae:'غياب بعذر (بدون خصم)',wo:'إجازة أسبوعية (مدفوعة — يوم في الأسبوع)',ac:'غياب بخصم مبلغ محدد',vn:'إجازة اعتيادية (من الرصيد)',vc:'إجازة عارضة (من الرصيد)',vs:'إجازة مرضية (بأجر)',vo:'إجازة أخرى بأجر'};
+const LVT={vn:'اعتيادية',vc:'عارضة',vs:'مرضية',vo:'أخرى بأجر'};   /* أنواع الإجازة */
+const LV_DED={vn:1,vc:1};                                        /* اللي بتتخصم من رصيد الإجازات */
+function toast(m,err){const t=$('toast');t.textContent=m;t.className='show'+(err?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3500)}
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+
+const DEF=PayCore.DEF;
+/* رئيس الشركة لا يظهر في المرتبات */
+const isChief=e=>/^رئيس الشركة/.test(String((e&&e.title)||'').trim());
+let CFG,ALL=[],EMPS=[],EMPS_ALL=[],M,MONTH,TAB='att',RECSEL='',RECMO='',SE,RECITEMS=[],WAQ=[],WAI=0,SC='all',DIRTY=false;
+
+/* ================= النطاق: تأمين + جهة ================= */
+const THREE=['طلبات','أمازون','رابيت'];
+const coGrp=c=>c==='أباتشي'?'apache':THREE.includes(c)?'three':'other';
+const closedRow=e=>M&&M.closed&&M.closed.rows?M.closed.rows[e.id]:null;
+const insOf=e=>{const r=closedRow(e);return r?r.insured!==false:PayCore.isIns(e)};
+const coOfE=e=>{const r=closedRow(e);return String(r&&r.company!==undefined?r.company:(e.company||''))};
+function inScope(e){
+  if(!insOf(e))return false;
+  if(SC==='all')return true;const c=coOfE(e);
+  if(SC==='apache'||SC==='three'||SC==='other')return coGrp(c)===SC;return c===SC;
+}
+const SCN={apache:'موظفو أباتشي (المقر)',three:'موظفو الشركات الثلاث',other:'غير محدد'};
+function scopeLabel(){return SC==='all'?'كل الجهات':(SCN[SC]||SC)}
+const tagHtml=co=>`<span class="tag">${esc(co||'—')}</span>`;
+const badge=e=>tagHtml(coOfE(e));
+const tagR=r=>tagHtml(r.company);
+function syncScopeUI(){const b=$('sC');if(b)b.value=SC}
+function saveScope(){try{sessionStorage.setItem('pay_scope',JSON.stringify({c:SC}))}catch(x){}}
+async function setScope(c){
+  if(DIRTY&&!confirm('فيه تعديلات حضور لم تُحفظ. هتضيع لو غيّرت النطاق. تكمل؟')){syncScopeUI();return}
+  DIRTY=false;SC=c;saveScope();syncScopeUI();
+  try{await loadMonth();go(TAB)}catch(x){toast(x.message,1)}
+}
+function updTitle(t){
+  const el=$('ptitle');if(!el||!MONTH)return;
+  el.textContent=t==='lv'?'أرصدة الإجازات — '+mLabel(MONTH):t==='rep'?'التقرير التفصيلي لمرتبات '+mLabel(MONTH):'مرتبات '+mLabel(MONTH)+' — '+scopeLabel();
+}
+function csvDl(name,rows){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},3000);
+}
+
+/* ================= الحساب ================= */
+const tm=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
+const norm=d=>{d=((d%1440)+1440)%1440;return d>720?d-1440:d};
+const OPEN_LBL='مواعيد مفتوحة (مستثنى من الحضور والانصراف)';const isOpen=e=>PayCore.isOpen(e);
+const shiftById=id=>CFG.shifts.find(s=>s.id===id)||CFG.shifts[0];
+function shInfo(s){const st=tm(s.start),en=tm(s.end);const len=(((en-st)%1440)+1440)%1440||1440;return{st,en,len,flex:!!s.flex,paid:Math.max(60,len-(+s.brk||0)*60)}}
+const isFri=(y,m,d)=>new Date(y,m-1,d).getDay()===5;
+/* الموظف بيظهر في الشهر لو عنده يوم واحد على الأقل محسوب فيه. بعد انتهاء الخدمة أو الإيقاف بيختفي، وفي شهر الانتهاء مرتبه على قد الأيام اللي اشتغلها بس */
+function inMo(e,mo){const dim=new Date(+mo.slice(0,4),+mo.slice(5,7),0).getDate();for(let d=1;d<=dim;d++)if(PayCore.counts(e,mo+'-'+pad(d)))return true;return false}
+function gInfo(e,mo){
+  const p=CFG.prof[e.id]||{};const gross=+e.salary>0?+e.salary:((+e.basic||0)+(+e.allow||0));
+  const [y,m]=mo.split('-').map(Number),dim=new Date(y,m,0).getDate();let wd=0,emp=0,dates=[];
+  for(let d=1;d<=dim;d++){wd++;const ds=mo+'-'+pad(d);if(PayCore.counts(e,ds)){emp++;dates.push(ds)}}
+  const div=CFG.daysFix>0?CFG.daysFix:wd;const daily=div?gross/div:0;
+  let base=Math.min(gross,daily*emp);
+  if(CFG.daysFix>0){/* القسمة على عدد ثابت (30): الشهر كامل = الراتب كامل، والجمعة مدفوعة. لو الخدمة انتهت في نص الشهر: أيام التقويم لحد انتهاء الخدمة */
+    const last=mo+'-'+pad(dim);let cd=emp;
+    base=cd>=dim?gross:Math.min(gross,daily*cd)}
+  return{p,gross,wd,emp,dates,daily,base};
+}
+function dayCalc(r,S,daily,open){
+  if(r.st==='ad')return{ded:daily,la:0,ea:0,late:0,early:0,abs:1};
+  if(r.st==='ae')return{ded:0,la:0,ea:0,late:0,early:0,exc:1};
+  if(r.st==='wo')return{ded:0,la:0,ea:0,late:0,early:0,off:1};
+  if(r.st==='ac')return{ded:+r.amt||0,la:0,ea:0,late:0,early:0,abs:1,custom:1};
+  if(LVT[r.st])return{ded:0,la:0,ea:0,late:0,early:0,leave:r.st};
+  if(open||S.flex)return{ded:0,la:0,ea:0,late:0,early:0,open:1};
+  const mv=daily/S.paid;let late=0,early=0;const i=tm(r.in),o=tm(r.out);
+  const inAbs=i!=null?S.st+norm(i-S.st):null,enAbs=S.st+S.len;
+  let warn=0,la0=0;/* نظام التأخير بالشرائح: حتى T1 دقيقة بدون خصم، حتى T2 ربع يوم، حتى T3 نص يوم، أكتر من T3 نص يوم + إنذار */
+  if(inAbs!=null){const lm=inAbs-S.st,T1=CFG.lateT1??15,T2=CFG.lateT2??30,T3=CFG.lateT3??60;if(lm>T1){late=lm;la0=daily*(lm>T2?0.5:0.25);if(lm>T3)warn=1}}
+  if(o!=null){let oa=S.st+((((o-S.st)%1440)+1440)%1440);if(inAbs!=null)while(oa<inAbs)oa+=1440;early=Math.max(0,enAbs-oa-CFG.graceOut)}
+  let la=r2(la0),ea=r2(early*mv);if(la>daily)la=r2(daily);if(la+ea>daily)ea=r2(Math.max(0,daily-la));
+  return{ded:r2(la+ea),la,ea,late,early,warn,noOut:i!=null&&o==null,noIn:i==null&&o!=null};
+}
+/* حماية: لو بيانات موظف واحد تالفة، الصفحة كلها متقعش */
+function calc(e,Md,mo){
+  try{return calcRaw(e,Md,mo)}catch(x){
+    console.error('calc failed for',e&&e.id,x);
+    return{id:e.id,name:e.nameAr||e.name||'',company:e.company||'',gross:0,base:0,daily:0,hourly:0,insured:PayCore.isIns(e),insW:0,insB:0,allowTot:0,allow:[],insEmp:0,insCo:0,wd:0,empDays:0,
+      absAmt:0,absN:0,excN:0,lateAmt:0,lateMin:0,earlyAmt:0,earlyMin:0,viol:0,adv:0,bon:0,ot:0,otH:0,net:0,cost:0,missing:0,noOut:0,days:[],txs:[],err:1};
+  }
+}
+function calcRaw(e,Md,mo){
+  const g=gInfo(e,mo),p=g.p,S=shInfo(shiftById(p.shift)),hourly=g.daily/(S.paid/60),I=PayCore.split(g.gross,PayCore.isIns(e),CFG);
+  const recs=(Md.att||{})[String(e.id)]||{};const days=[],lvN={};
+  let absAmt=0,absN=0,excN=0,lateAmt=0,lateMin=0,earlyAmt=0,earlyMin=0,noOut=0,warnN=0;
+  Object.keys(recs).sort().forEach(ds=>{if(!g.dates.includes(ds))return;const r=recs[ds],x=dayCalc(r,shInfo(shiftById(r.sh||p.shift)),g.daily,isOpen(e));days.push({ds,r,x});if(x.leave)lvN[x.leave]=(lvN[x.leave]||0)+1;
+    if(x.abs||x.exc){absAmt+=x.ded;if(x.abs)absN++;if(x.exc)excN++}else{lateAmt+=x.la;earlyAmt+=x.ea;lateMin+=x.late;earlyMin+=x.early;if(x.warn)warnN++;if(x.noOut||x.noIn)noOut++}});
+  const txs=(Md.tx||[]).filter(t=>String(t.emp)===String(e.id)).map(t=>t.type==='otd'||t.type==='otn'?{...t,rate:t.type==='otn'?CFG.otNight:CFG.otDay,amt:r2((+t.hours||0)*hourly*(t.type==='otn'?CFG.otNight:CFG.otDay))}:t);
+  let viol=0,adv=0,bon=0,ot=0,otH=0;
+  txs.forEach(t=>{if(t.type==='ded')viol+=+t.amt;else if(t.type==='adv')adv+=+t.amt;else if(t.type==='bon')bon+=+t.amt;else{otH+=+t.hours||0;ot+=t.amt}});
+  let missing=0;const td=todayStr();if(!(isOpen(e)||S.flex))g.dates.forEach(ds=>{if(ds<=td&&!recs[ds])missing++});
+  absAmt=r2(absAmt);lateAmt=r2(lateAmt);earlyAmt=r2(earlyAmt);viol=r2(viol);adv=r2(adv);bon=r2(bon);ot=r2(ot);
+  /* حد الجزاءات الشهري: مجموع (تأخير + انصراف مبكر + مخالفات) لا يزيد عن أجر 5 أيام. لو وصل للحد => إحالة للتحقيق وطلب فصل (مفيش فصل تلقائي) */
+  let ref5=0;const CAP=r2(5*g.daily);if(g.daily>0&&r2(lateAmt+earlyAmt+viol)>=CAP){ref5=1;let ex=r2(lateAmt+earlyAmt+viol-CAP);const cut=v=>{const c=Math.min(v,ex);ex=r2(ex-c);return r2(v-c)};viol=cut(viol);earlyAmt=cut(earlyAmt);lateAmt=cut(lateAmt)}
+  const net=r2(g.base-absAmt-lateAmt-earlyAmt-viol-adv+ot+bon);
+  return{id:e.id,name:e.nameAr||e.name||'',company:e.company||'',gross:r2(g.gross),base:r2(g.base),daily:r2(g.daily),hourly:r2(hourly),
+    insured:I.insured,insW:I.basic,insB:I.insB,allowTot:I.allow,allow:I.parts,insEmp:I.emp,insCo:I.co,wd:g.wd,empDays:g.emp,
+    woN:days.filter(d=>d.x.off).length,absAmt,absN,excN,lateAmt,lateMin,earlyAmt,earlyMin,warnN,ref5,viol,adv,bon,ot,otH:r2(otH),net,cost:r2(net+I.emp+I.co),missing,noOut,days,txs,lvN,lvBal:(()=>{const b=leaveBal(e,monthEnd(mo));return b.ok?b.rem:null})(),lvCost:(()=>lvCostOf(e,leaveBal(e,monthEnd(mo))))()};
+}
+
+/* ================= الإجازات (قانون العمل 14 لسنة 2025 — سيستيم المؤمن عليهم فقط) =================
+   - سنة الخدمة بتبدأ من تاريخ التعيين وبتتجدد كل ذكرى تعيين
+   - الاستحقاق: 15 يوم (سنة أولى) / 21 يوم (من السنة الثانية) / 30 يوم (بعد 10 سنوات خدمة أو بلوغ 50 سنة)
+   - العارضة: 7 أيام في السنة كحد أقصى ويومين في المرة، وبتتخصم من الرصيد السنوي
+   - المرضية والأخرى بأجر: بأجر كامل ومش بتتخصم من الرصيد
+   - الرصيد تراكمي من تاريخ التعيين (الاستحقاق التراكمي − المستهلك) */
+let LVM={};   /* شهر -> سجلات الحضور (att) لكل الشهور المسجلة */
+const LV_MAX_CASUAL=7,LV_MAX_RUN=2;
+const monthEnd=mo=>mo+'-'+pad(new Date(+mo.slice(0,4),+mo.slice(5,7),0).getDate());
+const addYears=(ds,n)=>(+ds.slice(0,4)+n)+ds.slice(4);
+const dayAdd=(ds,n)=>{const [y,m,d]=ds.split('-').map(Number),x=new Date(y,m-1,d+n);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
+const isFriStr=ds=>{const [y,m,d]=ds.split('-').map(Number);return isFri(y,m,d)};
+function svcYearOf(hire,ds){if(!hire||ds<hire)return 0;let y=+ds.slice(0,4)-+hire.slice(0,4);if(ds.slice(5)>=hire.slice(5))y++;return Math.max(1,y)}
+function ageAt(e,ds){
+  let b=e.birthDate;const n=String(e.nationalId||'');
+  if(!b&&/^[23]\d{13}$/.test(n))b=(n[0]==='2'?'19':'20')+n.slice(1,3)+'-'+n.slice(3,5)+'-'+n.slice(5,7);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(b||''))return null;
+  let a=+ds.slice(0,4)-+b.slice(0,4);if(ds.slice(5)<b.slice(5))a--;return a;
+}
+function entOf(e,y){
+  const p=CFG.prof[e.id]||{},x=+p.leaveXtra||0;
+  if(+p.leaveEnt>0)return +p.leaveEnt+x;                 /* استحقاق يدوي (مثلاً ذوي الإعاقة 45) */
+  let d=y===1?15:21;
+  if(y-1>=10||(ageAt(e,addYears(e.hireDate,y-1))||0)>=50)d=30;
+  return d+x;
+}
+function leaveDays(e){
+  const out=[],id=String(e.id);
+  Object.keys(LVM).forEach(mo=>{const a=(LVM[mo]||{})[id]||{};Object.keys(a).forEach(ds=>{if(a[ds]&&LVT[a[ds].st])out.push({ds,t:a[ds].st})})});
+  return out.sort((a,b)=>a.ds<b.ds?-1:1);
+}
+/* ov={ds,t}: معاينة لو اليوم ده اتسجّل بنوع معيّن (قبل الحفظ) */
+function leaveBal(e,asOf,ov){
+  const hire=e.hireDate,p=CFG.prof[e.id]||{};
+  const o={ok:false,rem:0,ent:0,entCur:0,usedTot:0,usedCur:0,casCur:0,vn:0,vc:0,vs:0,vo:0,open:+p.leaveOpenUsed||0,yc:0,ys:'',ye:''};
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(hire||''))return o;
+  const yc=svcYearOf(hire,asOf);o.ok=true;if(!yc)return o;
+  let days=leaveDays(e);
+  if(ov){days=days.filter(d=>d.ds!==ov.ds);if(LVT[ov.t])days.push({ds:ov.ds,t:ov.t})}
+  o.yc=yc;o.ys=addYears(hire,yc-1);o.ye=dayAdd(addYears(hire,yc),-1);
+  for(let y=1;y<=yc;y++)o.ent+=entOf(e,y);
+  o.entCur=entOf(e,yc);
+  days.forEach(d=>{if(d.ds>asOf)return;o[d.t]++;if(LV_DED[d.t]){o.usedTot++;if(d.ds>=o.ys){o.usedCur++;if(d.t==='vc')o.casCur++}}});
+  o.usedTot+=o.open;o.rem=o.ent-o.usedTot;
+  return o;
+}
+function leaveCheck(e,ds,t){
+  const w=[];if(!LV_DED[t])return w;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(e.hireDate||''))return['تاريخ التعيين غير مسجل — مش هينفع حساب الرصيد'];
+  if(ds<e.hireDate)return['التاريخ قبل تاريخ التعيين'];
+  const b=leaveBal(e,ds,{ds,t});
+  if(b.rem<0)w.push('الرصيد لا يكفي (المتبقي بعد الخصم '+b.rem+' يوم)');
+  if(t==='vc'){
+    if(b.casCur>LV_MAX_CASUAL)w.push('تجاوز حد العارضة ('+LV_MAX_CASUAL+' أيام في السنة)');
+    const set=new Set(leaveDays(e).filter(d=>d.t==='vc'&&d.ds!==ds).map(d=>d.ds));let run=1,d=ds;const WOS=new Set();Object.keys(LVM).forEach(mo=>{const a=(LVM[mo]||{})[String(e.id)]||{};Object.keys(a).forEach(k=>{if(a[k]&&a[k].st==='wo')WOS.add(k)})});
+    for(let i=0;i<14;i++){d=dayAdd(d,-1);if(WOS.has(d))continue;if(set.has(d))run++;else break}
+    d=ds;for(let i=0;i<14;i++){d=dayAdd(d,1);if(WOS.has(d))continue;if(set.has(d))run++;else break}
+    if(run>LV_MAX_RUN)w.push('العارضة لا تزيد على '+LV_MAX_RUN+' يوم في المرة الواحدة (متصل '+run+')');
+  }
+  return w;
+}
+/* قيمة يوم الإجازة: الراتب الإجمالي (أو أجر الاشتراك لو اخترت «الأساسي») ÷ قاسم اليوم في الإعدادات (30) */
+function lvDaily(e){
+  const g=+e.salary>0?+e.salary:((+e.basic||0)+(+e.allow||0));
+  const base=CFG.lvBasis==='basic'?PayCore.split(g,PayCore.isIns(e),CFG).basic:g;
+  return base/(CFG.daysFix>0?CFG.daysFix:30);
+}
+const lvCostOf=(e,b)=>b&&b.ok&&b.rem>0?r2(b.rem*lvDaily(e)):0;
+async function loadLeaves(){
+  const ix=await DB.get('payMonths',[]),out={};
+  for(const mo of ix){if(mo===MONTH&&M){out[mo]=M.att||{};continue}const Md=await DB.get('pay_'+mo,null);if(Md&&Md.att)out[mo]=Md.att}
+  if(MONTH&&M)out[MONTH]=M.att||{};
+  LVM=out;
+}
+const lvKpi=e=>{const b=leaveBal(e,monthEnd(MONTH));return b.ok?`<div class="kpi"><span>رصيد الإجازات المتبقي</span><b class="num ${b.rem<0?'neg':'pos'}">${b.rem} يوم</b><small class="mut">من إجمالي ${b.ent} (سنة الخدمة ${b.yc})</small></div>${b.rem>0?`<div class="kpi"><span>تكلفة رصيد الإجازات على الشركة</span><b class="num">${n2(lvCostOf(e,b))} ج.م</b><small class="mut">${b.rem} يوم × ${n2(lvDaily(e))}</small></div>`:''}`:''};
+function lvTotals(asOf){let days=0,cost=0;EMPS_ALL.forEach(e=>{const b=leaveBal(e,asOf);if(b.ok&&b.yc&&b.rem>0){days+=b.rem;cost+=lvCostOf(e,b)}});return{days:r2(days),cost:r2(cost)}}
+function rLv(){
+  const asOf=monthEnd(MONTH);
+  let h=`<div class="card noprint"><h3>أرصدة الإجازات — قانون العمل 14 لسنة 2025</h3><p class="mut" style="font-size:.78rem;line-height:1.9;margin-bottom:10px">الاستحقاق السنوي: 15 يوم في سنة الخدمة الأولى، 21 يوم من السنة الثانية، 30 يوم بعد 10 سنوات خدمة أو بلوغ 50 سنة. سنة الخدمة بتبدأ من تاريخ التعيين. العارضة حد أقصى 7 أيام في السنة ويومين في المرة وبتتخصم من الرصيد السنوي. المرضية والأخرى بأجر لا تُخصم. الرصيد تراكمي من تاريخ التعيين (والقانون يلزم بتسوية الرصيد أو صرف بدله كل 3 سنوات). الأرصدة كما في <b>${fd(asOf)}</b>.</p>
+   <div class="row"><div class="f"><label>أساس حساب تكلفة اليوم</label><select id="lvBasis"><option value="gross"${CFG.lvBasis!=='basic'?' selected':''}>الراتب الإجمالي ÷ ${CFG.daysFix>0?CFG.daysFix:30}</option><option value="basic"${CFG.lvBasis==='basic'?' selected':''}>أجر الاشتراك (الأساسي) ÷ ${CFG.daysFix>0?CFG.daysFix:30}</option></select></div><button class="btn p" data-a="saveLv"><i class="fas fa-save"></i> حفظ التعديلات</button><button class="btn" data-a="print"><i class="fas fa-print"></i> طباعة</button></div></div>`;
+  if(!EMPS_ALL.length)return $('p_lv').innerHTML=h+'<div class="banner w">لا يوجد موظفون مؤمن عليهم في هذا الشهر.</div>';
+  {const T=lvTotals(asOf);h+=`<div class="kpis"><div class="kpi"><span>عدد الموظفين</span><b class="num">${EMPS_ALL.length}</b></div><div class="kpi"><span>إجمالي الأيام المتبقية</span><b class="num">${T.days}</b></div><div class="kpi"><span>تكلفة الأرصدة المتبقية على الشركة (تُدفع نهاية السنة)</span><b class="num">${n2(T.cost)} ج.م</b></div></div>`}
+  h+='<div class="sc"><table><thead><tr><th>الموظف</th><th>تاريخ التعيين</th><th>سنة الخدمة</th><th>استحقاق السنة</th><th>إجمالي الاستحقاق من التعيين</th><th>مستهلك قبل بدء النظام</th><th>اعتيادي</th><th>عارضة (هذه السنة / 7)</th><th>مرضية</th><th>أخرى بأجر</th><th>الرصيد المتبقي</th><th>قيمة اليوم</th><th>تكلفة الرصيد المتبقي على الشركة</th><th class="noprint">استحقاق يدوي (يوم)</th><th class="noprint">أيام إضافية</th></tr></thead><tbody>';
+  h+=EMPS_ALL.map(e=>{const b=leaveBal(e,asOf),p=CFG.prof[e.id]||{};
+    const inp=(c,v,t)=>`<input type="number" class="${c}" min="0" step="0.5" value="${v||''}" style="width:78px" title="${t}" ${M.closed?'':''}>`;
+    if(!b.ok)return `<tr data-e="${esc(e.id)}"><td><b>${esc(e.nameAr)}</b><br>${tagR({company:e.company})}</td><td colspan="12" class="warn">تاريخ التعيين غير مسجل — سجّله من «إدارة الموظفين» علشان يتحسب الرصيد</td><td class="noprint"></td><td class="noprint"></td></tr>`;
+    if(!b.yc)return `<tr data-e="${esc(e.id)}"><td><b>${esc(e.nameAr)}</b></td><td class="num">${fd(e.hireDate)}</td><td colspan="11" class="mut">لم يبدأ التعيين بعد في هذا التاريخ</td><td class="noprint"></td><td class="noprint"></td></tr>`;
+    return `<tr data-e="${esc(e.id)}"><td><b>${esc(e.nameAr)}</b><br><small class="mut">${esc(e.title||'')}</small></td><td class="num">${fd(e.hireDate)}</td><td class="num">${b.yc}<br><small class="mut">${fd(b.ys)} ← ${fd(b.ye)}</small></td><td class="num">${b.entCur}</td><td class="num">${b.ent}</td>
+      <td class="num">${inp('lo',p.leaveOpenUsed,'أيام اعتيادي/عارضة اتاخدت قبل ما السيستم يبدأ')}</td><td class="num">${b.vn||'—'}</td><td class="num ${b.casCur>LV_MAX_CASUAL?'neg':''}">${b.casCur} / ${LV_MAX_CASUAL}</td><td class="num">${b.vs||'—'}</td><td class="num">${b.vo||'—'}</td>
+      <td class="num ${b.rem<0?'neg':'pos'}"><b>${b.rem}</b> يوم</td><td class="num">${n2(lvDaily(e))}</td><td class="num"><b>${lvCostOf(e,b)?n2(lvCostOf(e,b)):'—'}</b></td><td class="noprint">${inp('le',p.leaveEnt,'استحقاق سنوي يدوي (مثلاً 45 لذوي الإعاقة). سيبه فاضي للحساب التلقائي')}</td><td class="noprint">${inp('lx',p.leaveXtra,'أيام إضافية (مثلاً 7 للأعمال الخطرة أو المناطق النائية)')}</td></tr>`}).join('');
+  {const T=lvTotals(asOf);h+=`</tbody><tfoot><tr><td colspan="10">الإجمالي (الأرصدة الموجبة فقط)</td><td class="num">${T.days} يوم</td><td></td><td class="num">${n2(T.cost)}</td><td class="noprint"></td><td class="noprint"></td></tr></tfoot></table></div>`;$('p_lv').innerHTML=h}
+}
+async function saveLv(){
+  document.querySelectorAll('#p_lv tr[data-e]').forEach(tr=>{
+    if(!tr.querySelector('.lo'))return;
+    const id=tr.dataset.e,p=CFG.prof[id]=CFG.prof[id]||{},g=s=>Math.max(0,+tr.querySelector(s).value||0);
+    p.leaveOpenUsed=g('.lo');p.leaveEnt=g('.le');p.leaveXtra=g('.lx');
+  });
+  if($('lvBasis'))CFG.lvBasis=$('lvBasis').value;
+  if(await saveCfg()){toast('تم حفظ بيانات الإجازات');rLv()}
+}
+
+/* ================= البيانات ================= */
+async function loadMonth(){
+  const m=await DB.get('pay_'+MONTH,null);M=m||{att:{},tx:[],closed:null};M.att=M.att||{};M.tx=M.tx||[];
+  await loadLeaves();
+  const first=MONTH+'-01',last=MONTH+'-31';
+  const src=M.closed?ALL.filter(e=>M.closed.rows[e.id]):ALL;
+  EMPS_ALL=src.filter(e=>(M.closed||inMo(e,first.slice(0,7)))&&insOf(e)).sort((a,b)=>String(a.nameAr).localeCompare(String(b.nameAr),'ar'));
+  EMPS=EMPS_ALL.filter(inScope);
+  $('mstate').innerHTML=M.closed?'<span class="banner e" style="margin:0;display:inline-block"><i class="fas fa-lock"></i> الشهر مغلق ومعتمد</span>':'<span class="banner w" style="margin:0;display:inline-block">الشهر مفتوح</span>';
+  {const gone=M.closed?0:src.filter(e=>!inMo(e,first.slice(0,7))).length,unins=src.filter(e=>!insOf(e)&&(M.closed||inMo(e,first.slice(0,7)))).length;const nt=[];
+    if(gone)nt.push(gone+' موظف خارج فترة العمل طول الشهر (انتهت خدمتهم أو موقوفين أو لسه ماتعينوش) — مخفيين');if(unins)nt.push(unins+' موظف غير مؤمن عليهم (بيظهروا في صفحة مرتبات غير المؤمن عليهم)');
+    if(nt.length)$('mstate').innerHTML+=' <span class="banner w" style="margin:0 8px;display:inline-block">غير ظاهرين: '+nt.join(' — ')+'</span>'}
+}
+async function mutM(fn){
+  try{
+    const cur=(await DB.get('pay_'+MONTH,null))||{att:{},tx:[],closed:null};
+    if(cur.closed){toast('الشهر مغلق. أعد فتحه من تبويب «مرتبات الشهر» للتعديل',1);return false}
+    cur.att=cur.att||{};cur.tx=cur.tx||[];fn(cur);await DB.set('pay_'+MONTH,cur);M=cur;LVM[MONTH]=cur.att;
+    const ix=await DB.get('payMonths',[]);if(!ix.includes(MONTH)){ix.push(MONTH);ix.sort();await DB.set('payMonths',ix)}
+    return true;
+  }catch(e){toast('تعذر الحفظ: '+e.message,1);return false}
+}
+async function saveCfg(){try{await DB.set('payrollCfg',CFG);return true}catch(e){toast('تعذر حفظ الإعدادات: '+e.message,1);return false}}
+
+/* ================= التنقل ================= */
+const R={att:rAtt,tx:rTx,sum:rSum,wages:rWages,rep:rRep,rec:rRec,lv:rLv,set:rSet};
+function go(t){
+  if(DIRTY&&TAB==='att'&&!confirm('فيه تعديلات حضور لم تُحفظ. هتضيع لو كملت. تكمل؟'))return;
+  DIRTY=false;TAB=t;updTitle(t);document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p_'+t));R[t]()}
+const shOpts=sel=>CFG.shifts.map(s=>`<option value="${esc(s.id)}"${s.id===sel?' selected':''}>${esc(s.n)}</option>`).join('');
+const empOpts=(sel,list=EMPS)=>list.map(e=>`<option value="${esc(e.id)}"${String(e.id)===String(sel)?' selected':''}>${esc(e.nameAr)}</option>`).join('');
+const lock=()=>M.closed?'disabled':'';
+let ATTD='';
+
+/* ================= الحضور اليومي ================= */
+function rAtt(){
+  DIRTY=false;
+  const first=MONTH+'-01',dim=new Date(+MONTH.slice(0,4),+MONTH.slice(5,7),0).getDate(),last=MONTH+'-'+pad(dim);
+  if(!ATTD||ATTD.slice(0,7)!==MONTH){const t=todayStr();ATTD=t.slice(0,7)===MONTH?t:first}
+  const [y,m,d]=ATTD.split('-').map(Number),fri=false;
+  let h=`<div class="card"><div class="row"><div class="f"><label>تاريخ اليوم</label><input type="date" id="attDate" value="${ATTD}" min="${first}" max="${last}"></div>
+   <button class="btn" data-a="fill" ${lock()}${fri?' disabled':''}>تعبئة مواعيد الشيفت لمن لم يُسجَّل (حضر وانصرف في الموعد)</button>
+   <button class="btn p" data-a="saveDay" ${lock()}${fri?' disabled':''}><i class="fas fa-save"></i> حفظ اليوم</button><button class="btn p" id="shSaveBtn" data-a="saveShifts" style="display:none" ${lock()}></button><button class="btn" data-a="imp" ${lock()}><i class="fas fa-file-import"></i> استيراد من جدول الحضور</button><button class="btn" data-a="mon"><i class="fas fa-table-list"></i> عرض الشهر وتعديل الأيام</button><button class="btn" data-a="resetMonth" ${lock()} style="color:var(--rl);border-color:var(--r)" title="مسح حضور كل أيام الشهر الحالي للتسجيل من جديد"><i class="fas fa-rotate-left"></i> إعادة ضبط حضور الشهر كله</button></div>
+   </div>`;
+  if(fri)return $('p_att').innerHTML=h+'<div class="banner w">الجمعة إجازة رسمية مدفوعة، لا يُسجَّل فيها حضور.</div>';
+  if(!EMPS.length)return $('p_att').innerHTML=h+'<div class="banner w">لا يوجد موظفون على رأس العمل. أضفهم من «إدارة الموظفين».</div>';
+  {const hid=EMPS.filter(e=>!gInfo(e,MONTH).dates.includes(ATTD));
+    if(hid.length===EMPS.length)return $('p_att').innerHTML=h+'<div class="banner w">كل الموظفين خارج فترة العمل في اليوم ده (انتهت خدمتهم أو موقوفين أو لسه ماتعينوش).</div>';
+    if(hid.length)h+='<div class="banner w">مخفيين في '+esc(fd(ATTD))+' ('+hid.length+'): انتهت خدمتهم أو موقوفين أو لسه ماتعينوش — '+hid.map(e=>esc(e.nameAr)).join('، ')+'</div>'}
+  h+='<div class="sc"><table><thead><tr><th>الموظف</th><th>الشيفت</th><th>دخل الساعة</th><th>خرج الساعة</th><th>الحالة</th><th>مبلغ الخصم</th><th>السبب / ملاحظة</th><th>أثر اليوم</th><th>رصيد الإجازات</th><th class="noprint">إشعار</th></tr></thead><tbody>';
+  EMPS.forEach(e=>{
+    const emp=(gInfo(e,MONTH).dates.includes(ATTD));if(!emp)return;const r=(M.att[String(e.id)]||{})[ATTD]||{};const sel=r.sh||(CFG.prof[e.id]||{}).shift||CFG.shifts[0].id;
+    h+=`<tr data-e="${esc(e.id)}"${isOpen(e)?' data-open="1"':''}${emp?'':' style="opacity:.4"'}><td><b>${esc(e.nameAr)}</b><br><small class="mut">${esc(e.title||'')}${emp?'':' — خارج فترة العمل'}${isOpen(e)?' — مواعيد مفتوحة':''}</small><br>${badge(e)}</td>
+     <td><select class="sh" ${lock()}>${shOpts(sel)}</select></td>
+     <td><input type="time" class="ti" value="${esc(r.in||'')}" ${lock()}></td><td><input type="time" class="to" value="${esc(r.out||'')}" ${lock()}></td>
+     <td><select class="st" ${lock()}>${Object.entries(ST).map(([k,v])=>`<option value="${k}"${(r.st||'p')===k?' selected':''}>${v}</option>`).join('')}</select></td>
+     <td><input type="number" class="am" min="0" step="0.01" value="${r.amt||''}" ${lock()}></td>
+     <td><input type="text" class="rs" value="${esc(r.reason||'')}" placeholder="السبب" ${lock()}></td><td class="res num"></td><td class="lvb num"></td><td class="noprint"><button class="btn" style="padding:6px 10px;color:#25D366" title="إرسال إشعار بواسطة ريكو على واتساب" data-a="wDay" data-e="${esc(e.id)}" data-d="${ATTD}"><i class="fa-brands fa-whatsapp"></i></button></td></tr>`;
+  });
+  $('p_att').innerHTML=h+'</tbody></table></div>';
+  document.querySelectorAll('#p_att tr[data-e]').forEach(updRow);shChg();
+}
+function readRow(tr){const q=s=>tr.querySelector(s).value;return{st:q('.st'),in:q('.ti'),out:q('.to'),sh:q('.sh'),amt:+q('.am')||0,reason:q('.rs').trim()}}
+function updRow(tr){
+  const e=ALL.find(x=>String(x.id)===tr.dataset.e),r=readRow(tr),g=gInfo(e,MONTH),x=dayCalc(r,shInfo(shiftById(r.sh)),g.daily,isOpen(e));
+  tr.querySelector('.am').style.visibility=r.st==='ac'?'visible':'hidden';
+  let t='';
+  if(r.st==='ad')t=`<span class="neg">خصم يوم كامل ${n2(g.daily)}</span>`;
+  else if(r.st==='ae')t='<span class="pos">بعذر — بدون خصم</span>';
+  else if(r.st==='wo')t='<span class="pos">إجازة أسبوعية — مدفوعة بدون خصم</span>';
+  else if(r.st==='ac')t=`<span class="neg">خصم ${n2(r.amt)}</span>`;
+  else if(LVT[r.st]){const w=leaveCheck(e,ATTD,r.st);t=`<span class="pos">إجازة ${LVT[r.st]} — ${LV_DED[r.st]?'تُخصم من الرصيد':'بأجر كامل ومش بتتخصم من الرصيد'}</span>`+w.map(x=>`<br><span class="warn">⚠ ${esc(x)}</span>`).join('')}
+  else if(!r.in&&!r.out)t=(isOpen(e)||shiftById(r.sh).flex)?'<span class="pos">مسجل — مواعيد مفتوحة</span>':'<span class="mut">لم يُسجَّل</span>';
+  else if(x.open)t='<span class="pos">مواعيد مفتوحة — بدون خصم تأخير/انصراف</span>';else{const p=[];if(x.late)p.push(`تأخير ${x.late}د${x.warn?' + إنذار ⚠':''} = ${n2(x.la)}`);if(x.early)p.push(`انصراف مبكر ${x.early}د = ${n2(x.ea)}`);
+    t=p.length?`<span class="neg">${p.join(' + ')}</span>`:'<span class="pos">في الموعد</span>';
+    if(x.noOut)t+='<br><span class="warn">⚠ لم يُسجَّل انصراف</span>';if(x.noIn)t+='<br><span class="warn">⚠ لم يُسجَّل حضور</span>'}
+  tr.querySelector('.res').innerHTML=t;
+  {const b=leaveBal(e,ATTD,{ds:ATTD,t:r.st});tr.querySelector('.lvb').innerHTML=b.ok&&b.yc?`<b class="${b.rem<0?'neg':''}">${b.rem}</b> يوم<br><small class="mut">من ${b.ent}</small>`:'<span class="mut">—</span>'}
+}
+
+/* ===== الشيفت: تحديث المواعيد فورًا + حفظه في بيانات الموظف ===== */
+async function syncSchedules(){
+  const cur=await DB.get('employees',[]),arr=Array.isArray(cur)?cur:[];let ch=false;
+  arr.forEach(e=>{if(!e||e.id===undefined||isChief(e))return;const p=CFG.prof[e.id];if(!p||!p.shift)return;const s=CFG.shifts.find(x=>x.id===p.shift);
+    if(s&&e.schedule!==s.n){e.schedule=s.n;e.updatedAt=new Date().toISOString();e.updatedBy=ME.username;ch=true}});
+  if(ch)await DB.set('employees',arr);
+  ALL=arr.filter(x=>x&&x.id!==undefined&&!isChief(x));
+  return ch;
+}
+function shChg(){
+  const b=$('shSaveBtn');if(!b)return;let n=0;
+  document.querySelectorAll('#p_att tr[data-e]').forEach(tr=>{if(tr.dataset.shEdit&&tr.querySelector('.sh').value!==((CFG.prof[tr.dataset.e]||{}).shift||CFG.shifts[0].id))n++});
+  b.style.display=n?'':'none';if(n)b.innerHTML='<i class="fas fa-user-clock"></i> حفظ تعديل الشيفت في بيانات الموظفين ('+n+')';
+}
+async function saveShifts(){
+  if(M.closed)return toast('الشهر مغلق',1);
+  const rows=[...document.querySelectorAll('#p_att tr[data-e]')].filter(tr=>tr.dataset.shEdit&&tr.querySelector('.sh').value!==((CFG.prof[tr.dataset.e]||{}).shift||CFG.shifts[0].id));
+  if(!rows.length)return shChg();
+  try{
+    rows.forEach(tr=>{const p=CFG.prof[tr.dataset.e]=CFG.prof[tr.dataset.e]||{};p.shift=tr.querySelector('.sh').value});
+    if(!(await saveCfg()))return;
+    await syncSchedules();await loadMonth();
+    rows.forEach(tr=>{tr.dataset.shEdit='';const e=ALL.find(x=>String(x.id)===tr.dataset.e);if(e){if(isOpen(e))tr.dataset.open='1';else delete tr.dataset.open;updRow(tr)}});
+    shChg();toast('تم حفظ الشيفت في بيانات '+rows.length+' موظف');
+  }catch(x){toast('تعذر الحفظ: '+x.message,1)}
+}
+
+/* ===== إعادة ضبط حضور الشهر الحالي بالكامل (للموظفين الظاهرين حسب النطاق الحالي) ===== */
+async function resetMonthAtt(){
+  if(M.closed)return toast('الشهر مغلق. أعد فتحه من تبويب «مرتبات الشهر» للتعديل',1);
+  const ids=new Set(EMPS.map(e=>String(e.id)));
+  const withData=[...ids].filter(id=>M.att[id]&&Object.keys(M.att[id]).length);
+  const days=withData.reduce((s,id)=>s+Object.keys(M.att[id]).length,0);
+  if(!withData.length)return toast('لا توجد سجلات حضور في هذا الشهر لمسحها',1);
+  if(!confirm('هتمسح كل سجلات الحضور ('+days+' سجل لـ '+withData.length+' موظف) لشهر '+MONTH+'.\n\nالحركات المالية (خصومات/مكافآت/سلف) مش هتتأثر.\nالعملية دي مش ممكن التراجع عنها. تكمل؟'))return;
+  if(!confirm('تأكيد أخير: مسح حضور الشهر كله والبدء من جديد؟'))return;
+  const ok=await mutM(c=>{ids.forEach(id=>{delete c.att[id]})});
+  if(ok){DIRTY=false;toast('تمت إعادة ضبط حضور الشهر. سجّل الحضور من جديد');rAtt()}
+}
+async function saveDay(){
+  const rows=[...document.querySelectorAll('#p_att tr[data-e]')],upd=[];
+  for(const tr of rows){
+    if(tr.style.opacity)continue;
+    const r=readRow(tr),name=tr.querySelector('b').textContent;
+    if(r.st==='ae'&&!r.reason)return toast('اكتب سبب العذر للموظف: '+name,1);
+    if(r.st==='ac'&&(!(r.amt>0)||!r.reason))return toast('حدد مبلغ الخصم وسببه للموظف: '+name,1);
+    if(r.st==='p'&&r.in&&r.out&&r.in===r.out)return toast('وقت الحضور يساوي وقت الانصراف للموظف: '+name,1);
+    if(r.st==='p'&&r.in&&r.out){const S=shInfo(shiftById(r.sh));if(S.st+S.len<1440&&tm(r.out)<tm(r.in))return toast('وقت الانصراف قبل الحضور للموظف: '+name+' — راجع الأوقات',1)}
+    if(LVT[r.st]){const ee=ALL.find(x=>String(x.id)===tr.dataset.e),w=leaveCheck(ee,ATTD,r.st);if(w.length&&!confirm('تنبيه للموظف '+name+':\n- '+w.join('\n- ')+'\n\nتسجّل الإجازة رغم كده؟'))return}
+    if(r.st==='wo'){const wm=await woCheck(tr.dataset.e,[[ATTD,'wo']]);if(wm)return toast(name+': '+wm,1)}
+    upd.push([tr.dataset.e,r]);
+  }
+  const ok=await mutM(c=>{upd.forEach(([id,r])=>{
+    const sh=(CFG.prof[id]||{}).shift||CFG.shifts[0].id,rec={st:r.st};
+    if(r.sh!==sh)rec.sh=r.sh;if(r.reason)rec.reason=r.reason;
+    if(r.st==='p'){if(!r.in&&!r.out&&!r.reason&&!(isOpen(ALL.find(x=>String(x.id)===String(id)))||shiftById(r.sh).flex)){c.att[id]&&delete c.att[id][ATTD];return}rec.in=r.in;rec.out=r.out}
+    if(r.st==='ac')rec.amt=r.amt;
+    (c.att[id]=c.att[id]||{})[ATTD]=rec;if(!Object.keys(c.att[id]).length)delete c.att[id]})});
+  if(ok){DIRTY=false;toast('تم حفظ حضور '+fd(ATTD));rAtt()}
+}
+function fillShift(){DIRTY=true;document.querySelectorAll('#p_att tr[data-e]').forEach(tr=>{
+  if(tr.style.opacity||tr.dataset.open||tr.querySelector('.st').value!=='p'||tr.querySelector('.ti').value||tr.querySelector('.to').value)return;
+  const S=shiftById(tr.querySelector('.sh').value);tr.querySelector('.ti').value=S.start;tr.querySelector('.to').value=S.end;updRow(tr)})}
+
+
+/* ================= الإجازة الأسبوعية (يوم واحد في الأسبوع، في أي يوم) + نافذة الشهر ================= */
+const AR_WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const _dts=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+/* الأسبوع بيبدأ سبت وبينتهي جمعة */
+const wkKey=ds=>{const [y,m,d]=ds.split('-').map(Number),x=new Date(y,m-1,d);x.setDate(x.getDate()-((x.getDay()+1)%7));return _dts(x)};
+async function woDays(id){
+  const out=new Set(),[y,m]=MONTH.split('-').map(Number);
+  for(const off of [-1,1]){
+    const dd=new Date(y,m-1+off,1),mo=dd.getFullYear()+'-'+pad(dd.getMonth()+1);
+    try{const o=await DB.get('pay_'+mo,null);const a=((o&&o.att)||{})[String(id)]||{};Object.keys(a).forEach(k=>{if(a[k]&&a[k].st==='wo')out.add(k)})}catch(x){}
+  }
+  const cur=(M.att||{})[String(id)]||{};Object.keys(cur).forEach(k=>{if(cur[k]&&cur[k].st==='wo')out.add(k)});
+  return out;
+}
+/* ups = [[تاريخ, حالة]] التعديلات المطلوبة. بترجع رسالة لو فيه أكتر من إجازة أسبوعية في نفس الأسبوع */
+async function woCheck(id,ups){
+  const s=await woDays(id);ups.forEach(([ds,st])=>{s.delete(ds);if(st==='wo')s.add(ds)});
+  for(const [ds,st] of ups){if(st!=='wo')continue;const k=wkKey(ds),o=[...s].find(x=>x!==ds&&wkKey(x)===k);
+    if(o)return 'الإجازة الأسبوعية يوم واحد فقط في الأسبوع (السبت–الجمعة): '+fd(o)+' و '+fd(ds)}
+  return '';
+}
+let MON_E='',MDIRTY=false;
+function monEff(e,g,ds,r){
+  const x=dayCalc(r,shInfo(shiftById(r.sh)),g.daily,isOpen(e));
+  if(r.st==='ad')return `<span class="neg">خصم يوم ${n2(g.daily)}</span>`;
+  if(r.st==='ae')return '<span class="pos">بعذر — بدون خصم</span>';
+  if(r.st==='ac')return `<span class="neg">خصم ${n2(r.amt)}</span>`;
+  if(r.st==='wo')return '<span class="pos">إجازة أسبوعية — مدفوعة</span>';
+  if(typeof LVT!=='undefined'&&LVT[r.st]){const w=typeof leaveCheck==='function'?leaveCheck(e,ds,r.st):[];return `<span class="pos">إجازة ${LVT[r.st]}</span>`+w.map(q=>`<br><span class="warn">⚠ ${esc(q)}</span>`).join('')}
+  if(!r.in&&!r.out)return (isOpen(e)||shiftById(r.sh).flex)?'<span class="pos">مسجل — مواعيد مفتوحة</span>':'<span class="mut">لم يُسجَّل</span>';
+  if(x.open)return '<span class="pos">مواعيد مفتوحة</span>';
+  const p=[];if(x.late)p.push(`تأخير ${x.late}د${x.warn?' + إنذار ⚠':''} = ${n2(x.la)}`);if(x.early)p.push(`انصراف مبكر ${x.early}د = ${n2(x.ea)}`);
+  let t=p.length?`<span class="neg">${p.join(' + ')}</span>`:'<span class="pos">في الموعد</span>';
+  if(x.noOut)t+='<br><span class="warn">⚠ بلا انصراف</span>';if(x.noIn)t+='<br><span class="warn">⚠ بلا حضور</span>';return t;
+}
+function updMonRow(tr){
+  const e=ALL.find(x=>String(x.id)===MON_E),g=gInfo(e,MONTH),r=readRow(tr);
+  tr.querySelector('.am').style.visibility=r.st==='ac'?'visible':'hidden';
+  tr.classList.toggle('wo',r.st==='wo');
+  tr.querySelector('.res').innerHTML=monEff(e,g,tr.dataset.d,r);
+}
+function updMonSum(){
+  const e=ALL.find(x=>String(x.id)===MON_E),g=gInfo(e,MONTH);
+  const c={p:0,none:0,abs:0,exc:0,wo:0,lv:0,late:0,ded:0};
+  document.querySelectorAll('#monT tr[data-d]').forEach(tr=>{
+    if(tr.style.opacity)return;const r=readRow(tr),x=dayCalc(r,shInfo(shiftById(r.sh)),g.daily,isOpen(e));
+    if(r.st==='wo')c.wo++;else if(r.st==='ae')c.exc++;else if(r.st==='ad'||r.st==='ac')c.abs++;
+    else if(typeof LVT!=='undefined'&&LVT[r.st])c.lv++;
+    else if(!r.in&&!r.out&&!r.reason&&!(isOpen(e)||shiftById(r.sh).flex))c.none++;else c.p++;
+    c.ded+=x.ded||0;c.late+=(x.late||0)+(x.early||0);
+  });
+  const k=(l,v,cl)=>`<div class="kpi"><span>${l}</span><b class="${cl||''}">${v}</b></div>`;
+  $('monS').innerHTML=k('حضور',c.p)+k('إجازة أسبوعية',c.wo,'pos')+k('إجازات',c.lv)+k('غياب بعذر',c.exc)+k('غياب بخصم',c.abs,c.abs?'neg':'')+k('لم يُسجَّل',c.none,c.none?'warn':'')+k('تأخير/انصراف مبكر (د)',c.late)+k('إجمالي خصم الحضور',n2(r2(c.ded)),c.ded?'neg':'');
+}
+function drawMon(){
+  const e=ALL.find(x=>String(x.id)===MON_E),g=gInfo(e,MONTH),[y,m]=MONTH.split('-').map(Number),dim=new Date(y,m,0).getDate();
+  const recs=M.att[MON_E]||{},prof=CFG.prof[e.id]||{},cl=M.closed;
+  let h=`<div class="mh"><h3><i class="fas fa-calendar-days"></i> أيام ${esc(mLabel(MONTH))}</h3>
+   <button class="btn" data-a="monGo" data-i="-1" title="الموظف السابق"><i class="fas fa-chevron-right"></i></button>
+   <select id="monE">${EMPS.map(x=>`<option value="${esc(x.id)}"${String(x.id)===MON_E?' selected':''}>${esc(x.nameAr)}</option>`).join('')}</select>
+   <button class="btn" data-a="monGo" data-i="1" title="الموظف التالي"><i class="fas fa-chevron-left"></i></button>
+   <div class="sp"></div>
+   <button class="btn p" data-a="monSave" ${cl?'disabled':''}><i class="fas fa-save"></i> حفظ أيام الموظف</button>
+   <button class="btn d" data-a="monX"><i class="fas fa-xmark"></i> إغلاق</button></div>
+   <div class="mbd">${cl?'<div class="banner e"><i class="fas fa-lock"></i> الشهر مغلق ومعتمد — للتعديل أعد فتحه من تبويب «مرتبات الشهر».</div>':''}
+   <div class="mut" style="font-size:.76rem;margin-bottom:8px">${esc(e.title||'')} — الإجازة الأسبوعية يوم واحد فقط في الأسبوع (من السبت للجمعة) وتكون مدفوعة بدون خصم.</div>
+   <div class="kpis" id="monS" style="margin-bottom:12px"></div>
+   <div class="sc"><table><thead><tr><th>اليوم</th><th>الشيفت</th><th>دخل الساعة</th><th>خرج الساعة</th><th>الحالة</th><th>مبلغ الخصم</th><th>السبب / ملاحظة</th><th>أثر اليوم</th></tr></thead><tbody id="monT">`;
+  for(let d=1;d<=dim;d++){
+    const ds=MONTH+'-'+pad(d),r=recs[ds]||{},inS=g.dates.includes(ds),sel=r.sh||prof.shift||CFG.shifts[0].id,dis=(cl||!inS)?'disabled':'';
+    h+=`<tr data-d="${ds}"${inS?'':' style="opacity:.4"'}><td class="num"><b>${fd(ds)}</b><br><small class="mut">${AR_WD[new Date(y,m-1,d).getDay()]}${inS?'':' — خارج فترة العمل'}</small></td>
+     <td><select class="sh" ${dis}>${shOpts(sel)}</select></td>
+     <td><input type="time" class="ti" value="${esc(r.in||'')}" ${dis}></td><td><input type="time" class="to" value="${esc(r.out||'')}" ${dis}></td>
+     <td><select class="st" ${dis}>${Object.entries(ST).map(([k,v])=>`<option value="${k}"${(r.st||'p')===k?' selected':''}>${v}</option>`).join('')}</select></td>
+     <td><input type="number" class="am" min="0" step="0.01" value="${r.amt||''}" ${dis}></td>
+     <td><input type="text" class="rs" value="${esc(r.reason||'')}" placeholder="السبب" ${dis}></td><td class="res num"></td></tr>`;
+  }
+  $('monBox').innerHTML=h+'</tbody></table></div></div>';
+  document.querySelectorAll('#monT tr[data-d]').forEach(updMonRow);updMonSum();
+}
+function openMon(){
+  if(DIRTY&&!confirm('فيه تعديلات حضور لم تُحفظ في الشاشة اليومية. هتضيع لو فتحت نافذة الشهر. تكمل؟'))return;
+  DIRTY=false;
+  if(!EMPS.length)return toast('لا يوجد موظفون على رأس العمل',1);
+  if(!EMPS.some(x=>String(x.id)===String(MON_E)))MON_E=String(EMPS[0].id);
+  let el=$('mon');
+  if(!el){
+    el=document.createElement('div');el.id='mon';el.className='noprint';el.innerHTML='<div class="mb" id="monBox"></div>';document.body.appendChild(el);
+    el.addEventListener('input',ev=>{const tr=ev.target.closest('#monT tr[data-d]');if(tr){MDIRTY=true;updMonRow(tr);updMonSum()}});
+    el.addEventListener('change',ev=>{
+      const t=ev.target;
+      if(t.id==='monE'){if(MDIRTY&&!confirm('فيه تعديلات لم تُحفظ لهذا الموظف. هتضيع لو غيّرت الموظف. تكمل؟')){t.value=MON_E;return}MDIRTY=false;MON_E=t.value;drawMon()}
+      else if(t.closest('#monT tr[data-d]')&&t.classList.contains('sh')){const tr=t.closest('tr');updMonRow(tr);updMonSum()}
+    });
+  }
+  MDIRTY=false;drawMon();el.classList.add('on');document.body.style.overflow='hidden';
+}
+function closeMon(){
+  if(MDIRTY&&!confirm('فيه تعديلات لم تُحفظ. هتضيع لو قفلت النافذة. تكمل؟'))return;
+  MDIRTY=false;$('mon').classList.remove('on');document.body.style.overflow='';rAtt();
+}
+function monGo(b){
+  const i=EMPS.findIndex(x=>String(x.id)===MON_E),n=EMPS[(i+(+b.dataset.i)+EMPS.length)%EMPS.length];
+  if(MDIRTY&&!confirm('فيه تعديلات لم تُحفظ لهذا الموظف. هتضيع لو غيّرت الموظف. تكمل؟'))return;
+  MDIRTY=false;MON_E=String(n.id);drawMon();
+}
+async function saveMon(){
+  if(M.closed)return toast('الشهر مغلق. أعد فتحه من تبويب «مرتبات الشهر» للتعديل',1);
+  const e=ALL.find(x=>String(x.id)===MON_E),id=MON_E,upd=[];
+  for(const tr of document.querySelectorAll('#monT tr[data-d]')){
+    if(tr.style.opacity)continue;
+    const r=readRow(tr),ds=tr.dataset.d,nm='يوم '+fd(ds);
+    if(r.st==='ae'&&!r.reason)return toast('اكتب سبب العذر في '+nm,1);
+    if(r.st==='ac'&&(!(r.amt>0)||!r.reason))return toast('حدد مبلغ الخصم وسببه في '+nm,1);
+    if(r.st==='p'&&r.in&&r.out&&r.in===r.out)return toast('وقت الحضور يساوي وقت الانصراف في '+nm,1);
+    if(r.st==='p'&&r.in&&r.out){const S=shInfo(shiftById(r.sh));if(S.st+S.len<1440&&tm(r.out)<tm(r.in))return toast('وقت الانصراف قبل الحضور في '+nm+' — راجع الأوقات',1)}
+    if(typeof LVT!=='undefined'&&LVT[r.st]&&typeof leaveCheck==='function'){const w=leaveCheck(e,ds,r.st);if(w.length&&!confirm('تنبيه '+nm+':\n- '+w.join('\n- ')+'\n\nتسجّل الإجازة رغم كده؟'))return}
+    upd.push([ds,r]);
+  }
+  const msg=await woCheck(id,upd.map(([ds,r])=>[ds,r.st]));if(msg)return toast(msg,1);
+  const ok=await mutM(c=>{upd.forEach(([ds,r])=>{
+    const sh=(CFG.prof[id]||{}).shift||CFG.shifts[0].id,rec={st:r.st};
+    if(r.sh!==sh)rec.sh=r.sh;if(r.reason)rec.reason=r.reason;
+    if(r.st==='p'){if(!r.in&&!r.out&&!r.reason&&!(isOpen(ALL.find(x=>String(x.id)===String(MON_E)))||shiftById(r.sh).flex)){c.att[id]&&delete c.att[id][ds];return}rec.in=r.in;rec.out=r.out}
+    if(r.st==='ac')rec.amt=r.amt;
+    (c.att[id]=c.att[id]||{})[ds]=rec});
+    if(c.att[id]&&!Object.keys(c.att[id]).length)delete c.att[id]});
+  if(ok){MDIRTY=false;toast('تم حفظ أيام '+e.nameAr);drawMon()}
+}
+
+/* ================= الحركات المالية ================= */
+function rTx(){if(!PENC||!REWC){loadRegs().then(()=>rTx());return}
+  const first=MONTH+'-01',dim=new Date(+MONTH.slice(0,4),+MONTH.slice(5,7),0).getDate(),dv=todayStr().slice(0,7)===MONTH?todayStr():first;
+  let h=`<div class="card noprint"><h3>إضافة حركة</h3><div class="row">
+   <div class="f" style="min-width:270px;position:relative"><label>الموظف</label><input type="search" id="tx_q" placeholder="ابحث باسم الموظف أو رقمه…" autocomplete="off"><input type="hidden" id="tx_e" value=""><div id="tx_dd" class="txdd" hidden></div></div>
+   <div class="f"><label>النوع</label><select id="tx_t">${Object.entries(TX).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+   <div class="f" id="tx_vw" style="min-width:260px" hidden><label id="tx_vl">المخالفة</label><select id="tx_v">${penOpts()}</select><select id="tx_w" hidden>${rewOpts()}</select></div>
+   <div class="f"><label id="tx_al">المبلغ</label><input type="number" id="tx_a" min="0" step="0.01"></div>
+   <div class="f"><label>التاريخ</label><input type="date" id="tx_d" value="${dv}" min="${first}" max="${MONTH}-${pad(dim)}"></div>
+   <div class="f" style="flex:1;min-width:200px"><label id="tx_rl">السبب</label><input type="text" id="tx_r"></div>
+   <button class="btn p" data-a="addTx" ${lock()}><i class="fas fa-plus"></i> إضافة</button></div>
+   <div id="tx_hint" class="mut" style="margin-top:8px;font-size:.85rem"></div>
+   </div>`;
+  const list=[...M.tx].sort((a,b)=>a.date<b.date?1:-1);
+  h+='<div class="sc"><table><thead><tr><th>التاريخ</th><th>الموظف</th><th>النوع</th><th>القيمة</th><th>المبلغ</th><th>السبب</th><th class="noprint"></th></tr></thead><tbody>';
+  h+=list.map(t=>{const e=ALL.find(x=>String(x.id)===String(t.emp));let amt=t.amt,val='—';
+    if(t.type==='otd'||t.type==='otn'){const c=EMPS.find(x=>String(x.id)===String(t.emp));const k=c?calc(c,{att:{},tx:[t]},MONTH):null;val=t.hours+' ساعة';amt=k?k.ot:0}
+    const plus=['bon','otd','otn'].includes(t.type);
+    return `<tr><td class="num">${esc(fd(t.date))}</td><td>${esc(e?e.nameAr:t.emp)}</td><td>${TX[t.type]}</td><td>${val}</td><td class="num ${plus?'pos':'neg'}">${plus?'+':'−'}${n2(amt)}</td><td>${esc(t.reason||'')}</td><td class="noprint" style="white-space:nowrap"><button class="btn" style="padding:6px 10px;color:#25D366" title="إرسال إشعار بواسطة ريكو على واتساب" data-a="wTx" data-i="${esc(t.id)}"><i class="fa-brands fa-whatsapp"></i></button> <button class="btn d" data-a="delTx" data-i="${esc(t.id)}" ${lock()}><i class="fas fa-trash"></i></button></td></tr>`}).join('')||'<tr><td colspan="7" class="mut" style="text-align:center;padding:24px">لا توجد حركات في هذا الشهر</td></tr>';
+  $('p_tx').innerHTML=h+'</tbody></table></div>';
+  txType();
+}
+const PEN_DEF=[{"g":"الحضور والانصراف","rows":[{"t":"التأخير عن بداية الوردية حتى 15 دقيقة (فترة سماح)","v":0,"u":"d"},{"t":"التأخير أكثر من 15 دقيقة وحتى 30 دقيقة","v":0.25,"u":"d"},{"t":"التأخير أكثر من 30 دقيقة وحتى ساعة","v":0.5,"u":"d"},{"t":"التأخير أكثر من ساعة (مع توجيه إنذار)","v":0.5,"u":"d"}]},{"g":"السلوك والانضباط","rows":[{"t":"التدخين بجميع أنواعه (سجائر / فيب / دخان) في المناطق غير المصرح بها — بحد أقصى، مع تسجيل مخالفة في الملف (3 مخالفات كحد أقصى طوال مدة العمل ثم إنهاء الخدمة قانونياً)","v":2,"u":"d"},{"t":"الخروج من مقر العمل بغير إذن كتابي موقع ومختوم من الموارد البشرية (ولو بإذن المدير المباشر)","v":"","u":"t"},{"t":"التواصل بين الموظف ومديره عبر الأرقام الشخصية دون إثبات قرابة","v":"","u":"t"},{"t":"ترك مكان العمل في غير وقت البريك","v":0.5,"u":"d"},{"t":"النزول من المكان دون إخبار","v":0.25,"u":"d"}]},{"g":"فريق التشغيل — المتابعة","rows":[{"t":"عدم الرد على جروبات التشغيل","v":0.25,"u":"d"},{"t":"غلق التشغيل","v":0.5,"u":"d"}]},{"g":"قسم التسويق","rows":[{"t":"أي معلومة خاطئة قيلت في مكالمة مع مندوب","v":0.25,"u":"d"},{"t":"عدم الرد على الرسائل في وقتها","v":0.25,"u":"d"},{"t":"حضور مندوب في زون غير التي يريدها أو توجيهه لزون أخرى أقرب إليه","v":0.25,"u":"d"}]},{"g":"الفورمات والبيانات والشيتات","rows":[{"t":"أي خطأ في الفورم","v":0.25,"u":"d"},{"t":"اسم خاطئ أو رقم قومي مكتوب خطأ","v":0.25,"u":"d"},{"t":"عدم تسجيل الإفادة في الشيت","v":0.25,"u":"d"}]},{"g":"متابعة الصباح والتشغيل","rows":[{"t":"أي إفادة خاطئة في «الان اصين»","v":0.25,"u":"d"},{"t":"عدم مدّ الأرض بينما ظهرت «سهيله» ممدودة","v":0.25,"u":"d"},{"t":"خصومات تشغيل أخرى (حددها)","v":"","u":"t"}]},{"g":"المديرون المباشرون والرؤساء","rows":[{"t":"تغاضي المدير المباشر عن مخالفة أو تجاهلها أو سماحه باستثناء — خصم مباشر وتحقيق والعزل من المنصب","v":"","u":"t"},{"t":"تجاوز أي موظف أو مدير أو من الموارد البشرية لحدوده الوظيفية","v":"","u":"t"}]},{"g":"الأداء","rows":[{"t":"عدم تحقيق الحد الأدنى من التارجت بعد خطة تحسين الأداء (PIP) — أجر التقصير في العمل","v":"","u":"p"}]}];const REW_DEF=[{"n":"مكافأة المُعيِّن المتميز","t":"الأعلى في القسم تحقيقاً لعدد التعيينات خلال الشهر","v":""},{"n":"مكافأة المدير المباشر المثالي","t":"المدير المباشر الأفضل أداءً والتزاماً لمدة 4 أسابيع متتالية","v":""},{"n":"مكافأة الموظف القدوة","t":"أفضل موظف خلقاً وسلوكاً","v":""},{"n":"مكافأة الانضباط الذهبي","t":"الالتزام الكامل بالحضور والانصراف دون خصم أو إنذار خلال الشهر","v":""},{"n":"مكافأة الدقة والإتقان","t":"أقل نسبة أخطاء في الفورمات والبيانات والمتابعة","v":""},{"n":"مكافأة تحقيق التارجت","t":"تجاوز التارجت الشهري المحدد","v":""}];
+/* ===== ربط لائحتي الجزاءات والمكافآت بالحركات المالية ===== */
+let PENC=null,REWC=null;
+async function loadRegs(){
+  try{const p=await DB.get('penCfg',null);PENC=p&&Array.isArray(p.rows)&&p.rows.length?p.rows:PEN_DEF}catch(_){PENC=PEN_DEF}
+  try{const r=await DB.get('rewCfg',null);REWC=r&&Array.isArray(r.rows)&&r.rows.length?r.rows:REW_DEF}catch(_){REWC=REW_DEF}
+}
+const UNL={d:'يوم',p:'% من الأجر',c:'جنيه',t:'يدوي'};
+function penOpts(){let h='<option value="">— اختر المخالفة —</option>';(PENC||PEN_DEF).forEach((g,gi)=>{h+='<optgroup label="'+esc(g.g)+'">'+(g.rows||[]).map((r,ri)=>{const v=r.v===''||r.v==null?'':(r.u==='t'?'':' — '+(+r.v)+' '+(UNL[r.u]||''));return '<option value="'+gi+'.'+ri+'">'+esc(r.t.length>70?r.t.slice(0,70)+'…':r.t)+(r.u==='t'?' — يدوي':v)+'</option>'}).join('')+'</optgroup>'});return h}
+function rewOpts(){let h='<option value="">— اختر المكافأة —</option>';(REWC||REW_DEF).forEach((r,i)=>{h+='<option value="'+i+'">'+esc(r.n)+(r.v!==''&&r.v!=null?' — '+(+r.v)+' جنيه':' — يدوي')+'</option>'});return h}
+function txEmpCalc(){const id=$('tx_e').value;const e=EMPS.find(x=>String(x.id)===String(id));return e?{e,k:calc(e,M,MONTH)}:null}
+function txPreset(){
+  const t=$('tx_t').value,hint=$('tx_hint');let amt=null,rs='',note='';
+  if(t==='ded'){
+    const s=$('tx_v').value;if(!s){hint.textContent='';return}
+    const [gi,ri]=s.split('.').map(Number);const r=((PENC||PEN_DEF)[gi]||{rows:[]}).rows[ri];if(!r)return;
+    rs=r.t;const ec=txEmpCalc();
+    if(r.u==='t'||r.v===''||r.v==null){note='قيمة هذا البند تحددها الإدارة — اكتب المبلغ يدوياً.'}
+    else if(r.u==='c')amt=+r.v;
+    else if(!ec){note='اختر الموظف أولاً لحساب القيمة.'}
+    else if(r.u==='d')amt=r2((+r.v)*ec.k.daily);
+    else if(r.u==='p')amt=r2((+r.v)/100*ec.k.base);
+    if(amt===0)note='هذا البند بدون خصم (فترة سماح).';
+    if(amt!=null&&r.u==='d'&&ec)note=(+r.v)+' يوم × أجر اليوم '+n2(ec.k.daily)+' = '+n2(amt)+' ج';
+    if(amt!=null&&r.u==='p'&&ec)note=(+r.v)+'% × أجر الشهر '+n2(ec.k.base)+' = '+n2(amt)+' ج';
+    if(amt>0&&ec&&ec.k.daily>0){const cap=r2(5*ec.k.daily),cur=r2(ec.k.lateAmt+ec.k.earlyAmt+ec.k.viol);if(cur+amt>cap)note+=' ⚠ مع هذا الخصم يتخطى مجموع جزاءات الشهر حد 5 أيام ('+n2(cap)+' ج) — الزيادة لن تُخصم وتُحال الحالة للتحقيق.'}
+  }else if(t==='bon'){
+    const s=$('tx_w').value;if(!s){hint.textContent='';return}
+    const r=(REWC||REW_DEF)[+s];if(!r)return;rs=r.n;
+    if(r.v===''||r.v==null||isNaN(+r.v))note='قيمة هذه المكافأة تُحدد شهرياً — اكتب المبلغ يدوياً.';else amt=+r.v;
+  }else return;
+  if(amt!=null)$('tx_a').value=amt;else if(amt==null)$('tx_a').value='';
+  $('tx_r').value=rs;hint.textContent=note;
+}
+function txType(){const t=$('tx_t').value,ot=t[0]==='o';
+  const vw=$('tx_vw');vw.hidden=!(t==='ded'||t==='bon');$('tx_v').hidden=t!=='ded';$('tx_w').hidden=t!=='bon';$('tx_vl').textContent=t==='bon'?'المكافأة':'المخالفة';
+  if($('tx_hint'))$('tx_hint').textContent='';if($('tx_v'))$('tx_v').value='';if($('tx_w'))$('tx_w').value='';
+  $('tx_al').textContent=ot?'عدد الساعات':'المبلغ';$('tx_rl').textContent=t==='ded'||t==='bon'?'السبب (مطلوب)':'السبب / ملاحظة'}
+async function addTx(){
+  const t=$('tx_t').value,v=+$('tx_a').value,rs=$('tx_r').value.trim(),emp=$('tx_e').value,date=$('tx_d').value;
+  if(!emp)return toast('اختر الموظف',1);if(!(v>0))return toast('أدخل قيمة أكبر من صفر',1);
+  if((t==='ded'||t==='bon')&&!rs)return toast('اكتب السبب',1);
+  if(!date||date.slice(0,7)!==MONTH)return toast('التاريخ يجب أن يكون داخل شهر '+mLabel(MONTH),1);
+  if(t[0]==='o'&&v>16)return toast('عدد ساعات الإضافي غير منطقي (أكثر من 16)',1);
+  const rec={id:Date.now()+'_'+Math.random().toString(36).slice(2,6),emp,type:t,date,reason:rs};
+  if(t==='ded'&&$('tx_v').value)rec.item=$('tx_v').value;if(t==='bon'&&$('tx_w').value)rec.item=$('tx_w').value;
+  if(t[0]==='o')rec.hours=v;else rec.amt=v;
+  if(await mutM(c=>c.tx.push(rec))){toast('تمت الإضافة');rTx()}
+}
+
+/* ================= مرتبات الشهر ================= */
+const rowFor=e=>closedRow(e)||calc(e,M,MONTH);
+function rowsOf(){return EMPS.map(rowFor)}
+function rowsAll(){return EMPS_ALL.map(rowFor)}
+const SUMK=['gross','base','absAmt','lateAmt','earlyAmt','viol','adv','ot','bon','net','insCo','insEmp','cost'];
+const sumRows=rows=>{const o={n:rows.length};SUMK.forEach(k=>o[k]=r2(rows.reduce((t,r)=>t+(+r[k]||0),0)));return o};
+function exportSum(){
+  const rows=rowsOf();if(!rows.length)return toast('لا توجد بيانات للتصدير',1);
+  const out=[['الموظف','الجهة','الثابت','المستحق','غياب','تأخير','انصراف مبكر','مخالفات','سلف','إضافي','مكافآت','الصافي','تأمين الشركة','تأمين الموظف','تكلفة الشركة','رصيد الإجازات (يوم)','تكلفة رصيد الإجازات']];
+  rows.forEach(r=>out.push([r.name,r.company||'',r.gross,r.base,r.absAmt,r.lateAmt,r.earlyAmt,r.viol,r.adv,r.ot,r.bon,r.net,r.insCo,r.insEmp,r.cost,r.lvBal==null?'':r.lvBal,r.lvCost||0]));
+  const t=sumRows(rows);out.push(['الإجمالي ('+rows.length+')','',t.gross,t.base,t.absAmt,t.lateAmt,t.earlyAmt,t.viol,t.adv,t.ot,t.bon,t.net,t.insCo,t.insEmp,t.cost]);
+  csvDl('مرتبات-'+MONTH+'-'+scopeLabel().replace(/[\s—]+/g,'_')+'.csv',out);
+}
+function rRep(){
+  const rows=rowsAll();
+  if(!rows.length){$('p_rep').innerHTML='<div class="banner w">لا يوجد موظفون في هذا الشهر.</div>';return}
+  const G=[['apache','موظفو أباتشي (المقر)'],['three','موظفو الشركات الثلاث'],['other','جهة غير محددة']];
+  const pick=(g,c)=>rows.filter(r=>(g?coGrp(String(r.company||''))===g:true)&&(c?String(r.company||'')===c:true));
+  const line=(lbl,list,cls,btn)=>{const t=sumRows(list);return `<tr class="${cls||''}"><td>${lbl}</td><td class="num">${t.n}</td><td class="num">${n2(t.gross)}</td><td class="num neg">${n2(r2(t.absAmt+t.lateAmt+t.earlyAmt+t.viol))}</td><td class="num">${n2(t.adv)}</td><td class="num"><b>${n2(t.net)}</b></td><td class="num">${n2(t.insCo)}</td><td class="num">${n2(t.insEmp)}</td><td class="num"><b>${n2(t.cost)}</b></td><td class="noprint">${btn||''}</td></tr>`};
+  const qb=c=>`<button class="btn" style="padding:4px 10px" data-a="scope" data-c="${esc(c)}">عرض</button>`;
+  const head='<thead><tr><th>البند</th><th>عدد</th><th>الإجمالي الثابت</th><th>الاستقطاعات</th><th>السلف</th><th>صافي المرتبات</th><th>تأمين الشركة</th><th>تأمين الموظف</th><th>إجمالي ما تدفعه الشركة</th><th class="noprint"></th></tr></thead>';
+  let h='<div class="sc"><table>'+head+'<tbody>';
+  G.forEach(([g,gl])=>{const l=pick(g);if(!l.length)return;h+=line(gl,l,'',qb(g));
+    if(g==='three')THREE.forEach(c=>{const x=pick('three',c);if(x.length)h+=line('&nbsp;&nbsp;— '+c,x,'',qb(c))})});
+  h+=line('الإجمالي',rows,'tot',qb('all'));
+  h+='</tbody></table></div>';
+  const ta=sumRows(rows);
+  h+=`<div class="kpis" style="margin-top:14px"><div class="kpi"><span>عدد الموظفين</span><b class="num">${ta.n}</b></div><div class="kpi"><span>صافي المرتبات</span><b class="num">${n2(ta.net)} ج.م</b></div><div class="kpi"><span>إجمالي التأمينات (شركة + موظف)</span><b class="num">${n2(r2(ta.insCo+ta.insEmp))} ج.م</b></div><div class="kpi"><span>إجمالي ما تدفعه الشركة</span><b class="num pos">${n2(ta.cost)} ج.م</b></div></div>
+  <div class="row noprint" style="margin-top:12px"><button class="btn" data-a="print"><i class="fas fa-print"></i> طباعة التقرير</button>
+  <button class="btn" data-a="scope" data-c="apache">أباتشي فقط</button><button class="btn" data-a="scope" data-c="three">الشركات الثلاث فقط</button></div>
+  `;
+  $('p_rep').innerHTML=h;
+}
+function rSum(){
+  const rows=rowsOf();const S=k=>r2(rows.reduce((t,r)=>t+r[k],0));
+  const kp=[['صافي المرتبات المستحقة',S('net')],['إجمالي الاستقطاعات (غياب + تأخير + مبكر + مخالفات)',r2(S('absAmt')+S('lateAmt')+S('earlyAmt')+S('viol'))],['السلف',S('adv')],['تأمين الشركة',S('insCo')],['تأمين الموظفين (على الشركة)',S('insEmp')],['إجمالي تكلفة الشركة',S('cost')]];
+  let h=`<div class="kpis">${kp.map(k=>`<div class="kpi"><span>${k[0]}</span><b class="num">${n2(k[1])} ج.م</b></div>`).join('')}</div>
+   <div class="row noprint" style="margin-bottom:14px">${M.closed?`<button class="btn d" data-a="reopen"><i class="fas fa-lock-open"></i> إعادة فتح الشهر</button><button class="btn" style="color:#25D366;border-color:#25D366" data-a="waAll"><i class="fa-brands fa-whatsapp"></i> إرسال تفاصيل المرتب لكل الموظفين (واحد واحد)</button><button class="btn" style="color:#25D366;border-color:#25D366" data-a="wcAll"><i class="fa-brands fa-whatsapp"></i> إرسال رسالة إقفال الشهر (يوم بيوم) لكل الموظفين</button><span class="mut" style="font-size:.78rem">أُغلق في ${esc(fdt(M.closed.at))}</span>`:`<button class="btn p" data-a="close"><i class="fas fa-lock"></i> اعتماد وإغلاق الشهر</button>`}
+   <button class="btn" data-a="print"><i class="fas fa-print"></i> طباعة</button><button class="btn" data-a="exp"><i class="fas fa-file-csv"></i> تصدير CSV</button></div>`;
+  if(!rows.length)h+='<div class="banner w">لا يوجد موظفون في هذا النطاق.</div>';
+  h+='<div id="waBox"></div>';
+  const wn=rows.filter(r=>r.missing||r.noOut||r.net<0||!r.gross);
+  if(!M.closed&&wn.length)h+=`<div class="banner w">⚠ ${wn.length} موظف عليهم تنبيهات (أيام بلا تسجيل حضور، انصراف ناقص، راتب صفر، أو صافي سالب). الأيام غير المسجلة تُحتسب بدون خصم. راجع عمود التنبيهات قبل الإغلاق.</div>`;
+  h+=`<div class="sc"><table><thead><tr><th>الموظف</th><th>الثابت</th><th>قيمة اليوم</th><th>غياب</th><th>تأخير</th><th>انصراف مبكر</th><th>مخالفات</th><th>سلف</th><th>إضافي</th><th>مكافآت</th><th>صافي المرتب</th><th>تأمين الشركة</th><th>تأمين الموظف</th><th>تكلفة الشركة</th><th>رصيد الإجازات</th><th>تنبيهات</th>${M.closed?'<th>واتساب</th>':''}</tr></thead><tbody>`;
+  h+=rows.map(r=>{const w=[];if(r.missing)w.push(r.missing+' يوم بلا تسجيل');if(r.noOut)w.push(r.noOut+' حضور/انصراف ناقص');if(r.net<0)w.push('الصافي سالب');if(!r.gross)w.push('لا يوجد راتب');
+    return `<tr><td><span class="link" data-a="openRec" data-id="${esc(r.id)}">${esc(r.name)}</span><br>${tagR(r)}${r.ref5?'<br><span class="neg" style="font-weight:800">⛔ بلغ حد الجزاءات (5 أيام) — إحالة للتحقيق وطلب فصل</span>':''}</td><td class="num">${n2(r.gross)}${r.base<r.gross?`<br><small class="warn">مستحق ${n2(r.base)}</small>`:''}</td><td class="num">${n2(r.daily)}</td>
+    <td class="num neg">${r.absAmt?'−'+n2(r.absAmt)+`<br><small>${r.absN} يوم</small>`:'—'}</td><td class="num neg">${r.lateAmt?'−'+n2(r.lateAmt)+`<br><small>${r.lateMin} د</small>`:'—'}</td><td class="num neg">${r.earlyAmt?'−'+n2(r.earlyAmt)+`<br><small>${r.earlyMin} د</small>`:'—'}</td>
+    <td class="num neg">${r.viol?'−'+n2(r.viol):'—'}</td><td class="num neg">${r.adv?'−'+n2(r.adv):'—'}</td><td class="num pos">${r.ot?'+'+n2(r.ot)+`<br><small>${r.otH} س</small>`:'—'}</td><td class="num pos">${r.bon?'+'+n2(r.bon):'—'}</td>
+    <td class="num ${r.net<0?'neg':''}"><b>${n2(r.net)}</b></td><td class="num">${n2(r.insCo)}</td><td class="num">${n2(r.insEmp)}</td><td class="num">${n2(r.cost)}</td><td class="num">${r.lvBal==null?'—':r.lvBal+' يوم'}${r.lvCost?`<br><small class="mut">${n2(r.lvCost)} ج.م</small>`:''}</td><td class="warn">${w.join('<br>')}</td>${M.closed?`<td><button class="btn" style="padding:6px 10px;color:#25D366" data-a="wa" data-id="${esc(r.id)}" title="إرسال التفاصيل على واتساب"><i class="fa-brands fa-whatsapp"></i></button> <button class="btn" style="padding:6px 10px;color:#25D366" data-a="wcl" data-id="${esc(r.id)}" title="رسالة إقفال الشهر: كل يوم بيومه + الخصومات وأسبابها"><i class="fas fa-lock"></i></button></td>`:''}</tr>`}).join('')||'<tr><td colspan="17" class="mut" style="text-align:center;padding:24px">لا يوجد موظفون</td></tr>';
+  h+=`</tbody><tfoot><tr><td>الإجمالي</td><td class="num">${n2(S('gross'))}</td><td></td><td class="num">${n2(S('absAmt'))}</td><td class="num">${n2(S('lateAmt'))}</td><td class="num">${n2(S('earlyAmt'))}</td><td class="num">${n2(S('viol'))}</td><td class="num">${n2(S('adv'))}</td><td class="num">${n2(S('ot'))}</td><td class="num">${n2(S('bon'))}</td><td class="num">${n2(S('net'))}</td><td class="num">${n2(S('insCo'))}</td><td class="num">${n2(S('insEmp'))}</td><td class="num">${n2(S('cost'))}</td><td></td><td></td>${M.closed?'<td></td>':''}</tr></tfoot></table></div>`;
+  $('p_sum').innerHTML=h;
+}
+async function closeMonth(){
+  const rows=rowsAll(),bad=rows.filter(r=>r.missing||r.noOut).length;
+  if(!confirm(`اعتماد وإغلاق ${mLabel(MONTH)}؟\nسيتم حفظ نسخة ثابتة من مرتبات ${rows.length} موظف (كل الجهات: أباتشي والشركات) في سجلاتهم.`+(bad?`\n\nتنبيه: ${bad} موظف لديهم أيام بلا تسجيل أو بيانات ناقصة.`:'')))return;
+  try{const cur=(await DB.get('pay_'+MONTH,null))||{att:{},tx:[],closed:null};const map={};
+    const first=MONTH+'-01',last=MONTH+'-31';
+    ALL.filter(e=>inMo(e,first.slice(0,7))&&PayCore.isIns(e)).forEach(e=>{map[e.id]=calc(e,cur,MONTH)});
+    cur.closed={at:new Date().toISOString(),by:(window.ME&&(ME.name||ME.username))||'',rows:map};await DB.set('pay_'+MONTH,cur);
+    const ix=await DB.get('payMonths',[]);if(!ix.includes(MONTH)){ix.push(MONTH);ix.sort();await DB.set('payMonths',ix)}
+    toast('تم إغلاق الشهر');await loadMonth();rSum()}catch(e){toast('تعذر الإغلاق: '+e.message,1)}
+}
+async function reopenMonth(){
+  if(!confirm('إعادة فتح الشهر للتعديل؟ ستُحذف النسخة المعتمدة وتُعاد من جديد عند الإغلاق.'))return;
+  try{const cur=await DB.get('pay_'+MONTH,null);if(cur){cur.closed=null;await DB.set('pay_'+MONTH,cur)}await loadMonth();rSum()}catch(e){toast(e.message,1)}
+}
+
+/* ================= الأجور والتأمين ================= */
+function rWages(){
+  let h=`
+  <div class="sc"><table><thead><tr><th>الموظف</th><th>إجمالي الراتب</th><th>الشيفت</th><th>أجر الاشتراك</th>${CFG.allow.map(a=>`<th>${esc(a.n)}</th>`).join('')}<th>إجمالي البدلات</th><th>تأمين الشركة ${CFG.insCo}%</th><th>تأمين الموظف ${CFG.insEmp}%</th><th>إجمالي التأمين</th></tr></thead><tbody>`;
+  let T={g:0,w:0,a:0,c:0,e:0};
+  h+=EMPS.map(e=>{const g=gInfo(e,MONTH),I=PayCore.split(g.gross,true,CFG);T.g+=g.gross;T.w+=I.basic;T.a+=I.allow;T.c+=I.co;T.e+=I.emp;
+    return `<tr data-e="${esc(e.id)}"><td><b>${esc(e.nameAr)}</b></td><td><input type="number" class="gr" min="0" step="0.01" value="${g.gross||''}"></td>
+    <td><select class="shp">${shOpts(g.p.shift)}</select></td>
+    <td class="num">${n2(I.basic)}</td>${CFG.allow.map((a,i)=>`<td class="num">${n2(I.parts[i]?I.parts[i].v:0)}</td>`).join('')}<td class="num">${n2(I.allow)}</td><td class="num">${n2(I.co)}</td><td class="num">${n2(I.emp)}</td><td class="num"><b>${n2(I.co+I.emp)}</b></td></tr>`}).join('');
+  h+=`</tbody><tfoot><tr><td>الإجمالي</td><td class="num">${n2(T.g)}</td><td></td><td class="num">${n2(T.w)}</td>${CFG.allow.map(()=>'<td></td>').join('')}<td class="num">${n2(T.a)}</td><td class="num">${n2(T.c)}</td><td class="num">${n2(T.e)}</td><td class="num">${n2(T.c+T.e)}</td></tr></tfoot></table></div>
+  `;
+  $('p_wages').innerHTML=h;
+}
+async function wageChange(tr){
+  const id=tr.dataset.e,g=tr.querySelector('.gr').value;
+  if(!(+g>0)){toast('أدخل إجمالي الراتب (رقم أكبر من صفر)',1);return rWages()}
+  try{
+    const p=CFG.prof[id]=CFG.prof[id]||{};p.shift=tr.querySelector('.shp').value;
+    const cur=await DB.get('employees',[]),arr=Array.isArray(cur)?cur:[],e=arr.find(x=>String(x.id)===String(id));
+    if(!e)throw new Error('الموظف غير موجود');
+    e.salary=+g;PayCore.apply(e);{const _s=CFG.shifts.find(x=>x.id===p.shift);if(_s)e.schedule=_s.n}e.updatedAt=new Date().toISOString();e.updatedBy=ME.username;
+    if(!(await saveCfg()))return;
+    await DB.set('employees',arr);
+    const fresh=await DB.get('employees',[]);ALL=(Array.isArray(fresh)?fresh:arr).filter(x=>x&&x.id!==undefined&&!isChief(x));
+    await loadMonth();rWages();
+  }catch(x){toast('تعذر الحفظ: '+x.message,1)}
+}
+
+/* ================= سجل الموظف ================= */
+function detHTML(r,mo){
+  const dl=r.days.filter(d=>d.r.st!=='p'||d.x.la||d.x.ea||d.x.noOut||d.x.noIn);
+  let h=`<div class="grid2" style="margin-bottom:14px">${[['الراتب الثابت',r.gross],['أجر الاشتراك',r.insW],['البدلات',r.allowTot],['قيمة اليوم',r.daily],['أجر الساعة',r.hourly]].map(k=>`<div class="kpi"><span>${k[0]}</span><b class="num">${n2(k[1])}</b></div>`).join('')}</div>`;
+  if(r.allow.length)h+=`<p class="mut" style="font-size:.76rem;margin-bottom:10px">توزيع البدلات: ${r.allow.map(a=>esc(a.n)+' '+n2(a.v)).join(' — ')}</p>`;
+  if(r.lvBal!=null)h+=`<p class="mut" style="font-size:.8rem;margin-bottom:10px">🌴 رصيد الإجازات المتبقي بنهاية الشهر: <b>${r.lvBal}</b> يوم${Object.keys(r.lvN||{}).length?' — إجازات الشهر: '+Object.entries(r.lvN).map(([k,v])=>LVT[k]+' '+v).join('، '):''}</p>`;
+  h+='<h3 style="font-size:.85rem;margin:8px 0">الأيام التي عليها أثر</h3><div class="sc"><table><thead><tr><th>اليوم</th><th>الحالة</th><th>دخول</th><th>خروج</th><th>تأخير</th><th>مبكر</th><th>الخصم</th><th>السبب</th><th class="noprint">إشعار</th></tr></thead><tbody>';
+  h+=dl.map(d=>`<tr><td class="num">${fd(d.ds)}</td><td>${ST[d.r.st]}</td><td class="num">${esc(d.r.in||'—')}</td><td class="num">${esc(d.r.out||'—')}</td><td>${d.x.late?d.x.late+' د':'—'}</td><td>${d.x.early?d.x.early+' د':'—'}</td><td class="num neg">${d.x.ded?n2(d.x.ded):'—'}</td><td>${esc(d.r.reason||'')}${d.x.noOut?' ⚠ بلا انصراف':''}${d.x.noIn?' ⚠ بلا حضور':''}</td><td class="noprint">${d.x.ded>0?`<button class="btn" style="padding:6px 10px;color:#25D366" title="إرسال إشعار بواسطة ريكو على واتساب" data-a="wDay" data-e="${esc(RECSEL)}" data-d="${d.ds}"><i class="fa-brands fa-whatsapp"></i></button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="mut" style="text-align:center;padding:16px">لا توجد أيام عليها أثر</td></tr>';
+  h+='</tbody></table></div><h3 style="font-size:.85rem;margin:14px 0 8px">الحركات المالية</h3><div class="sc"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>القيمة</th><th>السبب</th><th class="noprint">إشعار</th></tr></thead><tbody>';
+  h+=r.txs.map(t=>`<tr><td class="num">${esc(fd(t.date))}</td><td>${TX[t.type]}</td><td class="num">${t.hours?t.hours+' ساعة = '+n2(t.amt):n2(t.amt)}</td><td>${esc(t.reason||'')}</td><td class="noprint"><button class="btn" style="padding:6px 10px;color:#25D366" title="إرسال إشعار بواسطة ريكو على واتساب" data-a="wTx" data-i="${esc(t.id)}" data-mo="${mo}"><i class="fa-brands fa-whatsapp"></i></button></td></tr>`).join('')||'<tr><td colspan="5" class="mut" style="text-align:center;padding:16px">لا توجد حركات</td></tr>';
+  return h+'</tbody></table></div>';
+}
+async function rRec(){
+  const POOL=ALL.filter(inScope);
+  const sel=(POOL.some(x=>String(x.id)===String(RECSEL))?RECSEL:(POOL[0]&&String(POOL[0].id)))||'';RECSEL=sel;
+  const sorted=[...POOL].sort((a,b)=>String(a.nameAr).localeCompare(String(b.nameAr),'ar'));
+  let h=`<div class="card noprint"><div class="row"><div class="f" style="min-width:260px"><label>الموظف</label><select id="recE">${empOpts(sel,sorted)}</select></div></div></div><div id="recBody"><p class="mut">جارِ التحميل…</p></div>`;
+  $('p_rec').innerHTML=h;const e=ALL.find(x=>String(x.id)===String(sel));if(!e)return $('recBody').innerHTML='<div class="banner w">لا يوجد موظفون في هذا النطاق.</div>';
+  try{
+    const ix=(await DB.get('payMonths',[])).filter(mo=>mo>=START());const items=[];
+    for(const mo of ix){const Md=await DB.get('pay_'+mo,null);if(!Md)continue;
+      const first=mo+'-01',last=mo+'-31';let r=null,closed=!!Md.closed;
+      if(closed)r=Md.closed.rows[e.id]||null;else if(inMo(e,first.slice(0,7)))r=calc(e,Md,mo);
+      if(r)items.push({mo,r,closed})}
+    if(!items.length)return $('recBody').innerHTML='<div class="banner w">لا توجد بيانات مرتب مسجلة لهذا الموظف بعد.</div>';
+    const years=[...new Set(items.map(i=>i.mo.slice(0,4)))].sort().reverse();
+    let tot={};['gross','base','absAmt','lateAmt','earlyAmt','viol','adv','ot','bon','net','insCo','insEmp'].forEach(k=>tot[k]=r2(items.reduce((t,i)=>t+i.r[k],0)));
+    RECITEMS=items;const cur=RECMO&&items.find(i=>i.mo===RECMO);
+    let b=hrnToolbar(e,items)+`<div class="card"><h3>${esc(e.nameAr)} — ${esc(e.title||'')}</h3><p class="mut" style="font-size:.76rem;margin-bottom:12px">تعيين: ${esc(fd(e.hireDate)||'—')}${e.status==='منتهية خدمته'&&e.endDate?' — انتهاء الخدمة: '+esc(fd(e.endDate)):(e.status==='موقوف'&&e.suspendDate?' — موقوف من: '+esc(fd(e.suspendDate)):'')} — إجمالي ما استلمه على مدار ${items.length} شهر:</p>
+      <div class="kpis"><div class="kpi"><span>إجمالي الصافي المستلم</span><b class="num pos">${n2(tot.net)}</b></div><div class="kpi"><span>إجمالي الاستقطاعات</span><b class="num neg">${n2(tot.absAmt+tot.lateAmt+tot.earlyAmt+tot.viol)}</b></div><div class="kpi"><span>إجمالي السلف</span><b class="num">${n2(tot.adv)}</b></div><div class="kpi"><span>إجمالي الإضافي والمكافآت</span><b class="num">${n2(tot.ot+tot.bon)}</b></div><div class="kpi"><span>تأمين دفعته الشركة (الاثنان)</span><b class="num">${n2(tot.insCo+tot.insEmp)}</b></div>${lvKpi(e)}</div>
+      <button class="btn noprint" data-a="print"><i class="fas fa-print"></i> طباعة السجل</button></div>
+      <div class="sc"><table><thead><tr><th>الشهر</th><th>الحالة</th><th>المستحق</th><th>غياب</th><th>تأخير</th><th>مبكر</th><th>مخالفات</th><th>سلف</th><th>إضافي</th><th>مكافآت</th><th>الصافي</th></tr></thead><tbody>`;
+    b+=years.map(y=>{const g=items.filter(i=>i.mo.startsWith(y));const s=k=>r2(g.reduce((t,i)=>t+i.r[k],0));
+      return g.map(i=>`<tr><td><span class="link" data-a="recMo" data-mo="${i.mo}">${mLabel(i.mo)}</span></td><td>${i.closed?'معتمد':'<span class="warn">مفتوح</span>'}</td><td class="num">${n2(i.r.base)}</td><td class="num neg">${n2(i.r.absAmt)}</td><td class="num neg">${n2(i.r.lateAmt)}</td><td class="num neg">${n2(i.r.earlyAmt)}</td><td class="num neg">${n2(i.r.viol)}</td><td class="num neg">${n2(i.r.adv)}</td><td class="num pos">${n2(i.r.ot)}</td><td class="num pos">${n2(i.r.bon)}</td><td class="num"><b>${n2(i.r.net)}</b></td></tr>`).join('')+
+      `<tr style="background:#0a0a0a"><td colspan="2"><b>إجمالي ${y}</b></td><td class="num">${n2(s('base'))}</td><td class="num">${n2(s('absAmt'))}</td><td class="num">${n2(s('lateAmt'))}</td><td class="num">${n2(s('earlyAmt'))}</td><td class="num">${n2(s('viol'))}</td><td class="num">${n2(s('adv'))}</td><td class="num">${n2(s('ot'))}</td><td class="num">${n2(s('bon'))}</td><td class="num"><b>${n2(s('net'))}</b></td></tr>`}).join('');
+    b+='</tbody></table></div>';
+    if(cur)b+=`<div class="card" style="margin-top:16px"><h3>تفاصيل ${mLabel(cur.mo)}</h3>${cur.closed?`<button class="btn noprint" style="color:#25D366;border-color:#25D366;margin-bottom:12px" data-a="waRec" data-mo="${cur.mo}"><i class="fa-brands fa-whatsapp"></i> إرسال تفاصيل هذا الشهر لواتساب الموظف</button>`:''}${detHTML(cur.r,cur.mo)}</div>`;
+    $('recBody').innerHTML=b;
+  }catch(err){$('recBody').innerHTML='<div class="banner e">تعذر تحميل السجل: '+esc(err.message)+'</div>'}
+}
+
+/* ================= إعدادات الحساب ================= */
+const NUMF=[['div','المقسوم عليه لأجر الاشتراك',0.01],['round','التقريب لأعلى (جنيه)',1],['lateT1','سماح التأخير — بدون خصم لحد (دقيقة)',1],['lateT2','خصم ربع يوم لحد (دقيقة)',1],['lateT3','خصم نص يوم لحد (دقيقة) — وبعدها نص يوم + إنذار',1],['graceOut','سماح الانصراف المبكر (دقيقة)',1],['insEmp','نسبة تأمين الموظف %',0.01],['insCo','نسبة تأمين الشركة %',0.01],['insMin','حد أدنى لأجر الاشتراك (0 = بدون)',1],['insMax','حد أقصى لأجر الاشتراك (0 = بدون)',1],['otDay','معامل الإضافي النهاري',0.01],['otNight','معامل الإضافي الليلي',0.01],['daysFix','قسمة اليوم على (0 = أيام الشهر بدون الجمعة)',1]];
+function rSet(){
+  SE={shifts:structuredClone(CFG.shifts),allow:structuredClone(CFG.allow)};drawSet();
+}
+function drawSet(){
+  $('p_set').innerHTML=`<div class="card"><h3>القيم العامة</h3><div class="grid2">${NUMF.map(([k,l,s])=>`<div class="f"><label>${l}</label><input type="number" id="c_${k}" step="${s}" min="0" value="${CFG[k]}"></div>`).join('')}</div></div>
+  <div class="card"><h3>بداية العمل بنظام المرتبات</h3><div class="row"><div class="f"><label>الشهر</label><select id="sm_m">${MN.map((n,i)=>`<option value="${pad(i+1)}"${pad(i+1)===START().slice(5,7)?' selected':''}>${n}</option>`).join('')}</select></div><div class="f"><label>السنة</label><select id="sm_y">${[2026,2027,2028,2029,2030].map(y=>`<option${String(y)===START().slice(0,4)?' selected':''}>${y}</option>`).join('')}</select></div></div></div>
+  <div class="card"><h3>توزيع البدلات (المجموع لازم 100%)</h3><div id="alw">${SE.allow.map((a,i)=>`<div class="row" style="margin-bottom:8px"><div class="f"><input type="text" class="an" value="${esc(a.n)}"></div><div class="f" style="min-width:90px"><input type="number" class="ap" min="0" step="0.01" value="${a.p}"></div><button class="btn d" data-a="rmAl" data-i="${i}">حذف</button></div>`).join('')}</div><button class="btn" data-a="addAl">+ بدل</button></div>
+  <div class="card"><h3>الشيفتات (ساعة الراحة تُخصم من ساعات العمل المدفوعة — الشيفت «المرن» بدون خصم تأخير/انصراف)</h3><div id="shf">${SE.shifts.map((s,i)=>`<div class="row" style="margin-bottom:8px"><div class="f"><label>الاسم</label><input type="text" class="sn" value="${esc(s.n)}"></div><div class="f"><label>البداية</label><input type="time" class="ss" value="${s.start}"></div><div class="f"><label>النهاية</label><input type="time" class="se" value="${s.end}"></div><div class="f" style="min-width:90px"><label>الراحة (ساعة)</label><input type="number" class="sb" min="0" step="0.25" value="${s.brk}"></div><div class="f" style="min-width:70px"><label>مرن (بدون مواعيد)</label><input type="checkbox" class="sf"${s.flex?' checked':''}></div><button class="btn d" data-a="rmSh" data-i="${i}">حذف</button></div>`).join('')}</div><button class="btn" data-a="addSh">+ شيفت</button>
+  </div>
+  <button class="btn p" data-a="saveSet"><i class="fas fa-save"></i> حفظ الإعدادات</button>`;
+}
+function grabSet(){
+  SE.allow=[...document.querySelectorAll('#alw .row')].map(r=>({n:r.querySelector('.an').value.trim(),p:+r.querySelector('.ap').value||0}));
+  SE.shifts=[...document.querySelectorAll('#shf .row')].map((r,i)=>({id:SE.shifts[i].id,n:r.querySelector('.sn').value.trim(),start:r.querySelector('.ss').value,end:r.querySelector('.se').value,brk:+r.querySelector('.sb').value||0,flex:r.querySelector('.sf').checked}));
+}
+async function saveSet(){
+  grabSet();const v={};
+  for(const [k,l] of NUMF){v[k]=+$('c_'+k).value;if(!(v[k]>=0))return toast('قيمة غير صحيحة: '+l,1)}
+  if(!(v.div>=1))return toast('المقسوم عليه يجب أن يكون 1 أو أكثر',1);if(!(v.round>=1))return toast('التقريب يجب أن يكون 1 على الأقل',1);
+  if(!SE.allow.length||SE.allow.some(a=>!a.n))return toast('أضف بدلًا واحدًا على الأقل واكتب أسماءها',1);
+  const sum=r2(SE.allow.reduce((t,a)=>t+a.p,0));if(sum!==100)return toast('مجموع نسب البدلات '+sum+'% ويجب أن يكون 100%',1);
+  if(!SE.shifts.length||SE.shifts.some(s=>!s.n||tm(s.start)==null||tm(s.end)==null||s.start===s.end))return toast('راجع بيانات الشيفتات (الاسم والمواعيد)',1);
+  if(SE.shifts.some(s=>s.brk*60>=shInfo(s).len))return toast('ساعة الراحة أكبر من مدة الشيفت',1);
+  Object.assign(CFG,v,{allow:SE.allow,shifts:SE.shifts,startMonth:$('sm_y').value+'-'+$('sm_m').value});
+  if(await saveCfg()){try{await syncSchedules()}catch(x){console.error(x)}toast('تم حفظ الإعدادات. الأشهر المفتوحة ستُحسب بالقيم الجديدة');if(MONTH<START())MONTH=START();initMonthUI();await loadMonth()}
+}
+
+/* ================= واتساب: رسالة ريكو بتفاصيل المرتب (بعد إغلاق الشهر) ================= */
+const waNum=p=>{let d=String(p||'').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length===10&&d[0]==='1')d='20'+d;return d.length>=11&&d.length<=14?d:''};
+const phoneOf=e=>[e.phone,e.phone2].map(waNum).find(Boolean)||'';
+const isMob=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+const bi=v=>'\u200E'+v+'\u200F';
+const M2=v=>bi(n2(v)+' ج.م');
+const gfx=(t,fem)=>t.replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,f)=>fem?f:m);
+const plu=(n,a,b,c,d)=>n===1?a:n===2?b:n>=3&&n<=10?n+' '+c:n+' '+d;
+const PM=n=>bi(plu(Math.round(n),'دقيقة','دقيقتين','دقايق','دقيقة'));
+const PH=n=>bi(+n===1?'ساعة':+n===2?'ساعتين':(+n>=3&&+n<=10&&Number.isInteger(+n))?n+' ساعات':n+' ساعة');
+const PD=n=>bi(plu(n,'يوم','يومين','أيام','يوم'));
+const hsh=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+function payMsg(r,e,mo){
+  const fem=e.gender==='أنثى',first=String(e.nameAr||r.name||'').trim().split(/\s+/)[0],SEP='💛💛💛💛💛💛',L=[];
+  const sh=shiftById((CFG.prof[e.id]||{}).shift),days=r.days||[],txs=r.txs||[];
+  const clean=!r.absAmt&&!r.lateAmt&&!r.earlyAmt&&!r.viol&&!r.excN;
+  const pick=a=>a[hsh(String(e.id)+mo)%a.length];
+  const mot=clean?['التزامك الكامل الشهر ده مش مجرد حضور وانصراف، ده احترام لنفسك ولفريقك، وإحنا شايفينه وبنقدّره جداً 🏆','مفيش دقيقة تأخير ولا غياب! فخور بيك جداً، و{إنت|إنتي} قدوة لزمايلك ⭐','انضباطك هو رأس مالك الحقيقي، وأباتشي دايماً بتكبّر ناس زيك 💪']
+    :(r.ot>0||r.bon>0)?['مجهودك الزايد اتشاف واتقدّر، وده اللي بيفرّق بين موظف كويس وموظف نجم 🌟','تعبك مش بيضيع عندنا، كل مجهود زيادة بيتحسب وبيتقدّر لصالحك 💛','{إنت|إنتي} بتدّي أكتر مما عليك، وأباتشي بتكبر بناس زيك 🚀']
+    :['كل شهر جديد فرصة جديدة، وأنا واثق إن الشهر الجاي هيبقى أحلى وأقوى 🌱','أي حد بيمرّ بأيام أصعب من غيرها، والمهم إننا بنكمّل ونتحسّن مع بعض 🤝','قسم الـHR جنبك في أي وقت، وإحنا مؤمنين بإمكانياتك الكبيرة 💛'];
+  L.push(`💰🎉 *تفاصيل مرتبك عن شهر ${mLabel(mo)}* 🎉💰`,SEP,
+    `🤖 أنا *ريكو* — الذكاء الاصطناعي بتاع *Apache HR System*، وجاي أبعتلك تفاصيل مرتبك كاملة وبالتفصيل يا {أستاذ|أستاذة} *${first}* 👋✨`,
+    '',pick(mot),'',
+    '👤 *بياناتك*',`🔹 *الرقم الوظيفي:* ${bi(e.id)}`,`🔹 *الوظيفة:* ${e.title||'—'}`,...(e.company?[`🔹 *الشركة:* ${e.company}`]:[]),SEP);
+  L.push('🧾 *أولاً: مرتبك الثابت*',`🔹 *إجمالي مرتبك الشهري الثابت:* ${M2(r.gross)}`,
+    ...([`   ▫️ أجر الاشتراك التأميني: ${M2(r.insW)}`,...(r.allow||[]).map(a=>`   ▫️ ${a.n}: ${M2(a.v)}`)]));
+  if(r.wd)L.push(`🔹 *أيام الشهر:* ${PD(r.wd)} (والإجازة الأسبوعية مدفوعة)`);
+  L.push(`🔹 *قيمة يوم العمل:* ${M2(r.daily)}`,`🔹 *أجر الساعة:* ${M2(r.hourly)}`);
+  if(r.base<r.gross)L.push(`🔹 *المستحق عن أيام عملك الفعلية:* ${M2(r.base)}${r.empDays?' ('+plu(r.empDays,'يوم','يومين','أيام','يوم')+')':''}`);
+  L.push('',SEP,'🔻 *ثانياً: الاستقطاعات*');let any=false;
+  const rs=d=>d.r.reason?` — السبب: ${d.r.reason}`:'';
+  const ab=days.filter(d=>d.x.abs);
+  if(ab.length){any=true;L.push(`🚫 *الغياب بخصم:* ${PD(ab.length)} = ${M2(r.absAmt)}`,...ab.map(d=>`   ▫️ ${bi(fd(d.ds))} — ${d.r.st==='ac'?'خصم مبلغ محدد':'خصم يوم كامل'} ${M2(d.x.ded)}${rs(d)}`))}
+  const ex=days.filter(d=>d.x.exc);
+  if(ex.length){any=true;L.push(`✅ *غياب بعذر (بدون خصم):* ${PD(ex.length)}`,...ex.map(d=>`   ▫️ ${bi(fd(d.ds))}${rs(d)}`))}
+  const lt=days.filter(d=>d.x.late>0);
+  if(lt.length){any=true;L.push(`⏰ *التأخير:* ${PM(r.lateMin)} (سماح ${PM(CFG.lateT1??15)} — ربع يوم حتى ${PM(CFG.lateT2??30)}، نص يوم حتى ${PM(CFG.lateT3??60)}، وبعدها نص يوم + إنذار) = ${M2(r.lateAmt)}`,...lt.map(d=>`   ▫️ ${bi(fd(d.ds))} — دخلت ${bi(d.r.in)} (الموعد ${bi(shiftById(d.r.sh||sh.id).start)}) — تأخير ${PM(d.x.late)} = ${M2(d.x.la)}${d.x.warn?' ⚠️ إنذار':''}`))}
+  const er=days.filter(d=>d.x.early>0);
+  if(er.length){any=true;L.push(`🏃 *الانصراف المبكر:* ${PM(r.earlyMin)} = ${M2(r.earlyAmt)}`,...er.map(d=>`   ▫️ ${bi(fd(d.ds))} — انصرفت ${bi(d.r.out)} (الموعد ${bi(shiftById(d.r.sh||sh.id).end)}) — مبكر ${PM(d.x.early)} = ${M2(d.x.ea)}`))}
+  const vi=txs.filter(t=>t.type==='ded');
+  if(vi.length){any=true;L.push(`📋 *خصومات المخالفات:* ${M2(r.viol)}`,...vi.map(t=>`   ▫️ ${bi(fd(t.date))} — ${t.reason||'—'} — ${M2(t.amt)}`))}
+  const ad=txs.filter(t=>t.type==='adv');
+  if(ad.length){any=true;L.push(`💳 *السلف:* ${M2(r.adv)}`,...ad.map(t=>`   ▫️ ${bi(fd(t.date))}${t.reason?' — '+t.reason:''} — ${M2(t.amt)}`))}
+  if(!any)L.push('✅ مفيش أي استقطاعات الشهر ده، شغل ممتاز 👏');
+  L.push('',SEP,'➕ *ثالثاً: الإضافات*');let add=false;
+  const ot=txs.filter(t=>t.type==='otd'||t.type==='otn');
+  if(ot.length){add=true;L.push(`🕒 *الوقت الإضافي:* ${PH(r.otH)} = ${M2(r.ot)}`,...ot.map(t=>`   ▫️ ${bi(fd(t.date))} — ${PH(t.hours)} ${t.type==='otn'?'ليلي':'نهاري'} (× ${t.rate||(t.type==='otn'?CFG.otNight:CFG.otDay)}) = ${M2(t.amt)}${t.reason?' — '+t.reason:''}`))}
+  const bo=txs.filter(t=>t.type==='bon');
+  if(bo.length){add=true;L.push(`🎁 *المكافآت:* ${M2(r.bon)}`,...bo.map(t=>`   ▫️ ${bi(fd(t.date))} — ${t.reason||'—'} — ${M2(t.amt)}`))}
+  if(!add)L.push('➖ مفيش إضافات الشهر ده');
+  L.push('',SEP,'🧮 *رابعاً: حساب صافي المرتب*',`🔹 المرتب المستحق: ${M2(r.base)}`);
+  if(r.absAmt)L.push(`🔻 الغياب: −${M2(r.absAmt)}`);if(r.lateAmt)L.push(`🔻 التأخير: −${M2(r.lateAmt)}`);if(r.earlyAmt)L.push(`🔻 الانصراف المبكر: −${M2(r.earlyAmt)}`);
+  if(r.viol)L.push(`🔻 المخالفات: −${M2(r.viol)}`);if(r.adv)L.push(`🔻 السلف: −${M2(r.adv)}`);
+  if(r.ot)L.push(`➕ الإضافي: +${M2(r.ot)}`);if(r.bon)L.push(`➕ المكافآت: +${M2(r.bon)}`);
+  L.push('',`💵 *صافي مرتبك المستحق: ${M2(r.net)}* 💵`,'');
+  if(r.lvBal!=null)L.push(`🌴 رصيد إجازاتك المتبقي: ${r.lvBal} يوم`,'');
+  if(r.insB>0)L.push(SEP,'🛡 *خامساً: التأمينات الاجتماعية*',`🔹 أجر الاشتراك التأميني: ${M2(r.insB)}`,`🔹 حصة الشركة (${bi(CFG.insCo+'%')}): ${M2(r.insCo)}`,`🔹 حصتك كموظف (${bi(CFG.insEmp+'%')}): ${M2(r.insEmp)}`,
+    `🔹 إجمالي اللي الشركة بتدفعه للتأمينات عنك: ${M2(r.insCo+r.insEmp)}`,'💛 الشركة هي اللي بتدفع الحصتين، يعني *مفيش أي مبلغ بيتخصم من مرتبك* للتأمينات.');
+  L.push(SEP,`🌟 *كلمة من ريكو ليك يا ${first}*`,mot[(hsh(String(e.id)+mo)+1)%mot.length],
+    'لو في أي بند محتاج توضيح، قسم الـHR جنبك وهيراجع معاك أي تفصيلة 🤗','',
+    'مع أطيب التحيات 🤝','*مستر سعد المرجاوي* — مسؤول الأفراد والثقافة HR',SEP,'🤖 _صادر من *Apache HR System* بواسطة REQO_');
+  return gfx(L.filter(x=>x!==undefined&&x!==null&&!(x===''&&false)).map(x=>x?'\u200F'+x:x).join('\n').replace(/\n{3,}/g,'\n\n'),fem);
+}
+async function openWA(num,msg){
+  try{await navigator.clipboard.writeText(msg)}catch(x){}
+  const q=encodeURIComponent(msg);
+  window.open(isMob?`https://wa.me/${num||''}?text=${q}`:`https://web.whatsapp.com/send?${num?'phone='+num+'&':''}text=${q}`,'_blank');
+  toast(isMob?'جاري فتح واتساب':'اتفتح واتساب ويب — الرسالة منسوخة، ولو الرموز ظهرت ؟ الصقها بـ Ctrl+V');
+}
+function waOne(id){
+  if(!M.closed)return toast('اقفل الشهر أولًا لإرسال التفاصيل',1);
+  const r=M.closed.rows[id],e=ALL.find(x=>String(x.id)===String(id));
+  if(!r||!e)return toast('بيانات الموظف غير موجودة',1);
+  const ph=phoneOf(e);if(!ph)toast('لا يوجد رقم واتساب مسجل لهذا الموظف — هيتفتح واتساب بدون رقم',1);
+  openWA(ph,payMsg(r,e,MONTH));
+}
+function waRec(b){
+  const it=RECITEMS.find(i=>i.mo===b.dataset.mo),e=ALL.find(x=>String(x.id)===String(RECSEL));
+  if(!it||!e||!it.closed)return toast('الشهر غير معتمد أو بيانات الموظف غير موجودة',1);
+  const ph=phoneOf(e);if(!ph)toast('لا يوجد رقم واتساب مسجل لهذا الموظف — هيتفتح واتساب بدون رقم',1);
+  openWA(ph,payMsg(it.r,e,it.mo));
+}
+function waAll(){
+  if(!M.closed)return toast('اقفل الشهر أولًا',1);
+  WAK='pay';WAQ=EMPS.map(e=>({e,r:M.closed.rows[e.id]})).filter(x=>x.r);WAI=0;waStep();
+}
+function waStep(){
+  const box=$('waBox');if(!box)return;
+  if(WAI>=WAQ.length){box.innerHTML=WAQ.length?'<div class="banner w">خلصت كل الرسائل ✅</div>':'';return}
+  const {e,r}=WAQ[WAI],ph=phoneOf(e);
+  box.innerHTML=`<div class="card"><h3><i class="fa-brands fa-whatsapp"></i> ${WAK==='close'?'إرسال رسالة إقفال الشهر':'إرسال تفاصيل المرتب'} (${WAI+1} / ${WAQ.length})</h3><p style="margin-bottom:12px"><b>${esc(r.name)}</b> — ${ph?`<span dir="ltr">${ph}</span>`:'<span class="neg">لا يوجد رقم واتساب مسجل</span>'}</p>
+  <div class="row"><button class="btn p" data-a="waGo" ${ph?'':'disabled'}>فتح واتساب بالرسالة</button><button class="btn" data-a="waSkip">تخطي</button><button class="btn d" data-a="waStop">إيقاف</button></div>
+  <p class="mut" style="font-size:.74rem;margin-top:8px">اضغط إرسال داخل واتساب، وارجع هنا واضغط الزر للموظف اللي بعده.</p></div>`;
+}
+function waGo(){const x=WAQ[WAI];if(!x)return;if(WAK==='close'&&x.msg)hrnDeliver(x.e,x.msg,'رسالة إقفال الشهر');else openWA(phoneOf(x.e),payMsg(x.r,x.e,MONTH));WAI++;waStep()}
+
+/* ================= الأحداث ================= */
+const A={
+  tab:b=>go(b.dataset.t),txPick:b=>txPick(b.dataset.id),exp:exportSum,scope:async b=>{await setScope(b.dataset.c);if(TAB!=='sum')go('sum')},fill:fillShift,mon:openMon,monX:closeMon,monSave:saveMon,monGo,saveDay,resetMonth:resetMonthAtt,saveShifts,saveLv,addTx,print:()=>window.print(),close:closeMonth,reopen:reopenMonth,
+  delTx:async b=>{if(!confirm('حذف هذه الحركة؟'))return;if(await mutM(c=>{c.tx=c.tx.filter(t=>t.id!==b.dataset.i)}))rTx()},
+  openRec:b=>{RECSEL=b.dataset.id;RECMO=MONTH;go('rec')},
+  recMo:b=>{RECMO=b.dataset.mo;rRec()},
+  addAl:()=>{grabSet();SE.allow.push({n:'بدل جديد',p:0});drawSet()},rmAl:b=>{grabSet();SE.allow.splice(+b.dataset.i,1);drawSet()},
+  addSh:()=>{grabSet();SE.shifts.push({id:'s'+Date.now(),n:'شيفت جديد',start:'09:00',end:'18:00',brk:1,flex:false});drawSet()},
+  rmSh:b=>{grabSet();if(SE.shifts.length<2)return toast('لازم يتبقى شيفت واحد على الأقل',1);if(CFG.shifts[+b.dataset.i]&&Object.values(CFG.prof).some(p=>p.shift===CFG.shifts[+b.dataset.i].id)&&!confirm('الشيفت مستخدم عند موظفين وسيتحول إلى أول شيفت. متابعة؟'))return;SE.shifts.splice(+b.dataset.i,1);drawSet()},
+  saveSet,wa:b=>waOne(b.dataset.id),waAll,waGo,waSkip:()=>{WAI++;waStep()},waStop:()=>{WAQ=[];waStep()},waRec
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b)});
+/* ================= إشعارات ريكو للموظف: مخالفات / مكافآت / سجل شهري / تقرير حتى اليوم / إقفال الشهر ================= */
+const HRN_BAB={1:'أحكام عامة',2:'التسلسل الوظيفي',3:'الحضور والانصراف',4:'الغياب والإجازات',5:'السلوك والآداب',6:'السرية والعُهد',7:'السلامة',8:'المخالفات والجزاءات',9:'التحقيق والتظلم',10:'الشكاوى والتحرش',11:'انتهاء العلاقة',12:'الأداء',13:'الخروج من مقر العمل',14:'قنوات التواصل',15:'مسؤولية المديرين',16:'لائحتا الخصومات والمكافآت'};
+/* ملخص نص كل بند مذكور (مطابق للائحة الداخلية في صفحة اللوائح — رقم البند = الباب.البند) */
+const HRN_ART={
+'1.4':'لا يُقبل الدفع بالجهل بأحكام اللائحة، ويلتزم كل عامل بالاطلاع عليها والتوقيع بالعلم والالتزام',
+'2.1':'مدير الموارد البشرية هو السلطة المختصة بتطبيق اللائحة والتحقيق وإصدار قرارات الجزاء',
+'3.3':'العمل الإضافي لا يكون إلا بتكليف كتابي مسبق وموافقة الموارد البشرية، ويُحتسب بالأجر + 35% نهاراً و70% ليلاً',
+'3.4':'التأخير بغير إذن: حتى 15 دقيقة لا خصم — من 15 إلى 30 دقيقة ربع يوم — من 30 إلى 60 دقيقة نصف يوم — أكثر من ساعة نصف يوم مع إنذار',
+'3.5':'للعامل إكسكيوزان في الشهر للتأخير أو الانصراف المبكر، بطلب قبل الموعد بساعة على الأقل ومعه مستند، وما زاد يُعامل كتأخير بدون إذن',
+'3.6':'لا يجاوز مجموع الخصومات الشهرية الحد المقرر، وتُعالج الإنذارات المتكررة وفق جدول المخالفات',
+'4.4':'الغياب بدون إذن أو عذر مقبول مخالفة، ولا يستحق العامل أجراً عن يوم الغياب، ويُحقق معه قبل أي جزاء',
+'4.5':'الغياب أكثر من 10 أيام متصلة أو أكثر من 20 يوماً غير متصلة في السنة بعد إنذارات موثقة تُتخذ فيه إجراءات الاستقالة المفترضة',
+'5.5':'يُحظر التدخين بجميع أنواعه في المناطق غير المصرح بها، ويُخصم عنه بحد أقصى يومان من الأجر الأساسي، وللعامل ثلاث مخالفات كحد أقصى ثم إنهاء الخدمة',
+'6.2':'يلتزم العامل بالمحافظة على العهد المسلَّمة إليه وتسليمها عند طلبها',
+'6.3':'يُسأل العامل عن فقد العهدة أو تلفها بإهماله بعد تحقيق، ولا يجاوز الخصم الشهري أجر خمسة أيام',
+'8.2':'الجزاءات الجائزة حصراً: إنذار كتابي، خصم من الأجر الأساسي، تأجيل العلاوة، الحرمان من جزء منها، تأجيل الترقية، خفض الأجر، النقل لدرجة أدنى، التوصية بإنهاء الخدمة',
+'8.3':'لا يُوقَّع أكثر من جزاء عن المخالفة الواحدة، ولا يزيد الخصم عن المخالفة الواحدة ولا مجموع الخصومات الشهرية على أجر خمسة أيام',
+'8.4':'تُصنف المخالفات في أربع درجات، ويجوز تشديد الجزاء عند تكرار المخالفة نفسها خلال سنة',
+'8.6':'إذا بلغت الجزاءات المالية في الشهر الواحد حد أجر خمسة أيام لا تُوقَّع خصومات إضافية في ذلك الشهر ويُحال العامل فوراً للتحقيق',
+'9.1':'لا يُوقَّع جزاء إلا بعد إبلاغ العامل كتابةً بالمخالفة وسماع أقواله وإثبات ذلك في محضر يُحفظ في ملفه',
+'9.6':'للعامل التظلم من الجزاء كتابةً لدى مدير الموارد البشرية خلال 15 يوماً من إبلاغه به',
+'12.1':'عدم تحقيق 50% من المستهدف الشهري يُصنف الموظف ضمن الأداء المنخفض ويخضع لخطة تحسين أداء (PIP)',
+'12.4':'عند ثبوت عدم التحسن يُطلب من الموظف تقديم استقالته الكتابية ويُخصم أجر التقصير في العمل في حدود الخصم الداخلي',
+'13.1':'يُمنع منعاً باتاً خروج أي عامل من مقر الشركة خلال ساعات العمل إلا في مواعيد الراحة الرسمية أو بعد انقضاء مدة العمل',
+'13.2':'لا يجوز الخروج استثناءً إلا بإذن كتابي موقَّع ومختوم من الموارد البشرية، وهي الجهة الوحيدة المخوَّلة بالتصريح',
+'13.3':'لا يُعتد بأي إذن بالخروج من المدير المباشر أو أي رئيس، ويُعرِّض العامل والمدير الذي أذن له للمساءلة',
+'13.4':'كل تواصل وظيفي يكون عبر الشرائح والحسابات التي تسلمها الشركة وحدها',
+'14.1':'يُحظر منعاً باتاً إنشاء أي جروبات أو مجموعات على أي وسيلة تواصل لأي غرض يتعلق بالعمل أو الزملاء أو العملاء',
+'14.2':'يُحظر استخدام أي جروبات أو محادثات غير معتمدة لمناقشة أمور العمل أو الزملاء أو العملاء أو الرواتب، ومن يخالف يتعرض للخصم المباشر والمساءلة',
+'14.3':'التواصل الوظيفي الرسمي حصراً من خلال القنوات والجروبات المعتمدة من الشركة فقط',
+'14.5':'تُفتح المناقشات في الجروبات الرسمية في مواعيد العمل فقط، ويُحظر إرسال رسائل عمل خارجها إلا في طوارئ معتمدة كتابياً',
+'14.6':'أي تجاوز داخل الجروبات الرسمية (ألفاظ غير لائقة، سخرية، تنمر، جدال عقيم، سلوك غير مهني) يُعد تجاوزاً كالتجاوز في بيئة العمل تماماً',
+'14.7':'تُطبق على كل تجاوز في الجروبات الرسمية ذات الجزاءات والخصومات المقررة للتجاوز في بيئة العمل',
+'14.8':'يُحظر على أي موظف أو مدير إنشاء أو إدارة جروب غير معتمد، ويُعد ذلك مخالفة جسيمة تستوجب الخصم المباشر والتحقيق والعزل من المنصب',
+'14.9':'أي محاولة للالتفاف بجروبات فرعية أو محادثات ثنائية مغلقة لأغراض العمل مخالفة جسيمة بنفس القدر',
+'15.2':'المدير المباشر مسؤول عن تطبيق اللائحة بعدالة، وأي سماح باستثناء أو تغاضٍ عن مخالفة مخالفة جسيمة تعرضه للخصم والتحقيق والعزل',
+'15.3':'كل من يتجاوز حدوده الوظيفية يخضع للجزاءات المقررة، بمن فيهم المديرون والموارد البشرية',
+'15.4':'الموارد البشرية مفوَّضة بتوقيع الجزاءات بعد التحقيق، والقرارات نهائية داخل الشركة دون إخلال بحق التظلم',
+'16.1':'قيم الخصومات ونسبها تصدر في «لائحة الخصومات والجزاءات» وتُعد ملحقاً لازماً باللائحة، وتُطبَّق وقت وقوع الواقعة',
+'16.2':'تحدد الإدارة العليا مع الموارد البشرية القيم والنسب، ويُطبَّق الإصدار الساري وقت وقوع الواقعة'
+};
+const HRN_WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const hrnWd=ds=>HRN_WD[new Date(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10)).getDay()];
+const hrnSd=ds=>bi(ds.slice(8,10)+'/'+ds.slice(5,7));
+const hrnFd=ds=>bi(ds.slice(8,10)+'/'+ds.slice(5,7)+'/'+ds.slice(0,4));
+const hrnDayW=v=>{v=+v;return v===0.25?'ربع يوم':v===0.5?'نصف يوم':v===0.75?'ثلاثة أرباع يوم':v===1?'يوم واحد':v===2?'يومين':(Math.round(v*100)/100)+' يوم'};
+const hrnSEP='💛💛💛💛💛💛',hrnRED='🔴🔴🔴🔴🔴🔴';
+const hrnAdd=(ds,n)=>{const [y,m,d]=ds.split('-').map(Number),x=new Date(y,m-1,d+n);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
+const hrnFirst=e=>String(e.nameAr||e.name||'').trim().split(/\s+/)[0];
+
+/* ---------- استخراج الأحداث من صف المرتب ---------- */
+function hrnEv(r,mo){
+  const o=[];
+  (r.days||[]).forEach(d=>{const x=d.x||{},rr=d.r||{};
+    if(x.abs)o.push({k:'abs',ds:d.ds,mo,amt:+x.ded||0,custom:!!x.custom,reason:rr.reason||'',sh:rr.sh});
+    if(x.exc)o.push({k:'exc',ds:d.ds,mo,amt:0,reason:rr.reason||'',sh:rr.sh});
+    if(x.late>0)o.push({k:'late',ds:d.ds,mo,amt:+x.la||0,min:x.late,warn:!!x.warn,inT:rr.in,sh:rr.sh,reason:rr.reason||''});
+    if(x.early>0)o.push({k:'early',ds:d.ds,mo,amt:+x.ea||0,min:x.early,outT:rr.out,sh:rr.sh,reason:rr.reason||''});
+  });
+  (r.txs||[]).forEach(t=>o.push({k:t.type,ds:t.date,mo,amt:+t.amt||0,hours:t.hours,rate:t.rate,reason:t.reason||'',item:t.item,id:t.id}));
+  return o.sort((a,b)=>a.ds<b.ds?-1:a.ds>b.ds?1:0);
+}
+const hrnIsDed=ev=>['abs','late','early','ded'].includes(ev.k)&&ev.amt>=0;
+function hrnPen(ev){
+  if(ev.item==null||ev.item==='')return null;
+  const [gi,ri]=String(ev.item).split('.').map(Number);const g=(PENC||PEN_DEF)[gi],row=g&&g.rows&&g.rows[ri];
+  return row?{grp:g.g,no:ri+1,txt:row.t,v:row.v,u:row.u}:null;
+}
+function hrnPenVal(p){
+  if(p&&p.v!==''&&p.v!=null&&+p.v===0&&p.u!=='t')return 'لا خصم (فترة سماح)';
+  if(!p||p.v===''||p.v==null)return p&&p.u==='t'?'قيمته تحددها الموارد البشرية':'';
+  return p.u==='d'?hrnDayW(p.v):p.u==='p'?(+p.v)+'% من الأجر':p.u==='c'?n2(p.v)+' جنيه':'';
+}
+function hrnTxt(ev){const p=hrnPen(ev);return nq((ev.reason||'')+' '+(p?p.txt:''))}
+function hrnTitle(ev,e){
+  const sh=shiftById(ev.sh||(CFG.prof[e.id]||{}).shift);
+  switch(ev.k){
+    case 'abs':return ev.custom?'غياب — خصم مبلغ محدد':'غياب بدون إذن — خصم يوم كامل';
+    case 'exc':return 'غياب بعذر (بدون خصم)';
+    case 'late':return 'تأخير '+PM(ev.min)+(ev.inT?' (دخلت '+bi(ev.inT)+' والموعد '+bi(sh.start)+')':'');
+    case 'early':return 'انصراف مبكر '+PM(ev.min)+(ev.outT?' (خرجت '+bi(ev.outT)+' والموعد '+bi(sh.end)+')':'');
+    case 'ded':return ev.reason||'مخالفة';
+    case 'bon':return ev.reason||'مكافأة';
+    case 'adv':return 'سلفة'+(ev.reason&&ev.reason!=='سلفة'?' — '+ev.reason:'');
+    default:return (ev.k==='otn'?'وقت إضافي ليلي':'وقت إضافي نهاري')+(ev.hours?' '+PH(ev.hours):'')+(ev.reason?' — '+ev.reason:'');
+  }
+}
+/* البنود المرتبطة بالمخالفة */
+function hrnArts(ev){
+  const a=[];const t=hrnTxt(ev);const has=(...w)=>w.some(x=>t.includes(nq(x)));
+  if(ev.k==='late'){a.push('3.4','3.5');if(ev.warn)a.push('8.2')}
+  else if(ev.k==='early'){a.push('3.5','8.4')}
+  else if(ev.k==='abs'){a.push('4.4','4.5')}
+  else if(ev.k==='ded'){
+    if(has('تدخين'))a.push('5.5');
+    else if(has('الخروج من مقر','بغير اذن كتابي'))a.push('13.1','13.2','13.3');
+    else if(has('ترك مكان العمل','النزول من المكان','الانصراف قبل','الخروج (الانصراف)'))a.push('13.1','3.5');
+    else if(has('الارقام الشخصيه'))a.push('13.4');
+    else if(has('جروبات التشغيل','غلق التشغيل'))a.push('16.1');
+    else if(has('جروب','محادثات ثنائيه')){
+      if(has('انشاء او اداره'))a.push('14.1','14.8');
+      else if(has('مناقشه امور'))a.push('14.2');
+      else if(has('محادثات ثنائيه','فرعيه'))a.push('14.9');
+      else if(has('خارج المواعيد'))a.push('14.5');
+      else a.push('14.6','14.7');
+    }
+    else if(has('المدير المباشر','تغاضي'))a.push('15.2','15.3');
+    else if(has('الموارد البشريه'))a.push('15.4','2.1');
+    else if(has('تجاوز اي موظف'))a.push('15.3');
+    else if(has('pip','التارجت','الاداء'))a.push('12.1','12.4');
+    else if(has('العهده'))a.push('6.2','6.3');
+    else if(has('اكسكيوز'))a.push('3.5');
+    else if(has('التاخير'))a.push('3.4','3.5');
+    else if(has('غياب'))a.push('4.4');
+    else a.push('16.1');
+  }
+  else if(ev.k==='bon')a.push('16.1','16.2');
+  else if(ev.k==='otd'||ev.k==='otn')a.push('3.3');
+  if(['late','early','abs','ded'].includes(ev.k))a.push('8.3');
+  return [...new Set(a)];
+}
+function hrnGrade(ev){
+  if(ev.k==='late'||ev.k==='early')return 'الدرجة الأولى — مخالفة بسيطة (وتتصاعد للثانية عند التكرار بعد الإنذار)';
+  if(ev.k==='abs')return 'الدرجة الثانية — مخالفة متوسطة (الغياب يوماً بدون إذن)';
+  if(ev.k!=='ded')return '';
+  const t=hrnTxt(ev),has=(...w)=>w.some(x=>t.includes(nq(x)));
+  if(has('انشاء او اداره','مناقشه امور','محادثات ثنائيه','فرعيه'))return 'الدرجة الرابعة — خطأ جسيم جداً';
+  if(has('الفاظ غير لائقه','تنمر','تغاضي المدير'))return 'الدرجة الثالثة — مخالفة جسيمة';
+  if(has('الهزار','السخريه','جدال'))return 'الدرجة الثانية — مخالفة متوسطة';
+  if(has('محتوي شخصي','محتوى شخصي','خارج المواعيد'))return 'الدرجة الأولى — مخالفة بسيطة';
+  return '';
+}
+function hrnArtShort(arts){
+  const g={};arts.forEach(k=>{const b=k.split('.')[0];(g[b]=g[b]||[]).push(k)});
+  return Object.keys(g).map(b=>'بند '+g[b].map(bi).join(' و')+' — '+HRN_BAB[+b]).join(' + ');
+}
+const hrnArtLine=k=>{const [b]=k.split('.');return `📖 *بند ${bi(k)}* — باب «${HRN_BAB[+b]}»`+(HRN_ART[k]?`\n      ↳ ${HRN_ART[k]}`:'')};
+
+/* ---------- تحميل بيانات الموظف من كل الشهور ---------- */
+async function hrnDocs(){
+  if(!PENC||!REWC)await loadRegs();
+  const ix=(await DB.get('payMonths',[])).filter(mo=>mo>=START());const out=[];
+  for(const mo of ix){const Md=await DB.get('pay_'+mo,null);if(Md)out.push({mo,Md})}
+  return out;
+}
+function hrnItems(e,docs){
+  const items=[];
+  docs.forEach(({mo,Md})=>{let r=null;const closed=!!Md.closed;
+    try{if(closed)r=(Md.closed.rows||{})[e.id]||null;else if(inMo(e,mo))r=calc(e,Md,mo)}catch(x){r=null}
+    if(r)items.push({mo,r,closed,ev:hrnEv(r,mo)})});
+  return items.sort((a,b)=>a.mo<b.mo?-1:1);
+}
+/* سياق الحدود: عدّاد التدخين، الغياب في السنة، الإنذارات، التكرار */
+function hrnCtx(e,items,uptoMo){
+  const all=[];items.forEach(i=>{if(!uptoMo||i.mo<=uptoMo)all.push(...i.ev)});
+  const yr=(uptoMo||todayStr().slice(0,7)).slice(0,4);
+  const isSmoke=ev=>ev.k==='ded'&&hrnTxt(ev).includes(nq('تدخين'));
+  const absDays=all.filter(ev=>ev.k==='abs'&&ev.ds.slice(0,4)===yr).map(ev=>ev.ds).sort();
+  let run=0,maxRun=0,prev=null;absDays.forEach(ds=>{if(prev&&hrnAdd(prev,1)===ds)run++;else run=1;maxRun=Math.max(maxRun,run);prev=ds});
+  return{all,smoke:all.filter(isSmoke).length,isSmoke,absYear:absDays.length,absRun:maxRun,
+    warnYear:all.filter(ev=>ev.k==='late'&&ev.warn&&ev.ds.slice(0,4)===yr).length,
+    lateYear:all.filter(ev=>ev.k==='late'&&ev.ds.slice(0,4)===yr).length,
+    dedTot:all.filter(hrnIsDed).length,bonTot:all.filter(ev=>ev.k==='bon').length,yr};
+}
+function hrnRepeat(ev,ctx){
+  if(ev.k==='late'||ev.k==='early'||ev.k==='abs'){return ctx.all.filter(x=>x.k===ev.k&&x.ds<=ev.ds&&x.ds>hrnAdd(ev.ds,-365)).length}
+  const key=ev.item!=null&&ev.item!==''?'i'+ev.item:'t'+nq(ev.reason);
+  return ctx.all.filter(x=>x.k===ev.k&&(x.item!=null&&x.item!==''?'i'+x.item:'t'+nq(x.reason))===key&&x.ds<=ev.ds&&x.ds>hrnAdd(ev.ds,-365)).length;
+}
+
+/* ---------- الحدود المسموحة وموقف الموظف ---------- */
+function hrnLimits(e,r,ctx,mo){
+  const L=[];const cap=r2(5*(r.daily||0)),used=r2((r.lateAmt||0)+(r.earlyAmt||0)+(r.viol||0)),rem=Math.max(0,r2(cap-used));
+  const du=r.daily?r2(used/r.daily):0,dr=r.daily?r2(rem/r.daily):0;
+  L.push('🧭 *الحدود المسموحة ليك وموقفك منها لحد النهاردة*',
+    `🔹 *حد الجزاءات الشهري:* مجموع (التأخير + الانصراف المبكر + المخالفات) مينفعش يعدّي أجر *5 أيام* = ${M2(cap)} — بند ${bi('8.3')} و${bi('8.6')}`,
+    `   ▫️ المستهلك في ${mLabel(mo)}: ${M2(used)} (≈ ${bi(du)} يوم من 5) _— الغياب بيتحسب منفصل ومش داخل في الحد ده_`,
+    `   ▫️ المتبقي قبل الإحالة للتحقيق: ${M2(rem)} (≈ ${bi(dr)} يوم)`,
+    r.ref5?'   🚨 *وصلت للحد فعلاً* — الحالة اتحالت للتحقيق وطلب إنهاء خدمة وفق بند 8.6':'   ⚠️ لو وصلت للحد: *مفيش خصومات إضافية، وإحالة فورية للتحقيق* وممكن توصية بإنهاء الخدمة.',
+    `🔹 *التدخين:* 3 مخالفات بالكتير طول مدة الخدمة، وبعدها *إنهاء الخدمة* — بند ${bi('5.5')} — عندك لحد دلوقتي: *${bi(ctx.smoke)} من 3*${ctx.smoke>=3?' 🚨 (استنفدت الحد)':ctx.smoke===2?' ⚠️ (باقي مخالفة واحدة بس)':''}`,
+    `🔹 *الغياب بدون إذن:* أكتر من 10 أيام متصلة أو 20 يوم متفرقة في السنة (بعد إنذارات موثقة) = *اعتبارك مستقيل* — بند ${bi('4.5')} — غيابك في ${ctx.yr}: *${bi(ctx.absYear)} يوم من 20* (أطول تتابع ${bi(ctx.absRun)} من 10)`,
+    `🔹 *التأخير:* سماح ${PM(CFG.lateT1??15)}، وحتى ${PM(CFG.lateT2??30)} ربع يوم، وحتى ${PM(CFG.lateT3??60)} نص يوم، وأكتر من كده نص يوم + *إنذار* — بند ${bi('3.4')} — تأخيراتك في ${ctx.yr}: ${bi(ctx.lateYear)} مرة (منها ${bi(ctx.warnYear)} بإنذار)`,
+    `🔹 *الإكسكيوز:* مرتين بس في الشهر للتأخير أو الانصراف المبكر، بطلب قبل الموعد بساعة ومعاه مستند — وأي زيادة بتتحسب مخالفة — بند ${bi('3.5')}`,
+    `🔹 *تكرار نفس المخالفة خلال سنة:* ممكن *تشديد الجزاء* — بند ${bi('8.4')}`,
+    `🔹 *الجزاءات الجائزة قانوناً:* إنذار كتابي — خصم — تأجيل العلاوة — حرمان من جزء منها — تأجيل ترقية — خفض أجر — نقل لدرجة أدنى — توصية بإنهاء الخدمة — بند ${bi('8.2')}`);
+  return L;
+}
+/* خاتمة قوية */
+function hrnWarnTail(first,ctx,severe){
+  return [hrnRED,'⛔ *تنبيه رسمي من الموارد البشرية*',
+    `الإشعار ده *اتسجّل في ملفك الوظيفي* يا ${first}، وبقى جزء من سجلك الرسمي. وإحنا هنا مش بنعاقب علشان نعاقب، لكن علشان *نحافظ على العدل بين كل الزملاء* ومفيش حد فوق اللايحة.`,
+    `🔸 *أي تكرار لنفس المخالفة هيتعامل معاه بشدة أكبر* (تشديد الجزاء — تحقيق رسمي — إنذار كتابي) — بند ${bi('8.4')}.`,
+    `🔸 *الجهل باللايحة مش عذر* — بند ${bi('1.4')} — و{إنت|إنتي} موقّع{|ة} بالعلم والالتزام بيها.`,
+    severe?'🔸 *وصلت لمرحلة حرجة* — أي مخالفة جديدة ممكن تنقلك مباشرة لمرحلة *الإحالة للتحقيق*.':'🔸 *مطلوب منك من النهاردة:* الالتزام الكامل بالمواعيد والتعليمات، ومتخليش الموضوع يتكرر تاني.',
+    `📝 حقك محفوظ: التظلم كتابةً لمدير الموارد البشرية خلال *15 يوم* من تاريخ الإشعار — بند ${bi('9.6')}.`,
+    hrnRED];
+}
+const hrnSign=['مع أطيب التحيات 🤝','*مستر سعد المرجاوي* — مسؤول الأفراد والثقافة HR',hrnSEP,'🤖 _صادر من *Apache HR System* بواسطة REQO_'];
+const hrnHead=(e,first)=>['👤 *بياناتك*',`🔹 *الاسم:* ${e.nameAr||first}`,`🔹 *الرقم الوظيفي:* ${bi(e.id)}`,`🔹 *الوظيفة:* ${e.title||'—'}`,...(e.company?[`🔹 *الشركة:* ${e.company}`]:[]) ];
+function hrnFinish(e,L){
+  const fem=e.gender==='أنثى';
+  const txt=L.filter(x=>x!==undefined&&x!==null).join('\n').split('\n').map(x=>x?'\u200F'+x:x).join('\n').replace(/\n{3,}/g,'\n\n');
+  return gfx(txt,fem);
+}
+const hrnMoTot=r=>r2((r.absAmt||0)+(r.lateAmt||0)+(r.earlyAmt||0)+(r.viol||0));
+
+/* ---------- 1) إشعار مخالفة / مكافأة / حركة واحدة ---------- */
+function hrnNotice(e,r,mo,evs,ctx){
+  const first=hrnFirst(e),L=[];const ded=evs.filter(hrnIsDed),bon=evs.filter(x=>x.k==='bon'),oth=evs.filter(x=>['adv','otd','otn'].includes(x.k));
+  const sev=r.ref5||ctx.smoke>=3||ctx.absYear>=15;
+  if(ded.length){
+    const tot=r2(ded.reduce((t,x)=>t+x.amt,0));
+    L.push(`🚨📋 *إشعار مخالفة وخصم — الموارد البشرية* 📋🚨`,hrnRED,
+      `🤖 أنا *ريكو* — الذكاء الاصطناعي بتاع *Apache HR System*، وبعتلك الإشعار ده بخصوص إجراء رسمي اتخذته إدارة الموارد البشرية تجاهك يا {أستاذ|أستاذة} *${first}*، وكل التفاصيل جواه علشان تكون على اطلاع كامل 👇`,'',
+      ...hrnHead(e,first),hrnSEP);
+    ded.forEach((ev,i)=>{
+      const p=hrnPen(ev),arts=hrnArts(ev),g=hrnGrade(ev),rep=hrnRepeat(ev,ctx);
+      L.push(`⚠️ *${ded.length>1?'المخالفة '+bi(i+1)+': ':'أولاً: تفاصيل المخالفة'}*`,
+        `🔹 *التاريخ:* ${hrnFd(ev.ds)} (${hrnWd(ev.ds)})`,
+        `🔹 *المخالفة:* ${hrnTitle(ev,e)}`,
+        ...(ev.k==='ded'&&ev.reason?[]:ev.reason?[`🔹 *ملاحظة الإدارة:* ${ev.reason}`]:[]),
+        ...(g?[`🔹 *التصنيف:* ${g}`]:[]),
+        ...(p?[`🔹 *بند لائحة الخصومات والجزاءات:* مجموعة «${p.grp}» — بند رقم ${bi(p.no)}${hrnPenVal(p)?' — الجزاء المقرر: '+hrnPenVal(p):''}`]:[]),
+        `🔻 *قيمة الخصم:* ${M2(ev.amt)}${r.daily&&ev.amt?` (≈ ${bi(r2(ev.amt/r.daily))} يوم × قيمة يومك ${M2(r.daily)})`:''}`,
+        `🔹 *ترتيب المخالفة:* ${bi(rep)} من نفس النوع خلال آخر 12 شهر${rep>1?' ⚠️ *تكرار* — وده بيسمح بتشديد الجزاء':''}`,'');
+    });
+    if(ded.length>1)L.push(`💵 *إجمالي خصم الإشعار ده:* ${M2(tot)}`,'');
+    const ak=[...new Set(ded.flatMap(hrnArts))];
+    L.push(hrnSEP,'📖 *السند من اللايحة الداخلية*',...ak.map(hrnArtLine),
+      `📖 *بند ${bi('9.1')}* — ${HRN_ART['9.1']}`,hrnSEP);
+  }else if(bon.length){
+    const tot=r2(bon.reduce((t,x)=>t+x.amt,0));
+    L.push(`🏆🎁 *مبروك — مكافأة من الموارد البشرية* 🎁🏆`,hrnSEP,
+      `🤖 أنا *ريكو* — الذكاء الاصطناعي بتاع *Apache HR System*، وجاي أبشّرك يا {أستاذ|أستاذة} *${first}* إن الإدارة قررت صرف مكافأة ليك تقديراً لمجهودك 👏✨`,'',
+      ...hrnHead(e,first),hrnSEP,'🎁 *تفاصيل المكافأة*');
+    bon.forEach(ev=>{
+      const rw=(()=>{const i=ev.item;if(i==null||i==='')return null;return (REWC||REW_DEF)[+i]||null})();
+      L.push(`🔹 *التاريخ:* ${hrnFd(ev.ds)} (${hrnWd(ev.ds)})`,`🔹 *المكافأة:* ${rw?rw.n:(ev.reason||'مكافأة')}`,
+        ...(rw&&rw.t?[`🔹 *سبب الاستحقاق (من لائحة المكافآت):* ${rw.t}`]:[]),
+        ...(ev.reason&&(!rw||ev.reason!==rw.n)?[`🔹 *ملاحظة الإدارة:* ${ev.reason}`]:[]),
+        `➕ *قيمة المكافأة:* ${M2(ev.amt)}`,'');
+    });
+    L.push(`💵 *إجمالي المكافأة:* ${M2(tot)} — هتتضاف على مرتب ${mLabel(mo)}`,'',hrnSEP,'📖 *السند من اللايحة*',
+      hrnArtLine('16.1'),hrnArtLine('16.2'),
+      '📜 *لائحة المكافآت:* القيمة بتتحدد شهرياً من الإدارة العليا مع الموارد البشرية وبتتصرف بقرار مكتوب، وقرارات الاستحقاق نهائية وبتطبق على الجميع بالتساوي.',
+      '⚠️ *للتذكير:* المكافأة *مبتتصرفش لمن وُقِّع عليه جزاء تأديبي* خلال فترة الاستحقاق — يعني الانضباط هو اللي بيحمي مكافآتك.',hrnSEP);
+  }else{
+    const ev=oth[0];const isAdv=ev.k==='adv';
+    L.push(isAdv?'💳 *إشعار سلفة — الموارد البشرية*':'🕒 *إشعار وقت إضافي — الموارد البشرية*',hrnSEP,
+      `🤖 أنا *ريكو* — الذكاء الاصطناعي بتاع *Apache HR System*، وبعتلك تأكيد بإجراء اتسجّل في ملفك يا {أستاذ|أستاذة} *${first}* 👇`,'',...hrnHead(e,first),hrnSEP);
+    oth.forEach(x=>L.push(`🔹 *التاريخ:* ${hrnFd(x.ds)} (${hrnWd(x.ds)})`,`🔹 *البيان:* ${hrnTitle(x,e)}`,
+      ...(x.k==='adv'?[`🔻 *قيمة السلفة (هتتخصم من المرتب):* ${M2(x.amt)}`]:[`➕ *قيمة الإضافي:* ${M2(x.amt)}${x.rate?` (× ${x.rate})`:''}`]),''));
+    if(!isAdv)L.push(hrnArtLine('3.3'),hrnSEP);
+  }
+  /* موقفك الحالي */
+  if(ded.length){
+    const mEv=hrnEv(r,mo),mDed=mEv.filter(hrnIsDed);
+    L.push('📊 *موقفك في '+mLabel(mo)+' لحد النهاردة*',
+      `🔹 *عدد المخالفات والخصومات المسجلة عليك الشهر ده:* ${bi(mDed.length)}`,
+      ...mDed.slice(0,12).map(x=>`   ▫️ ${hrnSd(x.ds)} — ${hrnTitle(x,e)} — ${M2(x.amt)}`),
+      ...(mDed.length>12?[`   ▫️ ... و${bi(mDed.length-12)} غيرهم (هيوصلك كشف كامل في تقرير الشهر)`]:[]),
+      `🔹 *إجمالي استقطاعات الشهر:* ${M2(hrnMoTot(r))}`,
+      ...(r.bon?[`🔹 *مكافآت الشهر:* +${M2(r.bon)}`]:[]),'',
+      hrnSEP,...hrnLimits(e,r,ctx,mo),'');
+  }else if(bon.length&&r.bon)L.push(`📊 *إجمالي مكافآتك في ${mLabel(mo)}:* +${M2(r.bon)}`,'');
+  if(ded.length)L.push(...hrnWarnTail(first,ctx,sev));
+  else if(bon.length)L.push(hrnSEP,`🌟 *كلمة من ريكو ليك يا ${first}*`,'مجهودك بيتشاف وبيتقدّر، واستمر على نفس المستوى، وأباتشي بتكبر بناس زيك 🚀💛');
+  L.push('',...hrnSign);
+  return hrnFinish(e,L);
+}
+
+/* ---------- 2) سجل المخالفات الشهري ---------- */
+function hrnMonthLog(e,item,ctx){
+  const {r,mo}=item,first=hrnFirst(e),L=[],ev=item.ev,ded=ev.filter(hrnIsDed),bon=ev.filter(x=>x.k==='bon'),exc=ev.filter(x=>x.k==='exc');
+  L.push(`📑🚨 *سجل المخالفات الشهري — ${mLabel(mo)}* 🚨📑`,hrnRED,
+    `🤖 أنا *ريكو* — الذكاء الاصطناعي بتاع *Apache HR System*، وبعتلك سجل المخالفات والإجراءات اللي اتخذتها الموارد البشرية تجاهك خلال *${mLabel(mo)}* يا {أستاذ|أستاذة} *${first}*، علشان تكون على اطلاع كامل ومتحتاجش ترجع لأي حد تستفسر 👇`,'',
+    ...hrnHead(e,first),hrnSEP,
+    '📌 *ملخص سريع*',
+    `🔹 *عدد المخالفات / الخصومات:* ${bi(ded.length)}`,
+    `🔹 *إجمالي الاستقطاعات:* ${M2(hrnMoTot(r))}${r.daily?` (≈ ${bi(r2(hrnMoTot(r)/r.daily))} يوم)`:''}`,
+    ...(exc.length?[`🔹 *غياب بعذر (بدون خصم):* ${PD(exc.length)}`]:[]),
+    ...(bon.length?[`🔹 *المكافآت:* ${bi(bon.length)} = +${M2(bon.reduce((t,x)=>t+x.amt,0))}`]:[]),hrnSEP);
+  if(!ded.length)L.push('✅ *مفيش أي مخالفة ولا خصم عليك الشهر ده* — التزام يستحق التقدير 👏','');
+  else{
+    L.push('📋 *تفصيل المخالفات (بالتاريخ)*');
+    ded.forEach((x,i)=>{
+      const arts=hrnArts(x).filter(k=>k!=='8.3').slice(0,2),g=hrnGrade(x),p=hrnPen(x);
+      L.push(`${i+1}\uFE0F\u20E3 🗓 *${hrnFd(x.ds)} (${hrnWd(x.ds)})*`,
+        `   🔹 ${hrnTitle(x,e)}`,
+        ...(x.k!=='ded'&&x.reason?[`   🔹 السبب المسجل: ${x.reason}`]:[]),
+        ...(g?[`   🔹 التصنيف: ${g}`]:[]),
+        ...(p&&hrnPenVal(p)?[`   🔹 الجزاء المقرر في اللائحة: ${hrnPenVal(p)}`]:[]),
+        `   🔻 الخصم: ${M2(x.amt)}`,
+        `   📖 السند: ${hrnArtShort(arts)}`,'');
+    });
+    const ak=[...new Set(ded.flatMap(hrnArts))];
+    L.push(hrnSEP,'📖 *نصوص البنود المستند إليها*',...ak.map(hrnArtLine),hrnSEP);
+  }
+  if(r.adv)L.push(`💳 *السلف:* ${M2(r.adv)}`,'');
+  L.push(...hrnLimits(e,r,ctx,mo),'');
+  if(ded.length)L.push(...hrnWarnTail(first,ctx,r.ref5||ctx.smoke>=3));
+  else L.push(hrnSEP,`🌟 *كلمة من ريكو ليك يا ${first}*`,'سجلّك نضيف، حافظ عليه، وده بيحميك من أي مساءلة وبيحافظ على استحقاقك للمكافآت 💪💛');
+  L.push('',...hrnSign);
+  return hrnFinish(e,L);
+}
+
+/* ---------- 3) تقرير شامل حتى تاريخ الإرسال ---------- */
+function hrnToDate(e,items,ctx){
+  const first=hrnFirst(e),L=[],today=todayStr();
+  const all=ctx.all.filter(x=>x.ds<=today),ded=all.filter(hrnIsDed),bon=all.filter(x=>x.k==='bon'),exc=all.filter(x=>x.k==='exc');
+  const cnt=k=>all.filter(x=>x.k===k).length;
+  const totDed=r2(ded.reduce((t,x)=>t+x.amt,0));
+  const cur=items[items.length-1];
+  L.push(`📜🚨 *تقرير الإجراءات الوظيفية — حتى ${hrnFd(today)}* 🚨📜`,hrnRED,
+    `🤖 أنا *ريكو* — الذكاء الاصطناعي بتاع *Apache HR System*، وبعتلك كشف حساب كامل بكل الإجراءات اللي اتخذتها إدارة الموارد البشرية تجاهك من بداية التسجيل *لحد النهاردة ${hrnFd(today)}*، علشان تكون عارف موقفك بالظبط يا {أستاذ|أستاذة} *${first}* 👇`,'',
+    ...hrnHead(e,first),...(e.hireDate?[`🔹 *تاريخ التعيين:* ${hrnFd(e.hireDate)}`]:[]),hrnSEP,
+    '📌 *الملخص الإجمالي*',
+    `🔹 *عدد الأشهر المسجلة:* ${bi(items.length)}`,
+    `🔹 *إجمالي المخالفات والخصومات:* ${bi(ded.length)} — بإجمالي ${M2(totDed)}`,
+    `   ▫️ تأخير: ${bi(cnt('late'))} مرة (منها ${bi(ctx.all.filter(x=>x.k==='late'&&x.warn).length)} بإنذار)`,
+    `   ▫️ انصراف مبكر: ${bi(cnt('early'))} مرة`,
+    `   ▫️ غياب بدون إذن: ${bi(cnt('abs'))} يوم`,
+    `   ▫️ مخالفات سلوك وانضباط: ${bi(cnt('ded'))}`,
+    ...(exc.length?[`🔹 *غياب بعذر (بدون خصم):* ${PD(exc.length)}`]:[]),
+    `🔹 *المكافآت:* ${bi(bon.length)} = +${M2(bon.reduce((t,x)=>t+x.amt,0))}`,hrnSEP);
+  L.push('🗂 *التفصيل شهر بشهر*');
+  items.forEach(it=>{
+    const d=it.ev.filter(x=>hrnIsDed(x)&&x.ds<=today),b=it.ev.filter(x=>x.k==='bon'&&x.ds<=today);
+    L.push('',`📅 *${mLabel(it.mo)}* ${it.closed?'(معتمد)':'(مفتوح — لحد النهاردة)'} — مخالفات: ${bi(d.length)} — استقطاعات: ${M2(hrnMoTot(it.r))}${it.r.ref5?' 🚨 بلغ حد الجزاءات':''}`);
+    d.forEach(x=>L.push(`   ▫️ ${hrnSd(x.ds)} — ${hrnTitle(x,e)} — ${M2(x.amt)} — ${hrnArtShort(hrnArts(x).filter(k=>k!=='8.3').slice(0,2))}`));
+    b.forEach(x=>L.push(`   🎁 ${hrnSd(x.ds)} — ${x.reason||'مكافأة'} — +${M2(x.amt)}`));
+    if(!d.length&&!b.length)L.push('   ✅ بدون مخالفات');
+  });
+  L.push('',hrnSEP);
+  if(cur)L.push(...hrnLimits(e,cur.r,ctx,cur.mo),'');
+  const ak=[...new Set(ded.flatMap(hrnArts))];
+  if(ak.length)L.push(hrnSEP,'📖 *البنود اللي اتطبقت عليك (نص البند)*',...ak.map(hrnArtLine),hrnSEP);
+  if(ded.length)L.push(...hrnWarnTail(first,ctx,ctx.smoke>=3||(cur&&cur.r.ref5)));
+  else L.push(`🌟 *كلمة من ريكو ليك يا ${first}*`,'سجلّك نضيف تماماً لحد النهاردة، وده تميّز بجد — حافظ عليه 🏆💛');
+  L.push('',...hrnSign);
+  return hrnFinish(e,L);
+}
+
+/* ---------- 4) رسالة إقفال الشهر: كل يوم بيومه ---------- */
+function hrnClose(e,item,ctx){
+  const {r,mo}=item,first=hrnFirst(e),L=[],dim=new Date(+mo.slice(0,4),+mo.slice(5,7),0).getDate();
+  const recs={};(r.days||[]).forEach(d=>{recs[d.ds]=d});
+  const byDay={};item.ev.forEach(x=>{(byDay[x.ds]=byDay[x.ds]||[]).push(x)});
+  const ded=item.ev.filter(hrnIsDed),bon=item.ev.filter(x=>x.k==='bon');
+  const dedDays=[...new Set(ded.map(x=>x.ds))].sort();
+  L.push(`🔒📆 *إقفال شهر ${mLabel(mo)} — كشف يومك بيومك* 📆🔒`,hrnRED,
+    `🤖 أنا *ريكو* — الذكاء الاصطناعي بتاع *Apache HR System*، وجاي أبعتلك كشف حساب *كل يوم* في شهر ${mLabel(mo)} بعد إقفاله يا {أستاذ|أستاذة} *${first}*، وبالتفصيل *الأيام اللي اتخصم فيها منك وسبب كل خصم*، علشان تبقى عارف كل حاجة ومتحتاجش ترجع للقسم تسأل 👇`,'',
+    ...hrnHead(e,first),hrnSEP,
+    '📌 *ملخص الشهر*',
+    `🔹 *أيام الشهر:* ${PD(dim)}`,
+    `🔹 *أيام عليها خصم:* ${PD(dedDays.length)}`,
+    `🔹 *عدد المخالفات:* ${bi(ded.length)}`,
+    `🔻 *إجمالي الاستقطاعات:* ${M2(hrnMoTot(r))}`,
+    ...(r.adv?[`🔻 *السلف:* ${M2(r.adv)}`]:[]),
+    ...(r.ot?[`➕ *الإضافي:* ${M2(r.ot)}`]:[]),
+    ...(r.bon?[`➕ *المكافآت:* ${M2(r.bon)}`]:[]),
+    `💵 *صافي المرتب:* ${M2(r.net)} _(تفاصيل المرتب وصلتك أو هتوصلك في رسالة منفصلة)_`,hrnSEP);
+  /* أولاً: الأيام اللي اتخصم فيها — بالتفصيل */
+  L.push('🚨 *أولاً: الأيام اللي اتخصم فيها منك (بالتفصيل)*');
+  if(!dedDays.length)L.push('✅ مفيش أي يوم اتخصم فيه منك الشهر ده — شغل ممتاز 👏');
+  dedDays.forEach(ds=>{
+    const xs=(byDay[ds]||[]).filter(hrnIsDed);
+    L.push('',`🗓 *${hrnFd(ds)} — ${hrnWd(ds)}*`);
+    xs.forEach(x=>{
+      const g=hrnGrade(x),p=hrnPen(x),ar=hrnArts(x).filter(k=>k!=='8.3').slice(0,2);
+      L.push(`   🔸 *${hrnTitle(x,e)}*`,
+        ...(x.k!=='ded'&&x.reason?[`      ▫️ السبب المسجل: ${x.reason}`]:[]),
+        ...(g?[`      ▫️ التصنيف: ${g}`]:[]),
+        ...(p&&hrnPenVal(p)?[`      ▫️ الجزاء المقرر: ${hrnPenVal(p)}`]:[]),
+        `      🔻 الخصم: ${M2(x.amt)}`,
+        `      📖 السند: ${hrnArtShort(ar)}`);
+    });
+  });
+  const ak=[...new Set(ded.flatMap(hrnArts))];
+  if(ak.length)L.push('',hrnSEP,'📖 *نصوص البنود المستند إليها*',...ak.map(hrnArtLine));
+  /* ثانياً: كل يوم بيومه */
+  L.push('',hrnSEP,'📅 *ثانياً: كشف الشهر كامل — كل يوم بيومه*');
+  const EM={p:'✅',ad:'🚫',ac:'🚫',ae:'🟡',wo:'🏖',vn:'🌴',vc:'🌴',vs:'🤒',vo:'🌴'};
+  let emptyRun=[];
+  const flushEmpty=()=>{if(!emptyRun.length)return;
+    L.push(emptyRun.length===1?`▫️ ${hrnSd(emptyRun[0])} ${hrnWd(emptyRun[0])} — ⚪ بدون تسجيل`:`▫️ ${hrnSd(emptyRun[0])} ← ${hrnSd(emptyRun[emptyRun.length-1])} (${PD(emptyRun.length)}) — ⚪ بدون تسجيل`);emptyRun=[]};
+  for(let d=1;d<=dim;d++){
+    const ds=mo+'-'+pad(d),rec=recs[ds],xs=byDay[ds]||[],dx=xs.filter(hrnIsDed);
+    if(!rec&&!xs.length){emptyRun.push(ds);continue}
+    flushEmpty();
+    let line='';
+    if(!rec){line=`▫️ ${hrnSd(ds)} ${hrnWd(ds)} — ⚪ بدون تسجيل حضور`}
+    else{
+      const st=rec.r.st||'p',x=rec.x||{};
+      if(st==='p'){
+        const tm=(rec.r.in||rec.r.out)?` — ${bi(rec.r.in||'؟')} ← ${bi(rec.r.out||'؟')}`:'';
+        const fl=[];if(x.late>0)fl.push('⏰ تأخير '+PM(x.late));if(x.early>0)fl.push('🏃 مبكر '+PM(x.early));if(x.noOut)fl.push('⚠️ بلا انصراف');if(x.noIn)fl.push('⚠️ بلا حضور');
+        line=`${dx.length?'🔻':'✅'} ${hrnSd(ds)} ${hrnWd(ds)}${tm}${fl.length?' — '+fl.join(' + '):''}`;
+      }else line=`${EM[st]||'▫️'} ${hrnSd(ds)} ${hrnWd(ds)} — ${(ST[st]||st).replace(/ \(.*\)/,'')}${rec.r.reason?' — '+rec.r.reason:''}`;
+    }
+    L.push(line);
+    xs.filter(x=>!['abs','late','early','exc'].includes(x.k)).forEach(x=>{
+      const sign=x.k==='bon'||x.k==='otd'||x.k==='otn'?'➕':'🔻';
+      L.push(`      ${sign} ${hrnTitle(x,e)} — ${M2(x.amt)}`);
+    });
+    if(dx.length)L.push(`      🔻 خصم اليوم: ${M2(dx.reduce((t,x)=>t+x.amt,0))}`);
+  }
+  flushEmpty();
+  if(bon.length)L.push('',hrnSEP,'🎁 *ثالثاً: المكافآت*',...bon.map(x=>`   ▫️ ${hrnSd(x.ds)} — ${x.reason||'مكافأة'} — +${M2(x.amt)}`),'   📖 بند '+bi('16.1')+' — لائحة المكافآت');
+  L.push('',hrnSEP,...hrnLimits(e,r,ctx,mo),'');
+  if(ded.length)L.push(...hrnWarnTail(first,ctx,r.ref5||ctx.smoke>=3));
+  else L.push(hrnSEP,`🌟 *كلمة من ريكو ليك يا ${first}*`,'شهر نضيف من غير أي خصم! فخور بيك جداً، حافظ على الالتزام ده 🏆💛');
+  L.push('','📩 *كل التفاصيل اللي فوق هي نفسها اللي عندنا* — مفيش حاجة تفضل ناقصة، وأي حاجة مش واضحة اكتبلي هنا وهتتحوّل لـ HR.','',...hrnSign);
+  return hrnFinish(e,L);
+}
+
+/* ---------- الإرسال (مع تقسيم الرسائل الطويلة) ---------- */
+const HRN_LIM=30000;   /* أقصى طول للرسالة بعد الترميز في رابط واتساب — لو الرسالة أطول بتتقسم أجزاء */
+function hrnSplit(msg){
+  const enc=t=>encodeURIComponent(t).length;
+  if(enc(msg)<=HRN_LIM)return [msg];
+  /* نقسّم على الفواصل (💛 / 🔴) عشان كل جزء يبقى قسم كامل */
+  const lines=msg.split('\n'),blocks=[];let cur=[];
+  lines.forEach(l=>{if(/^\u200F?(💛{6}|🔴{6})$/.test(l)&&cur.length){blocks.push(cur.join('\n'));cur=[l]}else cur.push(l)});
+  if(cur.length)blocks.push(cur.join('\n'));
+  const parts=[];let acc='';
+  const push=t=>{if(t)parts.push(t)};
+  blocks.forEach(bk=>{
+    if(enc(bk)>HRN_LIM){push(acc);acc='';let c='';bk.split('\n').forEach(l=>{if(c&&enc(c+'\n'+l)>HRN_LIM){push(c);c=l}else c=c?c+'\n'+l:l});push(c);return}
+    if(acc&&enc(acc+'\n'+bk)>HRN_LIM){push(acc);acc=bk}else acc=acc?acc+'\n'+bk:bk;
+  });
+  push(acc);
+  return parts.map((p,i)=>`\u200F📨 *(الجزء ${bi(i+1)} من ${bi(parts.length)})*\n${p}`);
+}
+function hrnDeliver(e,msg,label){
+  const ph=phoneOf(e);if(!ph)toast('لا يوجد رقم واتساب مسجل لهذا الموظف — هيتفتح واتساب بدون رقم',1);
+  const parts=hrnSplit(msg);
+  if(parts.length===1)return openWA(ph,parts[0]);
+  let box=$('hrnBox');if(!box){box=document.createElement('div');box.id='hrnBox';box.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px';document.body.appendChild(box)}
+  box.innerHTML=`<div class="card" style="max-width:480px;width:100%"><h3><i class="fa-brands fa-whatsapp"></i> ${esc(label||'إرسال الرسالة')} — ${esc(e.nameAr)}</h3>
+   <p style="margin-bottom:12px;font-size:.82rem;line-height:1.8">الرسالة طويلة فاتقسمت <b>${parts.length}</b> أجزاء علشان واتساب يستقبلها كاملة. افتح كل جزء بالترتيب، واضغط إرسال في واتساب، وارجع اضغط الجزء اللي بعده.</p>
+   <div style="display:flex;flex-direction:column;gap:8px">${parts.map((_,i)=>`<button class="btn" style="color:#25D366;border-color:#25D366" data-a="hrnPart" data-i="${i}"><i class="fa-brands fa-whatsapp"></i> فتح الجزء ${i+1} من ${parts.length}</button>`).join('')}</div>
+   <div class="row" style="margin-top:14px"><button class="btn d" data-a="hrnClose">إغلاق</button></div></div>`;
+  HRN.parts=parts;HRN.ph=ph;
+}
+const HRN={parts:[],ph:''};
+
+/* ---------- نقاط الدخول من الأزرار ---------- */
+async function hrnPrep(e,mo){
+  const docs=await hrnDocs();const items=hrnItems(e,docs);
+  const item=mo?items.find(i=>i.mo===mo):null;
+  return{docs,items,item,ctx:hrnCtx(e,items,mo||null)};
+}
+async function hrnTx(id,mo){
+  try{
+    mo=mo||MONTH;
+    const Md=(mo===MONTH&&M)?M:await DB.get('pay_'+mo,null);if(!Md)return toast('بيانات الشهر غير موجودة',1);
+    const t=(Md.tx||[]).find(x=>String(x.id)===String(id));if(!t)return toast('الحركة غير موجودة',1);
+    const e=ALL.find(x=>String(x.id)===String(t.emp));if(!e)return toast('بيانات الموظف غير موجودة',1);
+    toast('جاري تجهيز رسالة ريكو…');
+    const {ctx}=await hrnPrep(e,mo);
+    const r=(Md.closed&&Md.closed.rows&&Md.closed.rows[e.id])||calc(e,Md,mo);
+    const ev=hrnEv({days:[],txs:r.txs||[]},mo).filter(x=>String(x.id)===String(id));
+    if(!ev.length)return toast('تعذر تجهيز الحركة',1);
+    if(!ctx.all.some(x=>String(x.id)===String(id)))ctx.all.push(...ev);
+    hrnDeliver(e,hrnNotice(e,r,mo,ev,ctx),'إشعار '+(t.type==='bon'?'مكافأة':t.type==='ded'?'مخالفة':'حركة'));
+  }catch(x){console.error(x);toast('تعذر تجهيز الرسالة: '+x.message,1)}
+}
+async function hrnDay(empId,ds){
+  try{
+    const e=ALL.find(x=>String(x.id)===String(empId));if(!e)return toast('الموظف غير موجود',1);
+    const mo=ds.slice(0,7);const {items,item,ctx}=await hrnPrep(e,mo);
+    let it=item;if(!it){/* الشهر الحالي غير مفهرس بعد */const Md=await DB.get('pay_'+mo,null);if(Md){const r=Md.closed?(Md.closed.rows||{})[e.id]:calc(e,Md,mo);if(r)it={mo,r,closed:!!Md.closed,ev:hrnEv(r,mo)}}}
+    if(!it)return toast('لا توجد بيانات لهذا اليوم',1);
+    const ev=it.ev.filter(x=>x.ds===ds&&hrnIsDed(x));
+    if(!ev.length)return toast('مفيش خصم أو مخالفة في اليوم ده',1);
+    if(!ctx.all.length)ctx.all.push(...it.ev);
+    hrnDeliver(e,hrnNotice(e,it.r,mo,ev,ctx),'إشعار مخالفة');
+  }catch(x){console.error(x);toast('تعذر تجهيز الرسالة: '+x.message,1)}
+}
+async function hrnReport(kind,mo,empId){
+  try{
+    const e=ALL.find(x=>String(x.id)===String(empId||RECSEL));if(!e)return toast('اختر موظفاً أولاً',1);
+    toast('جاري تجهيز رسالة ريكو…');
+    const {items,item,ctx}=await hrnPrep(e,kind==='todate'?null:mo);
+    if(!items.length)return toast('لا توجد بيانات مسجلة لهذا الموظف',1);
+    if(kind==='todate')return hrnDeliver(e,hrnToDate(e,items,ctx),'التقرير الشامل');
+    if(!item)return toast('لا توجد بيانات لهذا الشهر',1);
+    if(kind==='close'){
+      if(!item.closed&&!confirm('شهر '+mLabel(mo)+' لسه مش مقفول — الرسالة هتكون مبدئية لحد دلوقتي. تكمل؟'))return;
+      return hrnDeliver(e,hrnClose(e,item,ctx),'رسالة إقفال الشهر');
+    }
+    return hrnDeliver(e,hrnMonthLog(e,item,ctx),'سجل المخالفات الشهري');
+  }catch(x){console.error(x);toast('تعذر تجهيز الرسالة: '+x.message,1)}
+}
+function hrnToolbar(e,items){
+  const mo=(RECMO&&items.find(i=>i.mo===RECMO)?RECMO:items[items.length-1].mo);
+  return `<div class="card noprint" style="border-color:rgba(37,211,102,.35)"><h3><i class="fa-brands fa-whatsapp" style="color:#25D366"></i> رسائل ريكو لـ ${esc(e.nameAr)}</h3>
+   <div class="row"><div class="f"><label>الشهر</label><select id="hrnMo">${[...items].reverse().map(i=>`<option value="${i.mo}"${i.mo===mo?' selected':''}>${mLabel(i.mo)}${i.closed?'':' (مفتوح)'}</option>`).join('')}</select></div>
+   <button class="btn" style="color:#25D366;border-color:#25D366" data-a="hrnLog"><i class="fas fa-clipboard-list"></i> سجل المخالفات الشهري</button>
+   <button class="btn" style="color:#25D366;border-color:#25D366" data-a="hrnTodate"><i class="fas fa-scroll"></i> تقرير شامل حتى النهاردة</button>
+   <button class="btn" style="color:#25D366;border-color:#25D366" data-a="hrnCls"><i class="fas fa-lock"></i> رسالة إقفال الشهر (يوم بيوم)</button></div>
+   <p class="mut" style="font-size:.74rem;margin-top:8px">كل رسالة بتتفتح في واتساب جاهزة للإرسال لرقم الموظف، وفيها بنود اللايحة والحدود المسموحة وتنبيه بعدم التكرار.</p></div>`;
+}
+
+/* ---------- إرسال إقفال الشهر لكل الموظفين (واحد واحد) ---------- */
+async function hrnCloseAll(){
+  if(!M.closed)return toast('اقفل الشهر أولًا',1);
+  try{
+    toast('جاري تجهيز رسائل الإقفال…');
+    const docs=await hrnDocs();WAQ=[];
+    EMPS.forEach(e=>{const items=hrnItems(e,docs);const item=items.find(i=>i.mo===MONTH);if(!item)return;
+      const ctx=hrnCtx(e,items,MONTH);WAQ.push({e,r:item.r,msg:hrnClose(e,item,ctx)})});
+    WAI=0;WAK='close';waStep();
+  }catch(x){console.error(x);toast('تعذر التجهيز: '+x.message,1)}
+}
+let WAK='pay';
+
+Object.assign(A,{
+  wTx:b=>hrnTx(b.dataset.i,b.dataset.mo),
+  wDay:b=>{if(DIRTY)return toast('احفظ اليوم الأول علشان الرسالة تطلع بالبيانات الصحيحة',1);hrnDay(b.dataset.e,b.dataset.d)},
+  wcl:b=>hrnReport('close',MONTH,b.dataset.id),wcAll:hrnCloseAll,
+  hrnLog:()=>hrnReport('log',$('hrnMo').value),hrnTodate:()=>hrnReport('todate'),hrnCls:()=>hrnReport('close',$('hrnMo').value),
+  hrnPart:b=>openWA(HRN.ph,HRN.parts[+b.dataset.i]),hrnClose:()=>{const b=$('hrnBox');if(b)b.remove()}
+});
+
+document.addEventListener('input',e=>{const tr=e.target.closest('#p_att tr[data-e]');if(tr){DIRTY=true;updRow(tr)}});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='attDate'){if(DIRTY&&!confirm('فيه تعديلات حضور لم تُحفظ. هتضيع لو غيّرت اليوم. تكمل؟')){t.value=ATTD;return}if(t.value&&t.value.slice(0,7)===MONTH){ATTD=t.value;rAtt()}else t.value=ATTD}
+  else if(t.id==='tx_t')txType();
+  else if(t.id==='tx_v'||t.id==='tx_w')txPreset();
+  else if(t.id==='recE'){RECSEL=t.value;RECMO='';rRec()}
+  else if(t.closest('#p_wages tr[data-e]'))wageChange(t.closest('tr'));
+  else if(t.classList.contains('sh')&&(t.closest('#p_att tr[data-e]')||t.closest('#monT tr[data-d]'))){
+    const tr=t.closest('tr'),mon=!!tr.dataset.d,S=shiftById(t.value);
+    if(tr.querySelector('.st').value==='p'){tr.querySelector('.ti').value=S.flex?'':S.start;tr.querySelector('.to').value=S.flex?'':S.end}
+    if(mon){MDIRTY=true;updMonRow(tr);updMonSum()}else{DIRTY=true;tr.dataset.shEdit='1';updRow(tr);shChg()}}
+});
+const START=()=>CFG.startMonth||'2026-10';
+function monthOpts(){const sm=START(),from=$('mY').value===sm.slice(0,4)?+sm.slice(5,7):1;$('mM').innerHTML=MN.map((n,i)=>i+1>=from?`<option value="${pad(i+1)}">${n}</option>`:'').join('')}
+function initMonthUI(){const sy=+START().slice(0,4),y0=Math.max(new Date().getFullYear(),sy);let ys='';for(let y=sy;y<=y0+1;y++)ys+=`<option>${y}</option>`;$('mY').innerHTML=ys;$('mY').value=MONTH.slice(0,4);monthOpts();$('mM').value=MONTH.slice(5,7)}
+async function onMonth(){if(DIRTY&&!confirm('فيه تعديلات حضور لم تُحفظ. هتضيع لو غيّرت الشهر. تكمل؟')){initMonthUI();return}DIRTY=false;MONTH=$('mY').value+'-'+$('mM').value;ATTD='';RECMO='';try{await loadMonth();go(TAB)}catch(x){toast(x.message,1)}}
+$('mM').addEventListener('change',onMonth);$('mY').addEventListener('change',()=>{const c=$('mM').value;monthOpts();if([...$('mM').options].some(o=>o.value===c))$('mM').value=c;onMonth()});
+/* بحث بالاسم: بيخفي الصفوف اللي مش مطابقة في التبويب الحالي (الإجماليات تفضل على النطاق كله) */
+const nq=t=>String(t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+function applySearch(){
+  const q=nq(($('sQ')||{}).value);
+  if(TAB==='rec'){const sel=$('recE');if(sel&&q){const o=[...sel.options].find(x=>nq(x.textContent).includes(q));if(o&&sel.value!==o.value){sel.value=o.value;RECSEL=o.value;RECMO='';rRec()}}return}
+  if(!['att','tx','sum','wages'].includes(TAB))return;
+  const pn=$('p_'+TAB);if(!pn)return;let shown=0,tot=0;
+  pn.querySelectorAll('tbody tr').forEach(tr=>{if(tr.querySelector('td[colspan]')&&tr.children.length===1)return;tot++;const ok=!q||nq(tr.textContent).includes(q);tr.style.display=ok?'':'none';if(ok)shown++});
+  let n=$('sQn');if(!n){n=document.createElement('div');n.id='sQn';n.className='mut noprint';n.style.cssText='font-size:.76rem;margin:0 0 8px';pn.insertBefore(n,pn.firstChild)}
+  const msg=q?`نتيجة البحث: ${shown} من ${tot}. (الإجماليات أسفل الجدول تخص النطاق كله)`:'';if(n.textContent!==msg)n.textContent=msg;
+}
+let _st;new MutationObserver(()=>{clearTimeout(_st);_st=setTimeout(applySearch,30)}).observe(document.querySelector('.wrap'),{childList:true,subtree:true});
+$('sQ').addEventListener('input',applySearch);
+$('sQx').addEventListener('click',()=>{$('sQ').value='';applySearch();$('sQ').focus()});
+$('sC').addEventListener('change',()=>setScope($('sC').value));
+$('btnRef').addEventListener('click',async()=>{
+  if(DIRTY&&!confirm('فيه تعديلات حضور لم تُحفظ. هتضيع لو حدّثت. تكمل؟'))return;
+  try{DIRTY=false;const [c,e]=await Promise.all([PayCore.loadCfg(),DB.get('employees',[])]);CFG=c;ALL=(Array.isArray(e)?e:[]).filter(x=>x&&x.id!==undefined&&!isChief(x));await loadMonth();go(TAB);toast('تم تحديث البيانات')}catch(x){toast('تعذر التحديث: '+x.message,1)}
+});
+/* مزامنة تلقائية: أي تعديل من صفحة تانية بيظهر هنا لوحده (لو مفيش حضور لم يُحفظ) */
+let _syncWarned=false;
+Store.onChange(async()=>{
+  if(typeof CFG==='undefined'||!CFG)return;
+  if(DIRTY){if(!_syncWarned){_syncWarned=true;toast('فيه تعديلات جديدة من صفحة تانية — احفظ حضورك ثم دوس تحديث')}return}
+  _syncWarned=false;
+  try{const [c,e]=await Promise.all([PayCore.loadCfg(),DB.get('employees',[])]);CFG=c;ALL=(Array.isArray(e)?e:[]).filter(x=>x&&x.id!==undefined&&!isChief(x));await loadMonth();go(TAB)}catch(x){}
+});
+window.addEventListener('beforeunload',e=>{if(DIRTY&&TAB==='att'){e.preventDefault();e.returnValue=''}});
+$('lo').addEventListener('click',async e=>{e.preventDefault();await AuthModule.logout();location.href='./index.html'});
+
+
+/* ================= استيراد جدول الحضور (لصق من إكسل أو ملف CSV) =================
+   بيقرأ الجدول، يربط الأسماء بالموظفين، يعرض معاينة، وبعد التأكيد يكتب الأيام في الحضور اليومي تلقائي. */
+const IMP={raw:[],nameMap:{},shMap:{},ov:{},o:{leave:'wo',replace:true,excuse:true,tx:true,issues:false},res:[],names:{},shKeys:{},stage:0,skipEmpty:0};
+const impDig=s=>String(s==null?'':s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).trim();
+const impN=s=>nq(s).replace(/[()]/g,' ').replace(/\s+/g,' ').trim();
+const impNum=v=>{v=impDig(v).replace(/,/g,'');return /^\d+(\.\d+)?$/.test(v)?+v:0};
+function impSplit(text){
+  text=String(text||'').replace(/^\ufeff/,'');
+  const first=text.split(/\r?\n/).find(l=>l.trim())||'';
+  const del=first.includes('\t')?'\t':(first.split(';').length>first.split(',').length?';':',');
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"'&&cur==='')q=true;
+    else if(c===del){row.push(cur);cur=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);cur='';rows.push(row);row=[]}
+    else cur+=c}
+  row.push(cur);rows.push(row);
+  return rows.filter(r=>r.some(x=>String(x).trim()));
+}
+function impHead(h){
+  const m={};
+  h.forEach((x,i)=>{const k=nq(x),set=(n,c)=>{if(c&&m[n]===undefined)m[n]=i};
+    set('date',k==='التاريخ'||k==='تاريخ');
+    set('name',k.startsWith('اسم الموظف')||k==='الموظف'||k==='الاسم');
+    set('status',k==='الحاله');
+    set('shift',k==='الشيفت');set('shIn',k==='دخول الشيفت');set('shOut',k==='خروج الشيفت');
+    set('in',k==='الحضور الفعلي');set('out',k==='الانصراف الفعلي');
+    set('absType',k==='نوع الغياب');set('adv',k==='سلفه');set('ded',k==='خصم');set('dedWhy',k==='سبب الخصم');
+    set('bonus',k.startsWith('اضافه'));set('comm',k.startsWith('عموله'));set('ot',k.startsWith('ساعات اضافي'));
+    set('note',k==='ملاحظات'||k==='ملاحظه');
+  });
+  return m;
+}
+function impTime(v){
+  v=impDig(v);if(!v)return{t:''};
+  const m=/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(ص|م|am|pm)?$/i.exec(v);
+  if(!m)return{t:'',bad:v};
+  let h=+m[1];const mi=+m[2],ap=(m[3]||'').toLowerCase();
+  if(mi>59||h>23||(ap&&(h>12||h===0)))return{t:'',bad:v};
+  if(ap==='م'||ap==='pm'){if(h<12)h+=12}else if(ap==='ص'||ap==='am'){if(h===12)h=0}
+  return{t:pad(h)+':'+pad(mi)};
+}
+function impDate(v){
+  v=impDig(v);let y,mo,d,m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(v);
+  if(m){d=+m[1];mo=+m[2];y=+m[3]}else if((m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v))){y=+m[1];mo=+m[2];d=+m[3]}else return'';
+  const t=new Date(y,mo-1,d);if(t.getFullYear()!==y||t.getMonth()!==mo-1||t.getDate()!==d)return'';
+  return y+'-'+pad(mo)+'-'+pad(d);
+}
+function impParse(text){
+  const rows=impSplit(text);
+  let hi=-1,H={};
+  for(let i=0;i<Math.min(rows.length,15);i++){const h=impHead(rows[i]);if(h.date!==undefined&&h.name!==undefined&&h.status!==undefined){hi=i;H=h;break}}
+  if(hi<0)return{err:'مش لاقي صف العناوين. لازم يكون فيه أعمدة: التاريخ، اسم الموظف، الحالة'};
+  const g=(r,k)=>H[k]===undefined?'':String(r[H[k]]==null?'':r[H[k]]).trim();
+  const raw=[];let empty=0;
+  rows.slice(hi+1).forEach((r,i)=>{
+    const o={ln:hi+2+i,dateRaw:g(r,'date'),name:g(r,'name'),status:g(r,'status'),shift:g(r,'shift'),shIn:g(r,'shIn'),shOut:g(r,'shOut'),
+      in:impTime(g(r,'in')),out:impTime(g(r,'out')),absType:g(r,'absType'),adv:g(r,'adv'),ded:g(r,'ded'),dedWhy:g(r,'dedWhy'),
+      bonus:g(r,'bonus'),comm:g(r,'comm'),ot:g(r,'ot'),note:g(r,'note')};
+    o.ds=impDate(o.dateRaw);
+    if(!o.name&&!o.dateRaw)return;
+    if(!o.status){empty++;return}
+    raw.push(o);
+  });
+  return{raw,empty};
+}
+/* ----- ربط الاسماء ----- */
+function impMatch(list,k){
+  const ex=list.filter(e=>impN(e.nameAr)===k);if(ex.length===1)return{e:ex[0],t:'exact'};if(ex.length>1)return{amb:ex};
+  const tk=k.split(' ');
+  const fz=list.filter(e=>{const t2=impN(e.nameAr).split(' '),[a,b]=tk.length<=t2.length?[tk,t2]:[t2,tk];return a.length>=3&&a.every(w=>b.includes(w))});
+  if(fz.length===1)return{e:fz[0],t:'fuzzy'};if(fz.length>1)return{amb:fz};
+  return null;
+}
+function impEmp(name){
+  const k=impN(name);if(!k)return{};
+  if(Object.prototype.hasOwnProperty.call(IMP.nameMap,k)){const v=IMP.nameMap[k];if(v==='')return{ignored:1};const e=EMPS_ALL.find(x=>String(x.id)===v);return e?{e,t:'manual'}:{}}
+  const m=impMatch(EMPS_ALL,k);if(m)return m;
+  const h=impMatch(ALL,k);if(h&&h.e)return{hidden:h.e};
+  return{};
+}
+/* ----- الشيفت ----- */
+function impShiftAuto(raw){
+  const k=impN(raw.shift);
+  const byN=k&&CFG.shifts.find(s=>impN(s.n)===k);if(byN)return byN.id;
+  const a=impTime(raw.shIn).t,b=impTime(raw.shOut).t;
+  if(a&&b){const s=CFG.shifts.find(s=>s.start===a&&s.end===b);if(s)return s.id}
+  return '';
+}
+const impShKey=raw=>impN(raw.shift)||((raw.shIn||'')+'-'+(raw.shOut||''));
+function impShift(raw){const k=impShKey(raw);return Object.prototype.hasOwnProperty.call(IMP.shMap,k)?IMP.shMap[k]:impShiftAuto(raw)}
+/* ----- الحالة ----- */
+function impStatus(r){
+  const s=nq(r.status);
+  if(/^حاضر|^حضور/.test(s))return'p';
+  if(/^اجازه/.test(s))return IMP.o.leave;
+  if(/^غائب|^غايب|^غياب/.test(s)){
+    if(impNum(r.ded)>0)return'ac';
+    return /بخصم|اليوم|يوم/.test(nq(r.absType)+' '+nq(r.ded))?'ad':'ae';
+  }
+  return'';
+}
+const IMP_EXC=/(^|\s)(اذن|اكسكيوز|اكسكيوس|excuse|تصريح)/;
+/* ----- التحليل الكامل (بيتعاد عند أي تغيير في الخيارات) ----- */
+function impResolve(){
+  const out=[],last={},names={},shKeys={};
+  IMP.raw.forEach(r=>{
+    const x={r,ln:r.ln,w:[],info:[],skip:'',e:null,id:'',ds:r.ds,rec:null,tx:[],st:''};out.push(x);
+    const k=impN(r.name);
+    if(!names[k])names[k]={name:r.name,n:0,res:impEmp(r.name)};names[k].n++;
+    const sk=impShKey(r);if(r.status&&!shKeys[sk])shKeys[sk]={label:r.shift||(r.shIn+' → '+r.shOut),raw:r,n:0};if(shKeys[sk])shKeys[sk].n++;
+    if(!r.ds){x.skip='تاريخ غير مفهوم: '+r.dateRaw;return}
+    if(r.ds.slice(0,7)!==MONTH){x.skip='من شهر تاني ('+r.ds.slice(0,7)+') — غيّر الشهر من فوق وكرر الاستيراد';x.other=1;return}
+    const m=names[k].res;
+    if(m.ignored){x.skip='الاسم متجاهل';return}
+    if(m.amb){x.skip='الاسم بيطابق أكتر من موظف — اربطه من «ربط الأسماء»';return}
+    if(m.hidden){x.skip='الموظف مش ظاهر في الصفحة دي (موقوف / غير مؤمن عليه / خارج الشهر)';return}
+    if(!m.e){x.skip='موظف غير معروف — اربطه من «ربط الأسماء»';return}
+    const e=m.e;x.e=e;x.id=String(e.id);
+    if(!gInfo(e,MONTH).dates.includes(r.ds)){x.skip='اليوم ده خارج فترة عمل الموظف';return}
+    const ov=IMP.ov[r.ln];let st=ov&&ov.st!==undefined?ov.st:impStatus(r);x.auto=impStatus(r);
+    if(st==='skip'){x.skip='متجاهل بواسطتك';return}
+    if(!st){x.skip='حالة غير معروفة «'+r.status+'» — اختر الحالة من القائمة';return}
+    x.st=st;
+    const profSh=(CFG.prof[e.id]||{}).shift||CFG.shifts[0].id;
+    let shId=impShift(r);if(!shId||!CFG.shifts.some(s=>s.id===shId))shId=profSh;
+    x.shId=shId;const S=shInfo(shiftById(shId)),open=isOpen(e)||S.flex;
+    const rec={st};if(shId!==profSh)rec.sh=shId;
+    let note=r.note;
+    if(st==='p'){
+      let ti=r.in.t,to=r.out.t;
+      if(r.in.bad)x.w.push('وقت الحضور «'+r.in.bad+'» غير مفهوم — اتساب فاضي');
+      if(r.out.bad)x.w.push('وقت الانصراف «'+r.out.bad+'» غير مفهوم — اتساب فاضي');
+      if(!ti&&!to&&!note&&!open){x.skip='مفيش وقت حضور ولا انصراف';return}
+      if(ti&&!to&&!r.out.bad)x.w.push('مفيش انصراف');
+      if(!ti&&to&&!r.in.bad)x.w.push('مفيش حضور');
+      if(ti&&to&&ti===to){x.w.push('الحضور = الانصراف — اتساب الانصراف فاضي');to=''}
+      if(ti&&to&&S.st+S.len<1440&&tm(to)<tm(ti))x.w.push('الانصراف قبل الحضور — راجع الأوقات');
+      if(IMP.o.excuse&&ti&&!open&&IMP_EXC.test(nq(note))){
+        const lm=norm(tm(ti)-S.st);
+        if(lm>0){const h=Math.floor(S.st/60)%24,sv=pad(h)+':'+pad(S.st%60);x.info.push('إذن/اكسكيوز: الحضور اتحسب '+sv+' بدل '+ti);note=note+' — الدخول الفعلي '+ti;ti=sv}
+      }
+      rec.in=ti;rec.out=to;
+    }
+    if(st==='ac'){const a=impNum(r.ded);if(!(a>0)){x.w.push('مفيش مبلغ خصم — اتحولت لغياب بخصم يوم');rec.st=x.st='ad'}else rec.amt=a;if(!note){note='غياب بخصم مبلغ محدد (مستورد من الجدول)'}}
+    if(st==='ae'&&!note){note='غياب بعذر بدون خصم (مستورد من الجدول)';x.w.push('مفيش سبب — استخدمنا سبب افتراضي')}
+    if(note)rec.reason=note;
+    x.rec=rec;
+    if((M.att[x.id]||{})[r.ds])x.exists=1;
+    /* حركات مالية */
+    if(IMP.o.tx){
+      const mk=(t,f,v,why)=>x.tx.push({id:'imp_'+x.id+'_'+r.ds+'_'+f,emp:x.id,type:t,date:r.ds,amt:v,reason:why});
+      const adv=impNum(r.adv),ded=impNum(r.ded),bon=impNum(r.bonus),com=impNum(r.comm);
+      if(adv>0)mk('adv','adv',adv,r.note||'سلفة (مستورد)');
+      if(ded>0&&rec.st!=='ac')mk('ded','ded',ded,r.dedWhy||r.note||'خصم (مستورد من الجدول)');
+      if(bon>0)mk('bon','bon',bon,r.note||'إضافة (مستورد من الجدول)');
+      if(com>0)mk('bon','com',com,'عمولة'+(r.note?' — '+r.note:''));
+    }
+    const ot=impDig(r.ot);if(ot&&!/^0*:?0*$/.test(ot))x.w.push('فيه ساعات إضافي ('+ot+') — مش بتتستورد، ضيفها من تبويب الحركات');
+    /* مكرر */
+    const key=x.id+'|'+r.ds;
+    if(last[key]){last[key].skip='مكرر لنفس اليوم — اتاخد الصف الأخير (سطر '+r.ln+')';last[key].dup=1;x.w.push('فيه صف تاني لنفس اليوم (سطر '+last[key].ln+') — اتاخد ده')}
+    last[key]=x;
+  });
+  /* لو استبدال الموجود مقفول */
+  out.forEach(x=>{if(!x.skip&&x.exists&&!IMP.o.replace)x.skip='متسجل قبل كده (اتساب)'});
+  IMP.res=out;IMP.names=names;IMP.shKeys=shKeys;
+}
+/* ----- الواجهة ----- */
+const impBox=()=>$('imp');
+function openImp(){
+  if(!M)return;if(M.closed)return toast('الشهر مغلق',1);
+  if(DIRTY&&!confirm('فيه تعديلات حضور لم تُحفظ. هتضيع لو كملت. تكمل؟'))return;
+  IMP.stage=0;IMP.raw=[];IMP.nameMap={};IMP.shMap={};IMP.ov={};IMP.res=[];
+  impBox().classList.add('on');impDraw();
+}
+function impClose(){impBox().classList.remove('on')}
+function impDraw(){
+  const b=$('impB'),back=$('impBack'),go=$('impGo');
+  if(IMP.stage===0){
+    back.style.display='none';go.style.display='none';
+    b.innerHTML=`<div class="banner w">انسخ جدول الحضور كله من إكسل (بالعناوين) والصقه هنا، أو ارفع ملف CSV. هيتوزّع على الأيام لوحده بعد ما تراجع المعاينة. الشهر الحالي: <b>${esc(mLabel(MONTH))}</b> — الأيام من شهور تانية بتتجاهل.</div>
+     <textarea id="impT" placeholder="الصق الجدول هنا…" spellcheck="false"></textarea>
+     <div class="row" style="margin-top:10px"><div class="f"><label>أو ملف CSV / TSV / TXT</label><input type="file" id="impF" accept=".csv,.tsv,.txt,text/plain,text/csv"></div><button class="btn p" data-a="impParse"><i class="fas fa-magnifying-glass"></i> تحليل ومعاينة</button></div>`;
+    return;
+  }
+  back.style.display='';impPrev();
+}
+function impParseGo(){
+  const t=$('impT').value;if(!t.trim())return toast('الصق الجدول الأول',1);
+  const p=impParse(t);if(p.err)return toast(p.err,1);
+  if(!p.raw.length)return toast('مفيش صفوف فيها حالة (حاضر / إجازة / غائب)',1);
+  IMP.raw=p.raw;IMP.skipEmpty=p.empty;IMP.nameMap={};IMP.shMap={};IMP.ov={};IMP.stage=1;impDraw();
+}
+function impPrev(){
+  impResolve();
+  const b=$('impB'),sc=b.scrollTop,R=IMP.res,ok=R.filter(x=>!x.skip),sk=R.filter(x=>x.skip);
+  const cnt=k=>ok.filter(x=>x.rec.st===k).length,rep=ok.filter(x=>x.exists).length,nTx=ok.reduce((t,x)=>t+x.tx.length,0),nW=ok.filter(x=>x.w.length).length;
+  const chip=(t,c)=>`<span class="chip"${c?` style="color:${c};border-color:${c}"`:''}>${t}</span>`;
+  let h='<div style="margin-bottom:10px">'+chip('هيتسجل: <b>'+ok.length+'</b> يوم','var(--green)')+chip('حضور '+cnt('p'))+chip('غياب بخصم '+(cnt('ad')+cnt('ac')))+chip('غياب بعذر '+cnt('ae'))+chip('إجازات '+ok.filter(x=>x.rec.st!=='p'&&x.rec.st!=='ad'&&x.rec.st!=='ac'&&x.rec.st!=='ae').length)
+    +(rep?chip('هيستبدل '+rep+' سجل موجود','var(--y)'):'')+(nTx?chip('حركات مالية '+nTx):'')+(nW?chip('تنبيهات '+nW,'var(--y)'):'')+(sk.length?chip('متخطي '+sk.length,'var(--rl)'):'')+(IMP.skipEmpty?chip('صفوف بدون حالة '+IMP.skipEmpty+' (اتجاهلت)'):'')+'</div>';
+  /* خيارات */
+  h+=`<div class="card"><h3>الخيارات</h3><div class="row">
+    <div class="f"><label>«إجازة» في الجدول تتسجل</label><select id="impLeave">${Object.entries(ST).filter(([k])=>k!=='p'&&k!=='ad'&&k!=='ac').map(([k,v])=>`<option value="${k}"${IMP.o.leave===k?' selected':''}>${esc(v)}</option>`).join('')}</select></div>
+    <div class="f"><label>لو اليوم متسجل قبل كده</label><select id="impRep"><option value="1"${IMP.o.replace?' selected':''}>استبدله بالجدول</option><option value="0"${IMP.o.replace?'':' selected'}>سيبه زي ما هو</option></select></div>
+    <label style="display:flex;gap:6px;align-items:center;font-size:.8rem;font-weight:700"><input type="checkbox" id="impEx"${IMP.o.excuse?' checked':''}> الحضور المتأخر اللي ملاحظته «إذن / اكسكيوز» يتحسب في الميعاد</label>
+    <label style="display:flex;gap:6px;align-items:center;font-size:.8rem;font-weight:700"><input type="checkbox" id="impTx"${IMP.o.tx?' checked':''}> استيراد (سلفة / خصم / إضافة / عمولة) لو موجودة</label>
+    <label style="display:flex;gap:6px;align-items:center;font-size:.8rem;font-weight:700"><input type="checkbox" id="impIss"${IMP.o.issues?' checked':''}> اعرض الصفوف اللي فيها مشاكل بس</label></div></div>`;
+  /* ربط الأسماء */
+  const nm=Object.entries(IMP.names).filter(([k,v])=>v.res.t!=='exact'||IMP.nameMap[k]!==undefined);
+  const nmShow=Object.entries(IMP.names).filter(([k,v])=>v.res.t!=='exact'&&v.res.t!=='manual'||v.res.t==='manual'||v.res.ignored);
+  if(nmShow.length){
+    const opts=sel=>`<option value="">— تجاهل هذا الاسم —</option>`+EMPS_ALL.map(e=>`<option value="${esc(e.id)}"${String(sel)===String(e.id)?' selected':''}>${esc(e.nameAr)}</option>`).join('');
+    h+=`<div class="card"><h3>ربط الأسماء (${nmShow.length})</h3><div class="sc"><table><thead><tr><th>الاسم في الجدول</th><th>عدد الأيام</th><th>الحالة</th><th>الموظف في النظام</th></tr></thead><tbody>`+
+    nmShow.map(([k,v])=>{const r=v.res,t=r.t==='fuzzy'?'<span class="warn">تطابق تقريبي — راجعه</span>':r.t==='manual'?'<span class="pos">مربوط يدويًا</span>':r.hidden?'<span class="neg">مش ظاهر في الصفحة دي ('+esc(r.hidden.nameAr)+')</span>':r.amb?'<span class="neg">بيطابق أكتر من موظف</span>':r.ignored?'<span class="mut">متجاهل</span>':'<span class="neg">مش لاقيه</span>';
+      return `<tr><td><b>${esc(v.name)}</b></td><td class="num">${v.n}</td><td>${t}</td><td><select class="impNm" data-k="${esc(k)}">${opts(r.e?r.e.id:'')}</select></td></tr>`}).join('')+'</tbody></table></div></div>';
+  }
+  /* ربط الشيفتات */
+  const shk=Object.entries(IMP.shKeys);
+  if(shk.length){
+    h+=`<div class="card"><h3>ربط الشيفتات</h3><div class="sc"><table><thead><tr><th>الشيفت في الجدول</th><th>مواعيده</th><th>عدد الأيام</th><th>الشيفت في النظام</th></tr></thead><tbody>`+
+    shk.map(([k,v])=>{const cur=Object.prototype.hasOwnProperty.call(IMP.shMap,k)?IMP.shMap[k]:impShiftAuto(v.raw);
+      return `<tr><td><b>${esc(v.label)}</b></td><td class="num">${esc(v.raw.shIn)} → ${esc(v.raw.shOut)}</td><td class="num">${v.n}</td><td><select class="impSh" data-k="${esc(k)}"><option value=""${cur?'':' selected'}>— شيفت الموظف الحالي —</option>${CFG.shifts.map(s=>`<option value="${esc(s.id)}"${s.id===cur?' selected':''}>${esc(s.n)} (${esc(s.start)}–${esc(s.end)})</option>`).join('')}</select></td></tr>`}).join('')+'</tbody></table></div></div>';
+  }
+  /* الجدول */
+  let rows=R.filter(x=>!IMP.o.issues||x.skip||x.w.length);const cap=700,more=rows.length-cap;rows=rows.slice(0,cap);
+  const stOpts=(sel)=>`<option value=""${sel?'':' selected'}>— اختر —</option>`+Object.entries(ST).map(([k,v])=>`<option value="${k}"${sel===k?' selected':''}>${esc(v)}</option>`).join('')+`<option value="skip"${sel==='skip'?' selected':''}>تجاهل الصف</option>`;
+  h+=`<div class="sc"><table><thead><tr><th>سطر</th><th>التاريخ</th><th>الموظف</th><th>الحالة</th><th>الشيفت</th><th>دخول</th><th>خروج</th><th>ملاحظات / تنبيهات</th></tr></thead><tbody>`+
+  rows.map(x=>{const r=x.r,cur=(IMP.ov[r.ln]&&IMP.ov[r.ln].st!==undefined)?IMP.ov[r.ln].st:(x.auto!==undefined?x.auto:impStatus(r)),ec=x.e?esc(x.e.nameAr):esc(r.name);
+    const tm2=x.rec&&x.rec.st==='p'?[x.rec.in||'—',x.rec.out||'—']:['—','—'];
+    const msgs=(x.skip?[`<span class="neg">⛔ ${esc(x.skip)}</span>`]:[]).concat(x.w.map(m=>`<span class="warn">⚠ ${esc(m)}</span>`),x.info.map(m=>`<span style="color:var(--blue)">ℹ ${esc(m)}</span>`),x.exists&&!x.skip?['<span class="warn">↻ هيستبدل سجل موجود</span>']:[],x.tx.map(t=>`<span class="mut">+ ${TX[t.type]} ${n2(t.amt)}</span>`),r.note?[`<span class="mut">${esc(r.note)}</span>`]:[]).join('<br>');
+    return `<tr class="${x.skip?'sk':''}"><td class="num mut">${r.ln}</td><td class="num">${esc(r.ds||r.dateRaw)}</td><td>${ec}</td><td><select class="impRow" data-ln="${r.ln}">${stOpts(cur)}</select></td><td>${x.shId?esc(shiftById(x.shId).n):'<span class="mut">—</span>'}</td><td class="num">${tm2[0]}</td><td class="num">${tm2[1]}</td><td style="font-size:.74rem">${msgs}</td></tr>`}).join('')+'</tbody></table></div>'+(more>0?`<div class="mut" style="margin-top:8px">… و ${more} صف تانيين مش معروضين (هيتستوردوا عادي).</div>`:'');
+  b.innerHTML=h;b.scrollTop=sc;
+  const go=$('impGo');go.style.display='';go.disabled=!ok.length;go.innerHTML='<i class="fas fa-check"></i> استيراد '+ok.length+' يوم';
+}
+async function impCommit(){
+  if(M.closed)return toast('الشهر مغلق',1);
+  const ok=IMP.res.filter(x=>!x.skip);if(!ok.length)return toast('مفيش حاجة تتستورد',1);
+  const byE={},bad=new Set(),msgs=[];
+  ok.filter(x=>x.rec.st==='wo').forEach(x=>(byE[x.id]=byE[x.id]||[]).push([x.ds,'wo']));
+  for(const id of Object.keys(byE)){
+    const m=await woCheck(id,byE[id]);
+    if(m){byE[id].forEach(([ds])=>bad.add(id+'|'+ds));const e=ALL.find(z=>String(z.id)===id);msgs.push((e?e.nameAr:id)+': '+m)}
+  }
+  if(msgs.length&&!confirm('فيه تعارض في الإجازة الأسبوعية (يوم واحد بس في الأسبوع). الأيام دي هتتخطى:\n- '+msgs.join('\n- ')+'\n\nتكمل باقي الاستيراد؟'))return;
+  const fin=ok.filter(x=>!bad.has(x.id+'|'+x.ds));
+  if(!fin.length)return toast('مفيش حاجة تتستورد',1);
+  const ids=new Set(),txs=[];fin.forEach(x=>x.tx.forEach(t=>{ids.add(t.id);txs.push(t)}));
+  const done=await mutM(c=>{
+    fin.forEach(x=>{(c.att[x.id]=c.att[x.id]||{})[x.ds]=x.rec});
+    if(ids.size)c.tx=c.tx.filter(t=>!ids.has(t.id));
+    txs.forEach(t=>c.tx.push(t));
+  });
+  if(!done)return;
+  ATTD=fin.map(x=>x.ds).sort()[0];DIRTY=false;
+  impClose();toast('تم استيراد '+fin.length+' يوم'+(txs.length?' و '+txs.length+' حركة مالية':'')+(bad.size?' — وتخطي '+bad.size+' إجازة أسبوعية':''));
+  if(TAB==='att')rAtt();
+}
+Object.assign(A,{imp:openImp,impX:impClose,impParse:impParseGo,impGo:impCommit,impBack:()=>{IMP.stage=0;impDraw()}});
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t.closest||!t.closest('#imp'))return;
+  if(t.id==='impF'){const f=t.files&&t.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('impT').value=String(rd.result||'')};rd.readAsText(f,'utf-8');return}
+  if(t.classList.contains('impNm'))IMP.nameMap[t.dataset.k]=t.value;
+  else if(t.classList.contains('impSh'))IMP.shMap[t.dataset.k]=t.value;
+  else if(t.classList.contains('impRow')){IMP.ov[+t.dataset.ln]={st:t.value}}
+  else if(t.id==='impLeave')IMP.o.leave=t.value;
+  else if(t.id==='impRep')IMP.o.replace=t.value==='1';
+  else if(t.id==='impEx')IMP.o.excuse=t.checked;
+  else if(t.id==='impTx')IMP.o.tx=t.checked;
+  else if(t.id==='impIss')IMP.o.issues=t.checked;
+  else return;
+  impPrev();
+});
+
+
+/* ================= إعداد مستند الطباعة (الهيدر + البيانات + الملخص) ================= */
+PrintKit.config({
+  by:()=>(window.ME&&(ME.name||ME.username))||'',
+  doc(){
+    const mo=mLabel(MONTH),st=M&&M.closed?'معتمد — '+fdt(M.closed.at):'مسودة غير معتمدة',ym=MONTH.replace('-','');
+    const D=(t,sub,code,meta,kpis,orient)=>({title:t,sub,ref:'PAY-'+ym+'-'+code,orient:orient||'landscape',meta,kpis});
+    if(TAB==='sum'){const T=sumRows(rowsOf()),ded=r2(T.absAmt+T.lateAmt+T.earlyAmt+T.viol);
+      const k=[['عدد الموظفين',T.n],['إجمالي الثابت',n2(T.gross)],['الاستقطاعات',n2(ded)],['السلف',n2(T.adv)],['الإضافي والمكافآت',n2(r2(T.ot+T.bon))]];
+      k.push(['تكلفة الشركة (شامل التأمين)',n2(T.cost)],['صافي المرتبات',n2(T.net)]);
+      return D('كشف مرتبات شهر '+mo,'كشف تفصيلي بالاستحقاقات والاستقطاعات وصافي المرتب','SUM',[['شهر المرتب',mo],['النطاق',scopeLabel()],['عدد الموظفين',EMPS.length],['حالة الكشف',st]],k)}
+    if(TAB==='rep'){const T=sumRows(rowsAll());
+      return D('التقرير التفصيلي للمرتبات — '+mo,'توزيع المرتبات حسب الجهة','REP',[['شهر المرتب',mo],['عدد الموظفين',EMPS_ALL.length],['حالة الكشف',st]],
+        [['عدد الموظفين',T.n],['إجمالي الثابت',n2(T.gross)],['تأمين الشركة والموظف',n2(r2(T.insCo+T.insEmp))],['صافي المرتبات',n2(T.net)],['إجمالي ما تدفعه الشركة',n2(T.cost)]])}
+    if(TAB==='wages')return D('كشف الأجور والاشتراكات التأمينية — '+mo,'تقسيم الراتب الإجمالي إلى أجر اشتراك وبدلات','WGS',[['شهر المرتب',mo],['النطاق',scopeLabel()],['عدد الموظفين',EMPS.length]]);
+    if(TAB==='rec'){const e=ALL.find(x=>String(x.id)===String(RECSEL))||{},it=RECITEMS||[],s=k=>r2(it.reduce((t,i)=>t+(+i.r[k]||0),0));
+      return D('سجل مرتبات موظف','سجل المستحقات والاستقطاعات الشهري','REC-'+(e.id||''),[['الموظف',e.nameAr||''],['الوظيفة',e.title||''],['الرقم الوظيفي',e.id],['تاريخ التعيين',fd(e.hireDate)]],
+        it.length?[['عدد الأشهر',it.length],['الاستقطاعات',n2(r2(s('absAmt')+s('lateAmt')+s('earlyAmt')+s('viol')))],['السلف',n2(s('adv'))],['الإضافي والمكافآت',n2(r2(s('ot')+s('bon')))],(()=>{const b=leaveBal(e,monthEnd(MONTH));return['رصيد الإجازات المتبقي',b.ok?b.rem+' يوم':'—']})(),['إجمالي الصافي',n2(s('net'))]]:[],'portrait')}
+    if(TAB==='lv')return D('كشف أرصدة الإجازات','الرصيد المتبقي من تاريخ التعيين حسب قانون العمل 14 لسنة 2025','LVB',[['كما في',fd(monthEnd(MONTH))],['عدد الموظفين',EMPS_ALL.length],['النطاق','المؤمن عليهم']],(()=>{const T=lvTotals(monthEnd(MONTH));return[['عدد الموظفين',EMPS_ALL.length],['إجمالي الأيام المتبقية',T.days+' يوم'],['تكلفة الأرصدة على الشركة',n2(T.cost)+' ج.م']]})());
+    if(TAB==='att')return D('كشف الحضور والانصراف','سجل الحضور اليومي للعاملين','ATT',[['اليوم',ATTD?fdLong(ATTD):''],['الشهر',mo],['عدد الموظفين',EMPS.length]]);
+    if(TAB==='tx')return D('كشف الخصومات والسلف والإضافي والمكافآت','الحركات المالية المسجلة خلال الشهر','TRX',[['شهر المرتب',mo],['عدد الحركات',(M.tx||[]).length]]);
+    return D('إدارة المرتبات — '+mo,'','GEN',[['شهر المرتب',mo]]);
+  }
+});
+
+/* بحث باسم الموظف في إضافة حركة */
+function txPick(id){const e=EMPS.find(x=>String(x.id)===String(id));$('tx_e').value=e?e.id:'';$('tx_q').value=e?e.nameAr:'';$('tx_dd').hidden=true;if(($('tx_t').value==='ded'&&$('tx_v').value)||($('tx_t').value==='bon'&&$('tx_w').value))txPreset()}
+function txFind(){
+  const q=nq($('tx_q').value),dd=$('tx_dd');
+  const list=EMPS.filter(e=>!q||nq(e.nameAr).includes(q)||String(e.id).includes(q)).slice(0,40);
+  dd.innerHTML=list.length?list.map((e,i)=>`<div class="txo${i?'':' on'}" data-a="txPick" data-id="${esc(e.id)}"><b>${esc(e.nameAr)}</b><small>${esc(e.title||'')}</small></div>`).join(''):'<div class="txo none">لا يوجد موظف بهذا الاسم</div>';
+  dd.hidden=false;
+}
+document.addEventListener('input',e=>{if(e.target.id==='tx_q'){$('tx_e').value='';txFind()}});
+document.addEventListener('focusin',e=>{if(e.target.id==='tx_q')txFind()});
+document.addEventListener('keydown',e=>{
+  if(e.target.id!=='tx_q')return;const dd=$('tx_dd');
+  if(e.key==='Escape'){dd.hidden=true;return}
+  const items=[...dd.querySelectorAll('.txo[data-id]')];if(!items.length)return;
+  let i=items.findIndex(x=>x.classList.contains('on'));
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();dd.hidden=false;items[i]&&items[i].classList.remove('on');i=(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items[i].classList.add('on');items[i].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'){e.preventDefault();txPick((items[i]||items[0]).dataset.id)}
+});
+document.addEventListener('click',e=>{const dd=$('tx_dd');if(dd&&!dd.hidden&&!e.target.closest('#tx_dd,#tx_q'))dd.hidden=true});
+
+(async()=>{
+  window.ME=await AuthModule.requireLogin();if(!ME)return;
+  if(Store.currentWs()!=='a'){location.replace('./payroll2.html');return}
+  const name=ME.name||ME.username||'';$('userName').textContent=name;const pr=name.trim().split(/\s+/);$('avatarTxt').textContent=(pr[0]?.[0]||'')+(pr[1]?.[0]||'');
+  $('userRole').textContent=ME.role==='admin'?'مدير النظام':'مستخدم';
+  const d=new Date();MONTH=d.getFullYear()+'-'+pad(d.getMonth()+1);  try{
+    const [c,e]=await Promise.all([PayCore.loadCfg(),DB.get('employees',[])]);
+    CFG=c;if(MONTH<START())MONTH=START();initMonthUI();
+    try{const sv=JSON.parse(sessionStorage.getItem('pay_scope')||'null');if(sv)SC=sv.c||'all'}catch(_){}
+    syncScopeUI();
+    ALL=(Array.isArray(e)?e:[]).filter(x=>x&&x.id!==undefined&&!isChief(x));
+    await loadMonth();go('att');
+  }catch(x){toast('تعذر تحميل البيانات: '+x.message,1)}
+})();
+</script>
+<script>
+/* ===== HRX: رسائل ريكو المطوّرة (قالب جاهز لكل حركة + سجل المخالفات + كشف الشهر لحد النهاردة + إقفال شامل) ===== */
+const HRX={tpl:{},pend:null};
+const HRX_GR=['','الدرجة الأولى — مخالفة بسيطة','الدرجة الثانية — مخالفة متوسطة','الدرجة الثالثة — مخالفة جسيمة','الدرجة الرابعة — خطأ جسيم جداً'];
+const hrxKey=x=>x.item!=null&&x.item!==''?'i'+x.item:'t'+nq(x.reason);
+async function hrxLoadTpl(){try{HRX.tpl=(await DB.get('hrxTpl',{}))||{}}catch(_){HRX.tpl={}}}
+const hrxT=ev=>HRX.tpl[hrxKey(ev)]||null;
+
+/* قوالب المخالفات: لو المخالفة ليها قالب محفوظ بيتستخدم، وإلا الربط التلقائي القديم */
+const _hrnArts=hrnArts,_hrnGrade=hrnGrade,_hrnFinish=hrnFinish,_hrnNotice=hrnNotice,_hrnClose=hrnClose,_hrnTx=hrnTx,_hrnReport=hrnReport,_addTx=addTx;
+hrnArts=ev=>{const t=ev.k==='ded'&&hrxT(ev);return t&&t.arts&&t.arts.length?[...new Set([...t.arts,'8.3'])]:_hrnArts(ev)};
+hrnGrade=ev=>{const t=ev.k==='ded'&&hrxT(ev);return t&&t.grade?t.grade:_hrnGrade(ev)};
+hrnFinish=(e,L)=>_hrnFinish(e,L).replace(/اللايحة/g,'اللائحة').replace(/لايحة/g,'لائحة');
+
+/* خاتمة: صاحب بيواسي ويحفّز ويشدّ بالمحبة */
+function hrxTail(first,ctx,severe,f){
+  f=f||{ded:1};const T=[hrnSEP,`🤍 *كلمة من القلب يا ${first}*`,
+   'أنا عارف إن الخصم بيضايق، وإن ضغط الشغل أو الظروف أحياناً بتخلّي أي حد يغلط. الغلطة مش بتقلل من قيمتك عندنا، لكن *تكرارها* هو اللي بيتعبك وبيتعبنا.',
+   '💪 {إنت|إنتي} أقوى من إنك تكرر نفس الموقف، والبداية من النهاردة، من أول يوم شغل جاي.'];
+  const tp=[];
+  if(f.late)tp.push('⏰ ظبّط منبّهك قبل ميعاد نزولك بربع ساعة، وانزل بدري شوية، علشان أي زحمة متتحسبش عليك تأخير.');
+  if(f.early)tp.push(`🏃 متخرجش قبل نهاية ورديتك، ولو عندك ظرف استأذن قبلها بوقت كافٍ ومعاك المستند المطلوب — بند ${bi('3.5')}.`);
+  if(f.abs)tp.push('📞 لو حصل ظرف طارئ، بلّغ مديرك المباشر قبل ميعاد الشغل، علشان الغياب يتسجّل بعذر لو العذر مقبول.');
+  if(f.ded)tp.push('📖 اقرا بند المخالفة كويس، ولو في نقطة مش واضحة اسألني وأنا أوضحهالك.');
+  if(tp.length)T.push('','🛠 *نصيحتي ليك:*',...tp);
+  T.push('',`🔸 وبكل صراحة: لو نفس المخالفة اتكررت، اللائحة بتسمح بتشديد الجزاء — بند ${bi('8.4')} — وأنا مش عايز نوصل للنقطة دي معاك أبداً.`);
+  if(severe)T.push('🚨 *موقفك حساس دلوقتي:* أي مخالفة جديدة ممكن تنقلك مباشرة لمرحلة الإحالة للتحقيق، فخلّي بالك كويس.');
+  T.push(`📝 حقك محفوظ: لو شايف إن في خطأ في أي بند، تقدر تتظلم كتابةً لمدير الموارد البشرية خلال *15 يوم* — بند ${bi('9.6')}.`,
+   '🤝 ولو في أي ظرف شخصي أو ضغط في الشغل، كلّمني بصراحة، قسم الـHR جنبك وهنلاقي حل سوا.');
+  return T;
+}
+hrnWarnTail=(first,ctx,severe,f)=>hrxTail(first,ctx,severe,f);
+
+/* إشعار الحركة: بيضيف سبب الأهمية من القالب لو موجود */
+hrnNotice=(e,r,mo,evs,ctx)=>{
+  let m=_hrnNotice(e,r,mo,evs,ctx);
+  const ws=[...new Set(evs.filter(hrnIsDed).map(x=>(hrxT(x)||{}).why).filter(Boolean))];
+  const mk='📖 *السند من اللائحة الداخلية*',i=m.indexOf(mk);
+  if(ws.length&&i>0){const ls=m.lastIndexOf('\n',i)+1;m=m.slice(0,ls)+ws.map(w=>'\u200F💡 *ليه ده مهم؟* '+w).join('\n')+'\n\n'+m.slice(ls)}
+  return m;
+};
+
+/* ---------- سجل المخالفات (نبرة الصاحب) ---------- */
+function hrxLog(e,item,ctx){
+  const {r,mo}=item,first=hrnFirst(e),L=[],ev=item.ev;
+  const ded=ev.filter(hrnIsDed),bon=ev.filter(x=>x.k==='bon'),exc=ev.filter(x=>x.k==='exc');
+  const nom=r2(ded.filter(x=>x.k!=='abs').reduce((t,x)=>t+x.amt,0)),act=r2((r.lateAmt||0)+(r.earlyAmt||0)+(r.viol||0));
+  const f={late:ded.some(x=>x.k==='late'),early:ded.some(x=>x.k==='early'),abs:ded.some(x=>x.k==='abs'),ded:ded.some(x=>x.k==='ded')};
+  L.push(`📑 *سجل المخالفات — ${mLabel(mo)}*`,hrnSEP,
+   `أهلاً يا {أستاذ|أستاذة} *${first}* 👋 معاك *ريكو* من *Apache HR System*. جهّزتلك السجل ده بنفسي، وفيه كل مخالفة اتسجلت عليك الشهر ده بتاريخها وسببها وقيمتها وسندها من اللائحة، علشان تعرف موقفك بالظبط ومتحتاجش تسأل حد.`,'',
+   'وقبل ما تقرا: إحنا مش بنراجع علشان نحاسب، إحنا بنراجع علشان نتعلّم ونكبر سوا. كلنا بنغلط، والمهم إننا نصلّح 🤍','',
+   ...hrnHead(e,first),hrnSEP,'📌 *الملخص*',
+   `🔹 *عدد المخالفات:* ${bi(ded.length)}`,`🔻 *إجمالي المخصوم فعلياً:* ${M2(hrnMoTot(r))}${r.daily?` (≈ ${bi(r2(hrnMoTot(r)/r.daily))} يوم)`:''}`,
+   ...(exc.length?[`🔹 *غياب بعذر (بدون خصم):* ${PD(exc.length)}`]:[]),
+   ...(bon.length?[`🎁 *المكافآت:* ${bi(bon.length)} = +${M2(r2(bon.reduce((t,x)=>t+x.amt,0)))}`]:[]),hrnSEP);
+  if(!ded.length)L.push('✅ *مفيش أي مخالفة ولا خصم عليك الشهر ده* — التزامك مش عادي، وإحنا شايفينه ومقدّرينه 👏','');
+  else{
+    L.push('📋 *تفصيل المخالفات بالتاريخ*','');
+    ded.forEach((x,i)=>{
+      const g=hrnGrade(x),p=hrnPen(x),t=hrxT(x),rep=hrnRepeat(x,ctx),ar=hrnArts(x).filter(k=>k!=='8.3').slice(0,2);
+      L.push(`🔸 *المخالفة ${bi(i+1)}* — 🗓 ${hrnFd(x.ds)} (${hrnWd(x.ds)})`,
+       `   🔹 *الواقعة:* ${hrnTitle(x,e)}${x.k==='late'&&x.warn?' ⚠️ بإنذار':''}`,
+       ...(x.k!=='ded'&&x.reason?[`   🔹 *السبب المسجل:* ${x.reason}`]:[]),
+       ...(g?[`   🔹 *التصنيف:* ${g}`]:[]),
+       ...(p&&hrnPenVal(p)?[`   🔹 *الجزاء المقرر في اللائحة:* ${hrnPenVal(p)}`]:[]),
+       `   🔻 *قيمة الخصم:* ${M2(x.amt)}${r.daily&&x.amt?` (≈ ${bi(r2(x.amt/r.daily))} يوم)`:''}`,
+       ...(ar.length?[`   📖 *السند:* ${hrnArtShort(ar)}`]:[]),
+       ...(t&&t.why?[`   💡 *ليه ده مهم؟* ${t.why}`]:[]),
+       ...(rep>1?[`   ⚠️ دي المرة رقم ${bi(rep)} من نفس النوع خلال آخر 12 شهر`]:[]),'');
+    });
+    if(nom!==act)L.push(`ℹ️ *توضيح مهم للأرقام:* مجموع الخصومات المسجلة (غير الغياب) = ${M2(nom)}، لكن المخصوم فعلياً = ${M2(act)} لأن اللائحة بتحدد سقف *5 أيام* للجزاءات في الشهر (بند ${bi('8.3')}).`,'');
+    const ak=[...new Set(ded.flatMap(hrnArts))];
+    L.push(hrnSEP,'📖 *نصوص البنود المستند إليها*',...ak.map(hrnArtLine),hrnSEP);
+  }
+  if(exc.length)L.push('✅ *أيام الغياب بعذر (غير محسوبة كمخالفة):*',...exc.map(x=>`   ▫️ ${hrnSd(x.ds)} (${hrnWd(x.ds)})${x.reason?' — '+x.reason:''}`),'');
+  if(bon.length)L.push('🎁 *مكافآتك:*',...bon.map(x=>`   ▫️ ${hrnSd(x.ds)} — ${x.reason||'مكافأة'} — +${M2(x.amt)}`),'');
+  L.push(...hrnLimits(e,r,ctx,mo),'');
+  if(ded.length)L.push(...hrxTail(first,ctx,r.ref5||ctx.smoke>=3,f));
+  else L.push(hrnSEP,`🌟 *كلمة من القلب يا ${first}*`,'سجلّك نضيف، وده بيحميك من أي مساءلة وبيحافظ على استحقاقك للمكافآت. كمّل بنفس الروح، وأباتشي فخورة بيك 💪💛');
+  L.push('',...hrnSign);return hrnFinish(e,L);
+}
+hrnMonthLog=hrxLog;
+
+/* ---------- كشف حركات الشهر لحد النهاردة ---------- */
+function hrxMtd(e,item,ctx){
+  const {r,mo}=item,first=hrnFirst(e),L=[],today=todayStr(),mEnd=mo+'-'+pad(new Date(+mo.slice(0,4),+mo.slice(5,7),0).getDate());
+  const cut=today<mo+'-01'?mo+'-01':today<mEnd?today:mEnd;
+  const days=(r.days||[]).filter(d=>d.ds<=cut),evs=item.ev.filter(x=>x.ds<=cut);
+  const n=s=>days.filter(d=>(d.r.st||'p')===s).length,LV=['vn','vc','vs','vo'];
+  const sum=f=>r2(evs.filter(f).reduce((t,x)=>t+x.amt,0));
+  const ded=evs.filter(hrnIsDed),dTot=sum(hrnIsDed),bTot=sum(x=>x.k==='bon'),aTot=sum(x=>x.k==='adv'),oTot=sum(x=>x.k==='otd'||x.k==='otn');
+  const used=sum(x=>['late','early','ded'].includes(x.k)),cap=r2(5*(r.daily||0));
+  L.push(`📅 *كشف حركاتك في ${mLabel(mo)} — لحد ${hrnFd(cut)}*`,hrnSEP,
+   `أهلاً يا {أستاذ|أستاذة} *${first}* 👋 معاك *ريكو* من *Apache HR System*. دي كل الحركات اللي اتسجلت على حسابك في ${mLabel(mo)} من أول الشهر لحد *${hrnFd(cut)}* بالترتيب، علشان تكون عارف وضعك أول بأول.`,'',
+   ...hrnHead(e,first),hrnSEP,'📌 *ملخص الحضور*',
+   `🔹 *أيام حضور:* ${PD(n('p'))}`,`🔹 *غياب بخصم:* ${PD(n('ad')+n('ac'))}`,`🔹 *غياب بعذر:* ${PD(n('ae'))}`,`🔹 *راحة أسبوعية:* ${PD(n('wo'))}`,
+   `🔹 *إجازات:* ${PD(days.filter(d=>LV.includes(d.r.st)).length)}`,hrnSEP,'🗂 *الحركات بالترتيب*');
+  const rows=[];
+  evs.forEach(x=>{
+    if(x.k==='exc')rows.push([x.ds,`🟡 ${hrnTitle(x,e)}${x.reason?' — '+x.reason:''}`]);
+    else if(['bon','otd','otn'].includes(x.k))rows.push([x.ds,`➕ ${hrnTitle(x,e)} — +${M2(x.amt)}`]);
+    else rows.push([x.ds,`🔻 ${hrnTitle(x,e)} — −${M2(x.amt)}`]);
+  });
+  days.filter(d=>LV.includes(d.r.st)).forEach(d=>rows.push([d.ds,`🌴 ${(ST[d.r.st]||d.r.st).replace(/ \(.*\)/,'')}`]));
+  rows.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+  if(!rows.length)L.push('✅ لا توجد أي حركات مسجلة عليك لحد دلوقتي — استمر 👏');
+  rows.forEach(([ds,t])=>L.push(`▫️ ${hrnSd(ds)} (${hrnWd(ds)}) — ${t}`));
+  L.push('',hrnSEP,'🧮 *الحساب لحد النهاردة*',`🔻 *إجمالي الخصومات:* ${M2(dTot)}`,...(aTot?[`🔻 *السلف:* ${M2(aTot)}`]:[]),
+   ...(oTot?[`➕ *الإضافي:* ${M2(oTot)}`]:[]),...(bTot?[`➕ *المكافآت:* ${M2(bTot)}`]:[]));
+  if(cap>0)L.push(`🔹 *حد الجزاءات الشهري (5 أيام):* ${M2(cap)} — المستخدم لحد دلوقتي ${M2(used)} — المتبقي ${M2(Math.max(0,r2(cap-used)))}`);
+  L.push(item.closed?'ℹ️ الشهر اتقفل، والأرقام دي هي الأرقام النهائية.':'ℹ️ الكشف ده مبدئي لحد التاريخ المذكور، والأرقام النهائية بتتحدد عند إقفال الشهر.','');
+  if(ded.length)L.push(hrnSEP,`🤍 *كلمة من القلب يا ${first}*`,'لسه قدامك باقي الشهر، وفرصتك إنه يخلص بدون أي خصم جديد. ركّز في مواعيدك وتعليمات الشغل، وأنا واثق إنك تقدر 💪 ولو في أي ظرف بيضغط عليك، كلّمني بصراحة.');
+  else L.push(hrnSEP,`🌟 *كلمة من القلب يا ${first}*`,'سجلّك نضيف لحد دلوقتي، وده تميّز بجد. كمّل بنفس الالتزام لآخر الشهر 💛');
+  L.push('',...hrnSign);return hrnFinish(e,L);
+}
+
+/* ---------- رسالة الإقفال: كل حاجة في رسالة واحدة (مع حساب صافي المرتب) ---------- */
+function hrxNet(r){
+  const L=['🧮 *حساب صافي المرتب*',`🔹 المرتب المستحق: ${M2(r.base)}`];
+  [['absAmt','الغياب'],['lateAmt','التأخير'],['earlyAmt','الانصراف المبكر'],['viol','المخالفات'],['adv','السلف']].forEach(([k,l])=>{if(r[k])L.push(`🔻 ${l}: −${M2(r[k])}`)});
+  if(r.ot)L.push(`➕ الإضافي: +${M2(r.ot)}`);if(r.bon)L.push(`➕ المكافآت: +${M2(r.bon)}`);
+  L.push(`💵 *صافي مرتبك المستحق: ${M2(r.net)}*`);if(r.lvBal!=null)L.push(`🌴 رصيد إجازاتك المتبقي: ${bi(r.lvBal)} يوم`);return L;
+}
+hrnClose=(e,item,ctx)=>{
+  let m=_hrnClose(e,item,ctx);const re=/[^\n]*💵 \*صافي المرتب:[^\n]*\n?/;
+  if(re.test(m))m=m.replace(re,()=>hrxNet(item.r).map(x=>'\u200F'+x).join('\n')+'\n');
+  return m;
+};
+
+/* ---------- نافذة المعاينة (رسالة واحدة دايماً) + نموذج القالب ---------- */
+function hrxShow(e,msg,label){
+  const ph=phoneOf(e),p=HRX.pend;HRX.pend=null;
+  let b=$('hrxBox');if(!b){b=document.createElement('div');b.id='hrxBox';b.style.cssText='position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:14px';document.body.appendChild(b)}
+  const t=p&&p.type==='ded'?(HRX.tpl[p.key]||{}):null;
+  b.innerHTML=`<div class="card" style="max-width:680px;width:100%;max-height:94vh;overflow:auto"><h3><i class="fa-brands fa-whatsapp"></i> ${esc(label||'الرسالة')} — ${esc(e.nameAr)}</h3>
+   <p class="mut" style="font-size:.78rem;margin-bottom:8px">${ph?'الرقم: <span dir="ltr">'+ph+'</span>':'<span class="neg">لا يوجد رقم واتساب مسجل</span>'} — تقدر تعدّل النص قبل الإرسال. الرسالة بتتبعت كاملة في رسالة واحدة.</p>
+   ${t?`<details class="card" style="padding:10px;margin-bottom:10px"><summary style="cursor:pointer;font-weight:800;color:var(--y)">نموذج المخالفة الجاهز (يتحفظ ويتطبق تلقائياً على نفس المخالفة)</summary>
+    <div class="row" style="margin-top:10px"><div class="f" style="flex:1"><label>التصنيف</label><select id="hx_g">${HRX_GR.map(g=>`<option value="${esc(g)}"${g===(t.grade||'')?' selected':''}>${g||'— حسب الربط التلقائي —'}</option>`).join('')}</select></div>
+    <div class="f" style="flex:1"><label>أرقام البنود (مثال: 5.5, 13.1)</label><input id="hx_a" value="${esc((t.arts||[]).join(', '))}"></div></div>
+    <div class="f" style="margin-top:8px"><label>ليه المخالفة دي مهمة؟ (جملة تتكتب للموظف)</label><input id="hx_w" value="${esc(t.why||'')}"></div>
+    <button class="btn p" style="margin-top:8px" data-a="hrxSaveTpl">حفظ القالب وتحديث الرسالة</button></details>`:''}
+   <textarea id="hrxTa" style="width:100%;height:46vh;direction:rtl;line-height:1.7;padding:10px"></textarea>
+   <div class="row" style="margin-top:10px"><button class="btn p" data-a="hrxSend" ${ph?'':'disabled'}><i class="fa-brands fa-whatsapp"></i> إرسال على واتساب</button><button class="btn" data-a="hrxCopy">نسخ الرسالة</button><button class="btn d" data-a="hrxX">إغلاق</button></div></div>`;
+  $('hrxTa').value=msg;HRX.ph=ph;HRX.p=p;
+}
+hrnDeliver=(e,msg,label)=>hrxShow(e,msg,label);
+function hrxSend(){
+  const m=$('hrxTa').value;
+  if(encodeURIComponent(m).length<=30000)return openWA(HRX.ph,m);
+  navigator.clipboard.writeText(m).catch(()=>{});
+  window.open(isMob?`https://wa.me/${HRX.ph}`:`https://web.whatsapp.com/send?phone=${HRX.ph}`,'_blank');
+  toast('الرسالة طويلة فاتنسخت كاملة — الصقها في واتساب (Ctrl+V) وابعتها رسالة واحدة');
+}
+async function hrxSaveTpl(){
+  const p=HRX.p;if(!p)return;
+  const raw=($('hx_a').value||'').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).split(/[,،\s]+/).filter(Boolean);
+  const bad=raw.filter(k=>!HRN_ART[k]);if(bad.length)return toast('بنود غير موجودة في اللائحة: '+bad.join(' ، '),1);
+  HRX.tpl[p.key]={grade:$('hx_g').value,arts:raw,why:$('hx_w').value.trim()};
+  try{await DB.set('hrxTpl',HRX.tpl)}catch(x){return toast('تعذر حفظ القالب: '+x.message,1)}
+  toast('تم حفظ القالب');hrnTx(p.id,p.mo);
+}
+
+/* ---------- نقاط الدخول ---------- */
+hrnTx=async(id,mo)=>{
+  await hrxLoadTpl();mo=mo||MONTH;
+  const Md=(mo===MONTH&&M)?M:await DB.get('pay_'+mo,null),t=Md&&(Md.tx||[]).find(x=>String(x.id)===String(id));
+  if(t)HRX.pend={id,mo,type:t.type,key:hrxKey({item:t.item,reason:t.reason})};
+  try{return await _hrnTx(id,mo)}finally{HRX.pend=null}
+};
+hrnReport=async(kind,mo,empId)=>{
+  await hrxLoadTpl();
+  if(kind!=='mtd')return _hrnReport(kind,mo,empId);
+  try{
+    const e=ALL.find(x=>String(x.id)===String(empId||RECSEL));if(!e)return toast('اختر موظفاً أولاً',1);
+    const {item,ctx}=await hrnPrep(e,mo||MONTH);if(!item)return toast('لا توجد بيانات لهذا الشهر',1);
+    hrnDeliver(e,hrxMtd(e,item,ctx),'كشف حركات الشهر لحد النهاردة');
+  }catch(x){console.error(x);toast('تعذر تجهيز الرسالة: '+x.message,1)}
+};
+/* بعد إضافة أي حركة: تفتح الرسالة الجاهزة تلقائياً */
+addTx=async()=>{
+  const before=new Set((M.tx||[]).map(t=>t.id));await _addTx();
+  const nt=(M.tx||[]).find(t=>!before.has(t.id));if(nt)hrnTx(nt.id,MONTH);
+};
+hrnToolbar=(e,items)=>{
+  const mo=(RECMO&&items.find(i=>i.mo===RECMO)?RECMO:items[items.length-1].mo),bt=(a,i,l)=>`<button class="btn" style="color:#25D366;border-color:#25D366" data-a="${a}"><i class="fas ${i}"></i> ${l}</button>`;
+  return `<div class="card noprint" style="border-color:rgba(37,211,102,.35)"><h3><i class="fa-brands fa-whatsapp" style="color:#25D366"></i> رسائل ريكو لـ ${esc(e.nameAr)}</h3>
+   <div class="row"><div class="f"><label>الشهر</label><select id="hrnMo">${[...items].reverse().map(i=>`<option value="${i.mo}"${i.mo===mo?' selected':''}>${mLabel(i.mo)}${i.closed?'':' (مفتوح)'}</option>`).join('')}</select></div>
+   ${bt('hrxMtd','fa-calendar-day','كشف حركات الشهر لحد النهاردة')}${bt('hrnLog','fa-clipboard-list','سجل المخالفات')}${bt('hrnCls','fa-lock','رسالة إقفال الشهر (شاملة)')}${bt('hrnTodate','fa-scroll','تقرير شامل من البداية')}</div>
+   <p class="mut" style="font-size:.74rem;margin-top:8px">كل رسالة بتتفتح للمعاينة والتعديل، وبتتبعت لرقم الموظف في رسالة واحدة.</p></div>`;
+};
+Object.assign(A,{addTx:()=>addTx(),hrxMtd:()=>hrnReport('mtd',$('hrnMo').value),hrxSend,hrxSaveTpl,
+  hrxCopy:()=>{navigator.clipboard.writeText($('hrxTa').value).then(()=>toast('تم النسخ')).catch(()=>toast('تعذر النسخ',1))},
+  hrxX:()=>{const b=$('hrxBox');if(b)b.remove()}});
+
+</script>
+</body>
+</html>

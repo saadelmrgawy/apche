@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>APACHE - لوحة التحكم الرئيسية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --apache-yellow:#FFC72C;
+  --apache-yellow-dark:#E0A800;
+  --apache-red:#D22630;
+  --apache-red-light:#FF1A1A;
+  --apache-black:#000000;
+  --apache-dark:#0f0f0f;
+  --apache-gray:#141414;
+  --apache-border:#262626;
+  --text-light:#ffffff;
+  --text-muted:#8a8a8a;
+  --line:#3a3a3a;
+  --green:#10b981;
+  --blue:#3b82f6;
+  --purple:#a855f7;
+  --sidebar-w:262px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;}
+html{scroll-behavior:smooth;}
+body{
+  background:#000;color:var(--text-light);min-height:100vh;
+  overflow-x:hidden;position:relative;
+}
+a{text-decoration:none;color:inherit;}
+button,input{font-family:inherit;outline:none;border:none;background:none;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:#0a0a0a;}
+::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--apache-yellow-dark);}
+
+/* ===== BACKGROUND ===== */
+.bg-mesh{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at center,#0d0d0d 0%,#000 100%);}
+.orb{position:absolute;border-radius:50%;filter:blur(110px);opacity:.22;animation:floatOrb 22s infinite alternate ease-in-out;}
+.orb-yellow{width:520px;height:520px;background:var(--apache-yellow);top:-15%;right:-8%;}
+.orb-red{width:560px;height:560px;background:var(--apache-red);bottom:-25%;left:-12%;animation-delay:-7s;}
+.orb-mix{width:400px;height:400px;background:#ff5e00;top:45%;right:35%;animation-delay:-13s;opacity:.15;}
+@keyframes floatOrb{
+  0%{transform:translate(0,0) scale(1);}
+  50%{transform:translate(-50px,70px) scale(1.12);}
+  100%{transform:translate(60px,-50px) scale(.9);}
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  position:fixed;top:0;right:0;bottom:0;width:var(--sidebar-w);z-index:200;
+  background:linear-gradient(180deg,rgba(14,14,14,.98),rgba(4,4,4,.99));
+  border-left:1px solid var(--apache-border);
+  display:flex;flex-direction:column;padding:20px 14px;
+  transition:transform .35s cubic-bezier(.16,1,.3,1);
+}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 6px 20px;border-bottom:1px solid var(--apache-border);margin-bottom:16px;}
+.brand-mark{
+  width:46px;height:46px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(255,199,44,.18),rgba(210,38,48,.12));
+  border:1px solid rgba(255,199,44,.35);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.brand-mark img{width:36px;height:36px;object-fit:contain;}
+.brand-mark span{
+  font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:900;
+  color:var(--apache-yellow);display:none;align-items:center;justify-content:center;
+}
+.sidebar-brand h1{font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:2.5px;color:#fff;line-height:1.3;}
+.sidebar-brand small{display:block;font-family:'Cairo',sans-serif;font-size:.62rem;letter-spacing:0;color:var(--apache-red-light);font-weight:800;margin-top:2px;}
+
+.nav-label{font-size:.62rem;font-weight:900;letter-spacing:1.5px;color:#555;padding:12px 12px 6px;text-transform:uppercase;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;
+  color:#b5b5b5;font-size:.87rem;font-weight:700;cursor:pointer;
+  transition:all .25s;margin-bottom:3px;position:relative;
+}
+.nav-item i{width:20px;text-align:center;font-size:.95rem;color:#6b6b6b;transition:all .25s;}
+.nav-item:hover{background:rgba(255,255,255,.045);color:#fff;}
+.nav-item:hover i{color:var(--apache-yellow);}
+.nav-item.active{
+  background:linear-gradient(270deg,rgba(255,199,44,.16),rgba(255,199,44,.02));
+  color:var(--apache-yellow);
+}
+.nav-item.active i{color:var(--apache-yellow);}
+.nav-item.active::before{
+  content:'';position:absolute;right:0;top:18%;bottom:18%;width:3px;
+  border-radius:3px;background:var(--apache-yellow);box-shadow:0 0 10px var(--apache-yellow);
+}
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--apache-border);}
+.user-chip{
+  display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;
+  background:rgba(255,255,255,.03);border:1px solid var(--apache-border);
+}
+.user-avatar{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;color:#000;font-size:.85rem;
+}
+.user-chip .u-name{font-size:.78rem;font-weight:800;color:#fff;line-height:1.2;}
+.user-chip .u-role{font-size:.65rem;color:var(--text-muted);}
+
+/* ===== MAIN ===== */
+.main{margin-right:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{
+  position:sticky;top:0;z-index:120;
+  display:flex;align-items:center;gap:16px;padding:14px 26px;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--apache-border);
+}
+.burger{
+  display:none;width:40px;height:40px;border-radius:11px;
+  background:rgba(255,255,255,.04);border:1px solid var(--apache-border);
+  color:#fff;font-size:1rem;cursor:pointer;align-items:center;justify-content:center;
+}
+.page-title h2{font-family:'Orbitron','Cairo',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:.5px;}
+.page-title p{font-size:.72rem;color:var(--text-muted);margin-top:1px;}
+.topbar-spacer{flex:1;}
+.icon-btn{
+  width:40px;height:40px;border-radius:11px;
+  background:rgba(255,255,255,.04);border:1px solid var(--apache-border);
+  color:#bdbdbd;font-size:.95rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.25s;
+}
+.icon-btn:hover{color:var(--apache-yellow);border-color:rgba(255,199,44,.4);}
+
+/* ===== CONTENT ===== */
+.content{padding:26px;flex:1;}
+.section{margin-bottom:34px;}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.section-head h3{
+  font-size:1rem;font-weight:900;display:flex;align-items:center;gap:9px;
+}
+.section-head h3 .bar{width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,var(--apache-yellow),var(--apache-red));}
+.section-head .hint{font-size:.74rem;color:var(--text-muted);}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;}
+.kpi{
+  position:relative;overflow:hidden;border-radius:18px;padding:18px;
+  background:linear-gradient(160deg,rgba(20,20,20,.95),rgba(8,8,8,.95));
+  border:1px solid var(--apache-border);transition:.32s;
+}
+.kpi:hover{transform:translateY(-4px);border-color:rgba(255,199,44,.4);box-shadow:0 18px 45px rgba(0,0,0,.65);}
+.kpi::after{
+  content:'';position:absolute;top:-40px;left:-40px;width:140px;height:140px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent),transparent 70%);opacity:.16;pointer-events:none;
+}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.kpi-icon{
+  width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:.95rem;background:color-mix(in srgb,var(--accent) 16%,transparent);
+  color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+}
+.kpi-value{font-family:'Orbitron','Cairo',sans-serif;font-size:1.5rem;font-weight:900;color:#fff;line-height:1;letter-spacing:.5px;}
+.kpi-value small{font-family:'Cairo',sans-serif;font-size:.68rem;color:var(--text-muted);font-weight:700;margin-right:4px;}
+.kpi-label{font-size:.78rem;color:var(--text-muted);font-weight:700;margin-top:7px;}
+.kpi-pending{
+  font-size:.68rem;color:#555;font-weight:700;margin-top:4px;
+  display:flex;align-items:center;gap:4px;
+}
+.kpi-pending i{font-size:.55rem;}
+
+/* PANELS */
+.charts-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+.panel{
+  background:linear-gradient(160deg,rgba(18,18,18,.95),rgba(7,7,7,.95));
+  border:1px solid var(--apache-border);border-radius:18px;padding:20px;
+  transition:.3s;
+}
+.panel:hover{border-color:rgba(255,199,44,.22);}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;}
+.panel-head h3{font-size:.9rem;font-weight:900;display:flex;align-items:center;gap:8px;}
+.panel-head h3 i{color:var(--apache-yellow);font-size:.85rem;}
+.panel-head .tag{
+  font-size:.65rem;font-weight:800;color:var(--apache-yellow);
+  background:rgba(255,199,44,.1);border:1px solid rgba(255,199,44,.25);
+  padding:3px 10px;border-radius:20px;white-space:nowrap;
+}
+.chart-box{position:relative;height:250px;display:flex;align-items:center;justify-content:center;}
+.chart-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  text-align:center;padding:20px;
+}
+.chart-empty i{font-size:2rem;color:#333;}
+.chart-empty span{font-size:.75rem;color:#555;font-weight:700;line-height:1.6;}
+
+/* DISTRIBUTION */
+.dist-item{margin-bottom:16px;}
+.dist-item:last-child{margin-bottom:0;}
+.dist-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.dist-top .d-name{font-size:.83rem;font-weight:800;color:#e5e5e5;display:flex;align-items:center;gap:8px;}
+.dist-top .d-name .sq{width:9px;height:9px;border-radius:3px;background:var(--c);box-shadow:0 0 8px var(--c);}
+.dist-top .d-val{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--text-muted);font-weight:700;}
+.dist-bar{height:8px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden;}
+.dist-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 45%,transparent));width:0;transition:width 1.2s cubic-bezier(.16,1,.3,1);}
+
+/* ===== ORG CHART ===== */
+.org{background:linear-gradient(160deg,rgba(18,18,18,.95),rgba(7,7,7,.95));border:1px solid var(--apache-border);border-radius:20px;padding:28px;display:flex;flex-direction:column;align-items:center}
+.org-tier{width:100%;display:flex;justify-content:center}
+.o-link{width:2px;height:26px;background:linear-gradient(180deg,var(--line),var(--apache-yellow));position:relative}
+.o-link::after{content:'';position:absolute;bottom:-3px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:var(--apache-yellow);box-shadow:0 0 10px var(--apache-yellow)}
+.o-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,#191919,#0c0c0c);border:1px solid color-mix(in srgb,var(--c,#666) 38%,#262626);transition:.28s;min-width:0}
+.o-card:hover{border-color:var(--c,#666);box-shadow:0 0 24px color-mix(in srgb,var(--c,#666) 18%,transparent)}
+.o-ico{width:42px;height:42px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.95rem;color:var(--c,#aaa);background:color-mix(in srgb,var(--c,#666) 14%,transparent);border:1px solid color-mix(in srgb,var(--c,#666) 32%,transparent)}
+.o-txt{min-width:0;flex:1}
+.o-role{font-size:.66rem;font-weight:800;color:var(--text-muted);line-height:1.5}
+.o-name{font-size:.88rem;font-weight:900;color:#fff;line-height:1.4}
+.o-card.top{width:100%;max-width:480px;padding:18px 22px;justify-content:center;text-align:center}
+.o-card.top .o-ico{width:48px;height:48px;font-size:1.1rem}
+.o-card.top .o-txt{flex:none}
+.o-card.top .o-name{font-size:1rem}
+.o-card.ceo{background:linear-gradient(160deg,rgba(210,38,48,.16),rgba(12,12,12,.96))}
+.o-card.chair{background:linear-gradient(160deg,rgba(255,199,44,.13),rgba(12,12,12,.96))}
+.org-cols{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:20px;position:relative;padding-top:28px}
+.org-cols::before{content:'';position:absolute;top:0;left:calc(25% - 5px);right:calc(25% - 5px);height:2px;background:var(--line)}
+.org-col{position:relative;display:flex;flex-direction:column;border:1px solid var(--apache-border);border-radius:18px;padding:16px;background:rgba(255,255,255,.02)}
+.org-col::before{content:'';position:absolute;top:-28px;left:50%;width:2px;height:28px;background:var(--line);transform:translateX(-50%)}
+.col-title{display:flex;align-items:center;gap:9px;font-size:.84rem;font-weight:900;color:var(--apache-yellow);margin-bottom:14px}
+.col-title .cnt{margin-right:auto;font-size:.66rem;background:rgba(255,199,44,.1);border:1px solid rgba(255,199,44,.25);padding:2px 10px;border-radius:20px}
+.col-grid{flex:1;display:grid;gap:10px;grid-auto-rows:1fr}
+.members .col-grid{grid-template-columns:1fr 1fr}
+.depts .col-grid{grid-template-columns:1fr}
+.o-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.o-chips span{font-size:.62rem;font-weight:700;color:#c9c9c9;background:rgba(255,255,255,.07);border-radius:20px;padding:2px 9px}
+.o-chips span.soon{color:#777;background:transparent;border:1px dashed #333}
+@media(max-width:900px){.org-cols{grid-template-columns:1fr;padding-top:0;margin-top:0}.org-cols::before,.org-col::before{display:none}.o-link+.org-cols{margin-top:6px}}
+@media(max-width:520px){.org{padding:16px}.members .col-grid{grid-template-columns:1fr}}
+
+/* ===== COMPANY CARDS ===== */
+.companies-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
+.company-card{
+  background:linear-gradient(160deg,rgba(18,18,18,.95),rgba(7,7,7,.95));
+  border:1px solid var(--apache-border);border-radius:18px;padding:20px;
+  position:relative;overflow:hidden;transition:.32s;
+}
+.company-card::before{
+  content:'';position:absolute;top:0;right:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--c),transparent);
+}
+.company-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 45%,transparent);box-shadow:0 18px 45px rgba(0,0,0,.6);}
+.company-head{display:flex;align-items:center;gap:11px;margin-bottom:16px;}
+.company-logo{
+  width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--c) 15%,transparent);
+  border:1px solid color-mix(in srgb,var(--c) 35%,transparent);
+  color:var(--c);font-size:1rem;font-weight:900;
+}
+.company-head h4{font-size:.95rem;font-weight:900;color:#fff;}
+.company-head small{display:block;font-size:.66rem;color:var(--text-muted);font-weight:700;}
+.pos-item{
+  display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:11px;
+  background:rgba(255,255,255,.028);margin-bottom:7px;transition:.25s;
+}
+.pos-item:last-child{margin-bottom:0;}
+.pos-item:hover{background:rgba(255,255,255,.06);}
+.pos-item i{color:var(--c);font-size:.7rem;margin-top:4px;flex-shrink:0;}
+.pos-item .p-body{flex:1;}
+.pos-item strong{display:block;font-size:.78rem;font-weight:800;color:#eaeaea;}
+.pos-item span{display:block;font-size:.66rem;color:var(--text-muted);margin-top:2px;line-height:1.5;}
+
+/* FOOTER */
+.footer{
+  padding:20px 26px;border-top:1px solid var(--apache-border);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  font-size:.72rem;color:#5c5c5c;
+}
+.footer strong{color:var(--apache-yellow);font-family:'Orbitron',sans-serif;letter-spacing:1px;}
+
+/* MOBILE OVERLAY */
+.sidebar-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+  z-index:190;display:none;
+}
+.sidebar-overlay.show{display:block;}
+
+@media(max-width:1180px){
+  .charts-grid{grid-template-columns:1fr;}
+}
+@media(max-width:1024px){
+  .sidebar{transform:translateX(100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-right:0;}
+  .burger{display:flex;}
+}
+@media(max-width:640px){
+  .content{padding:16px;}
+  .topbar{padding:12px 16px;gap:10px;}
+  .page-title p{display:none;}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .kpi{padding:14px;}
+  .kpi-value{font-size:1.15rem;}
+  .kpi-icon{width:34px;height:34px;font-size:.8rem;}
+}
+/* ===== CONSISTENCY ===== */
+.kpi-grid{grid-template-columns:repeat(3,1fr)}
+.kpi{display:flex;flex-direction:column}
+.kpi-pending{color:#6a6a6a}
+.panel{display:flex;flex-direction:column}
+.chart-box{flex:1;min-height:250px;width:100%}
+.charts-grid{align-items:stretch}
+.companies-grid{grid-template-columns:repeat(3,1fr);align-items:stretch}
+.company-card{display:flex;flex-direction:column}
+.section-head{min-height:28px}
+.bars{width:100%;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.bars .dist-item{margin:0}
+.donut-wrap{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;width:100%}
+.donut{width:176px;height:176px;border-radius:50%;position:relative;flex-shrink:0}
+.donut::after{content:'';position:absolute;inset:26px;border-radius:50%;background:#0b0b0b}
+.donut-c{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-c b{font-family:'Orbitron',sans-serif;font-size:1.5rem}
+.donut-c small{font-size:.68rem;color:var(--text-muted);font-weight:700}
+.legend{display:flex;flex-direction:column;gap:10px;font-size:.8rem;font-weight:800}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:8px}
+.flow{width:100%;direction:ltr}
+.flow svg{width:100%;height:auto;display:block}
+.flow-leg{display:flex;gap:18px;justify-content:center;margin-top:6px;font-size:.74rem;font-weight:800}
+.flow-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px}
+@media(max-width:1180px){.companies-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.companies-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ===== BACKGROUND ===== -->
+<div class="bg-mesh">
+  <div class="orb orb-yellow"></div>
+  <div class="orb orb-red"></div>
+  <div class="orb orb-mix"></div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark">
+      <img src="../assets/apache.png" alt="APACHE"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <span>A</span>
+    </div>
+    <div>
+      <h1>APACHE</h1>
+      <small>HR SYSTEM</small>
+    </div>
+  </div>
+
+  <div class="nav-label">القائمة الرئيسية</div>
+
+  <a href="./dashboard.html" class="nav-item active">
+    <i class="fas fa-chart-pie"></i><span>لوحة التحكم</span>
+  </a>
+  <a href="./employees.html" class="nav-item">
+    <i class="fas fa-users"></i><span>إدارة الموظفين</span>
+  </a>
+  <a href="./payroll.html" class="nav-item">
+    <i class="fas fa-money-check-dollar"></i><span>إدارة المرتبات</span>
+  </a>
+  <a href="./performance.html" class="nav-item">
+    <i class="fas fa-chart-line"></i><span>إدارة الأداء</span>
+  </a>
+  <a href="./expenses.html" class="nav-item">
+    <i class="fas fa-receipt"></i><span>إدارة المصروفات</span>
+  </a>
+  <a href="./reports.html" class="nav-item">
+    <i class="fas fa-file-signature"></i><span>التقارير والعقود</span>
+  </a>
+  <a href="./policies.html" class="nav-item">
+    <i class="fas fa-scale-balanced"></i><span>اللوائح والسياسات</span>
+  </a>
+
+  <div class="nav-label">النظام</div>
+  <a href="./settings.html" class="nav-item">
+    <i class="fas fa-gear"></i><span>الإعدادات</span>
+  </a>
+  <a href="./index.html" class="nav-item" onclick="logout(event)">
+    <i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span>
+  </a>
+
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="user-avatar" id="avatarTxt">س م</div>
+      <div style="flex:1;min-width:0;">
+        <div class="u-name" id="userName">سعد المرجاوي</div>
+        <div class="u-role" id="userRole">—</div>
+      </div>
+      <i class="fas fa-chevron-left" style="color:#555;font-size:.7rem;"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title">
+      <h2>لوحة التحكم الرئيسية</h2>
+      <p>نظرة شاملة على الموظفين والمرتبات والأداء</p>
+    </div>
+    <div class="topbar-spacer"></div>
+    <button class="icon-btn" title="الإعدادات" onclick="location.href='./settings.html'">
+      <i class="fas fa-gear"></i>
+    </button>
+  </header>
+
+  <main class="content">
+
+    <!-- ========== KPIs ========== -->
+    <section class="section">
+      <div class="section-head">
+        <h3><span class="bar"></span> مؤشرات الأداء الرئيسية</h3>
+        <span class="hint" id="todayDate"></span>
+      </div>
+
+      <div class="kpi-grid">
+
+        <div class="kpi" style="--accent:#FFC72C">
+          <div class="kpi-top">
+            <div class="kpi-icon"><i class="fas fa-users"></i></div>
+          </div>
+          <div class="kpi-value" id="kEmp">—</div>
+          <div class="kpi-label">إجمالي الموظفين</div>
+          <div class="kpi-pending"><i class="fas fa-circle"></i> كل الحالات</div>
+        </div>
+
+        <div class="kpi" style="--accent:#10b981">
+          <div class="kpi-top">
+            <div class="kpi-icon"><i class="fas fa-user-check"></i></div>
+          </div>
+          <div class="kpi-value" id="kActive">—</div>
+          <div class="kpi-label">الموظفون على رأس العمل</div>
+          <div class="kpi-pending"><i class="fas fa-circle"></i> <span id="kActiveSub">من إجمالي الموظفين</span></div>
+        </div>
+
+        <div class="kpi" style="--accent:#FF1A1A">
+          <div class="kpi-top">
+            <div class="kpi-icon"><i class="fas fa-arrow-trend-down"></i></div>
+          </div>
+          <div class="kpi-value" id="kTurn">—</div>
+          <div class="kpi-label">معدل دوران الموظفين</div>
+          <div class="kpi-pending"><i class="fas fa-circle"></i> آخر 12 شهراً</div>
+        </div>
+
+        <div class="kpi" style="--accent:#3b82f6">
+          <div class="kpi-top">
+            <div class="kpi-icon"><i class="fas fa-money-bill-wave"></i></div>
+          </div>
+          <div class="kpi-value" id="kPay">—</div>
+          <div class="kpi-label">إجمالي الرواتب الشهرية</div>
+          <div class="kpi-pending"><i class="fas fa-circle"></i> للموظفين على رأس العمل</div>
+        </div>
+
+        <div class="kpi" style="--accent:#a855f7">
+          <div class="kpi-top">
+            <div class="kpi-icon"><i class="fas fa-coins"></i></div>
+          </div>
+          <div class="kpi-value" id="kAvg">—</div>
+          <div class="kpi-label">متوسط راتب الموظف</div>
+          <div class="kpi-pending"><i class="fas fa-circle"></i> لكل موظف نشط</div>
+        </div>
+
+        <div class="kpi" style="--accent:#f59e0b">
+          <div class="kpi-top">
+            <div class="kpi-icon"><i class="fas fa-receipt"></i></div>
+          </div>
+          <div class="kpi-value" id="kExp">—</div>
+          <div class="kpi-label">مصروفات الشهر الحالي</div>
+          <div class="kpi-pending"><i class="fas fa-circle"></i> إجمالي المسجل في الشهر</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== CHARTS ========== -->
+    <section class="section">
+      <div class="section-head">
+        <h3><span class="bar"></span> التحليلات البيانية</h3>
+        <span class="hint" id="chartsHint"></span>
+      </div>
+
+      <div class="charts-grid">
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fas fa-building-user"></i> عدد الموظفين حسب الإدارة</h3>
+          </div>
+          <div class="chart-box" id="cDept"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fas fa-circle-half-stroke"></i> حالة الموظفين</h3>
+          </div>
+          <div class="chart-box" id="cStatus"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fas fa-chart-line"></i> التوظيف مقابل الاستقالة</h3>
+          </div>
+          <div class="chart-box" id="cFlow"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fas fa-sack-dollar"></i> إجمالي الرواتب حسب الشركة</h3>
+          </div>
+          <div class="chart-box" id="cPay"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== DISTRIBUTION ========== -->
+    <section class="section">
+      <div class="panel">
+        <div class="panel-head">
+          <h3><i class="fas fa-chart-simple"></i> توزيع الموظفين حسب الشركة</h3>
+        </div>
+
+        <div class="dist-item" data-co="apache" style="--c:#FFC72C">
+          <div class="dist-top">
+            <span class="d-name"><span class="sq"></span> شركة أباتشي (المقر الرئيسي)</span>
+            <span class="d-val">—</span>
+          </div>
+          <div class="dist-bar"><div class="dist-fill" data-w="0"></div></div>
+        </div>
+
+        <div class="dist-item" data-co="talabat" style="--c:#ff6b00">
+          <div class="dist-top">
+            <span class="d-name"><span class="sq"></span> طلبات (Talabat)</span>
+            <span class="d-val">—</span>
+          </div>
+          <div class="dist-bar"><div class="dist-fill" data-w="0"></div></div>
+        </div>
+
+        <div class="dist-item" data-co="amazon" style="--c:#3b82f6">
+          <div class="dist-top">
+            <span class="d-name"><span class="sq"></span> أمازون (Amazon)</span>
+            <span class="d-val">—</span>
+          </div>
+          <div class="dist-bar"><div class="dist-fill" data-w="0"></div></div>
+        </div>
+
+        <div class="dist-item" data-co="rabbit" style="--c:#a855f7">
+          <div class="dist-top">
+            <span class="d-name"><span class="sq"></span> رابيت (Rabbit)</span>
+            <span class="d-val">—</span>
+          </div>
+          <div class="dist-bar"><div class="dist-fill" data-w="0"></div></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== ORG CHART ========== -->
+    <section class="section">
+      <div class="section-head"><h3><span class="bar"></span> الهيكل التنظيمي — مجلس الإدارة</h3></div>
+      <div class="org">
+        <div class="org-tier"><div class="o-card top ceo" style="--c:#D22630"><div class="o-ico"><i class="fas fa-crown"></i></div><div class="o-txt"><div class="o-role">الرئيس التنفيذي للشركة</div><div class="o-name">مستر محمود نصار</div></div></div></div>
+        <div class="o-link"></div>
+        <div class="org-tier"><div class="o-card top chair" style="--c:#FFC72C"><div class="o-ico"><i class="fas fa-user-tie"></i></div><div class="o-txt"><div class="o-role">رئيس مجلس الإدارة التنفيذية والإستراتيجية</div><div class="o-name">مستر عبدالرحمن محمود نصار</div></div></div></div>
+        <div class="o-link"></div>
+        <div class="org-cols">
+          <div class="org-col members"><div class="col-title"><i class="fas fa-user-shield"></i> أعضاء الإدارة التنفيذية <span class="cnt">4</span></div><div class="col-grid"><div class="o-card" style="--c:#ff6b00"><div class="o-ico"><i class="fas fa-motorcycle"></i></div><div class="o-txt"><div class="o-role">عضو الإدارة التنفيذية والإستراتيجية</div><div class="o-name">شؤون شركة طلبات</div></div></div><div class="o-card" style="--c:#3b82f6"><div class="o-ico"><i class="fas fa-cube"></i></div><div class="o-txt"><div class="o-role">عضو الإدارة التنفيذية والإستراتيجية</div><div class="o-name">شؤون شركة أمازون</div></div></div><div class="o-card" style="--c:#a855f7"><div class="o-ico"><i class="fas fa-bolt"></i></div><div class="o-txt"><div class="o-role">عضو الإدارة التنفيذية والإستراتيجية</div><div class="o-name">شؤون شركة رابيت</div></div></div><div class="o-card" style="--c:#FFC72C"><div class="o-ico"><i class="fas fa-people-group"></i></div><div class="o-txt"><div class="o-role">عضو الإدارة التنفيذية والإستراتيجية</div><div class="o-name">الأفراد والثقافة — HR</div></div></div></div></div>
+          <div class="org-col depts"><div class="col-title"><i class="fas fa-sitemap"></i> الإدارات التنفيذية <span class="cnt">5</span></div><div class="col-grid"><div class="o-card" style="--c:#a855f7"><div class="o-ico"><i class="fas fa-gears"></i></div><div class="o-txt"><div class="o-name">إدارة التشغيل</div><div class="o-chips"><span>طلبات</span><span>أمازون</span><span>رابيت</span></div></div></div><div class="o-card" style="--c:#10b981"><div class="o-ico"><i class="fas fa-coins"></i></div><div class="o-txt"><div class="o-name">الإدارة المالية</div><div class="o-chips"><span class="soon">قيد الاستكمال</span></div></div></div><div class="o-card" style="--c:#ff6b00"><div class="o-ico"><i class="fas fa-bullhorn"></i></div><div class="o-txt"><div class="o-name">إدارة التسويق</div><div class="o-chips"><span class="soon">قيد الاستكمال</span></div></div></div><div class="o-card" style="--c:#FFC72C"><div class="o-ico"><i class="fas fa-users-gear"></i></div><div class="o-txt"><div class="o-name">إدارة الموارد البشرية</div><div class="o-chips"><span class="soon">قيد الاستكمال</span></div></div></div><div class="o-card" style="--c:#3b82f6"><div class="o-ico"><i class="fas fa-list-check"></i></div><div class="o-txt"><div class="o-name">إدارة التنفيذ والمتابعة</div><div class="o-chips"><span class="soon">قيد الاستكمال</span></div></div></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== COMPANIES ========== -->
+    <section class="section">
+      <div class="section-head">
+        <h3><span class="bar"></span> إدارة التشغيل — الشركات المتعاقد عليها</h3>
+        <span class="hint">أباتشي وكيل معتمد لـ 3 شركات</span>
+      </div>
+
+      <div class="companies-grid">
+
+        <!-- AMAZON -->
+        <div class="company-card" style="--c:#3b82f6">
+          <div class="company-head">
+            <div class="company-logo"><i class="fas fa-cube"></i></div>
+            <div>
+              <h4>شركة أمازون</h4>
+              <small>Amazon — إدارة التشغيل</small>
+            </div>
+          </div>
+
+          <div class="pos-item">
+            <i class="fas fa-circle"></i>
+            <div class="p-body">
+              <strong>مسؤول التسويق</strong>
+              <span>مرتب ثابت + كوميشن</span>
+            </div>
+          </div>
+          <div class="pos-item">
+            <i class="fas fa-circle"></i>
+            <div class="p-body">
+              <strong>مسؤول المتابعة</strong>
+              <span>مرتب ثابت + كوميشن</span>
+            </div>
+          </div>
+          <div class="pos-item">
+            <i class="fas fa-circle"></i>
+            <div class="p-body">
+              <strong>مشرفين</strong>
+              <span>مرتب ثابت من أمازون + قيمة إضافية تحددها الشركة وفق مجلس الإدارة</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TALABAT -->
+        <div class="company-card" style="--c:#ff6b00">
+          <div class="company-head">
+            <div class="company-logo"><i class="fas fa-motorcycle"></i></div>
+            <div>
+              <h4>شركة طلبات</h4>
+              <small>Talabat — إدارة التشغيل</small>
+            </div>
+          </div>
+
+          <div class="pos-item">
+            <i class="fas fa-circle"></i>
+            <div class="p-body">
+              <strong>فريق الاستقطاب والتوظيف — ريكروتر</strong>
+              <span>مسؤول توظيف مناديب — مرتب ثابت + كوميشن</span>
+            </div>
+          </div>
+          <div class="pos-item">
+            <i class="fas fa-circle"></i>
+            <div class="p-body">
+              <strong>فريق المتابعة — فلو أب أمبلويي</strong>
+              <span>متابعة المناديب والمشرفين المعينين</span>
+            </div>
+          </div>
+          <div class="pos-item">
+            <i class="fas fa-circle"></i>
+            <div class="p-body">
+              <strong>مسؤول متابعة تيم الاستقطاب</strong>
+              <span>متابعة أداء فريق الريكروترز</span>
+            </div>
+          </div>
+          <div class="pos-item">
+            <i class="fas fa-circle"></i>
+            <div class="p-body">
+              <strong>مسؤول متابعة تيم الفلو أب</strong>
+              <span>متابعة أداء فريق الفلو أب أمبلويي</span>
+            </div>
+          </div>
+          <div class="pos-item">
+            <i class="fas fa-circle"></i>
+            <div class="p-body">
+              <strong>مشرفين</strong>
+              <span>مرتب ثابت أو فاتورة — نسبة 8% من قيمة الفاتورة المحققة مع المناديب</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RABBIT -->
+        <div class="company-card" style="--c:#a855f7">
+          <div class="company-head">
+            <div class="company-logo"><i class="fas fa-bolt"></i></div>
+            <div>
+              <h4>شركة رابيت</h4>
+              <small>Rabbit — إدارة التشغيل</small>
+            </div>
+          </div>
+
+          <div class="pos-item">
+            <i class="fas fa-circle"></i>
+            <div class="p-body">
+              <strong>مشرفين</strong>
+              <span>مرتب ثابت أو عمولة</span>
+            </div>
+          </div>
+          <div class="pos-item">
+            <i class="fas fa-circle"></i>
+            <div class="p-body">
+              <strong>نظام العمولة</strong>
+              <span>نسبة بالجنيه تُحدد إداريًا على كل أوردر يدفعه المندوب</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>© <strong>APACHE</strong> — نظام الموارد البشرية · جميع الحقوق محفوظة</span>
+    <span>الإصدار 2.0 · Secure Access Portal</span>
+  </footer>
+
+</div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script src="db.js"></script>
+<script>
+/* ================= SIDEBAR ================= */
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+
+/* ================= SESSION + DATA =================
+ مصادر البيانات (بتتخزن في data/apache-data.json عن طريق DB):
+  'employees' : [{ name, company:'طلبات|أمازون|رابيت|أباتشي', department, status, salary, hireDate, endDate }]
+                الحالة: لو status فيها (استقالة/منتهي/resigned) أو فيه endDate => موظف خارج، (إجازة/leave) => في إجازة، غير كده => نشط
+  'expenses'  : [{ amount, date }]   (date بصيغة YYYY-MM-DD)
+ أي صفحة جديدة تكتب في نفس المجموعات بـ DB.set هتظهر هنا تلقائياً. */
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const CO = [
+  {k:'apache',n:'أباتشي',c:'#FFC72C',re:/apache|اباتشي|أباتشي/i},
+  {k:'talabat',n:'طلبات',c:'#ff6b00',re:/talabat|طلبات/i},
+  {k:'amazon',n:'أمازون',c:'#3b82f6',re:/amazon|امازون|أمازون/i},
+  {k:'rabbit',n:'رابيت',c:'#a855f7',re:/rabbit|رابيت/i}
+];
+const isChief=e=>/^رئيس الشركة/.test(String((e&&e.title)||'').trim());
+const sal = e => isChief(e) ? 0 : num(e.salary);
+const coOf = e => CO.find(c => c.re.test(String(e.company || e.companyName || '')));
+const dt = v => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? d : null; };
+const endOf = e => dt(e.endDate || e.resignDate || e.leaveDate);
+const stOf = e => {
+  const s = String(e.status || '');
+  if (/resign|terminat|left|inactive|استقال|مستقيل|منتهي|إنهاء|انهاء|مفصول/i.test(s) || endOf(e)) return 'left';
+  if (/leave|اجاز|إجاز/i.test(s)) return 'leave';
+  return 'active';
+};
+const num = v => Number(String(v == null ? 0 : v).replace(/[^\d.-]/g, '')) || 0;
+const empty = t => `<div class="chart-empty"><i class="fas fa-database"></i><span>${t}</span></div>`;
+
+function bars(el, rows, unit) {
+  if (!rows.length || !rows.some(r => r.v > 0)) { el.innerHTML = empty('لا توجد بيانات بعد'); return; }
+  const max = Math.max(...rows.map(r => r.v));
+  el.innerHTML = '<div class="bars">' + rows.map(r => `
+    <div class="dist-item" style="--c:${r.c}"><div class="dist-top">
+      <span class="d-name"><span class="sq"></span>${esc(r.l)}</span><span class="d-val">${fmt(r.v)}${unit || ''}</span></div>
+      <div class="dist-bar"><div class="dist-fill" data-w="${(r.v / max * 100).toFixed(1)}"></div></div></div>`).join('') + '</div>';
+  grow(el);
+}
+function grow(root) { setTimeout(() => root.querySelectorAll('.dist-fill').forEach(f => f.style.width = f.dataset.w + '%'), 40); }
+function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+
+function render(emps, exps) {
+  const total = emps.length;
+  const act = emps.filter(e => stOf(e) === 'active'), lv = emps.filter(e => stOf(e) === 'leave'), left = emps.filter(e => stOf(e) === 'left');
+  const now = new Date(), yearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+  const left12 = left.filter(e => { const d = endOf(e); return !d || d >= yearAgo; }).length;
+  const payroll = act.concat(lv).reduce((t, e) => t + sal(e), 0), nPaid = act.concat(lv).filter(e => !isChief(e)).length;
+  const monthExp = exps.filter(x => { const d = dt(x.date); return d && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); })
+                       .reduce((t, x) => t + num(x.amount), 0);
+
+  $('kEmp').textContent = total ? fmt(total) : '—';
+  $('kActive').textContent = total ? fmt(act.length) : '—';
+  $('kActiveSub').textContent = total ? Math.round(act.length / total * 100) + '% من إجمالي الموظفين' : 'من إجمالي الموظفين';
+  $('kTurn').innerHTML = total ? (left12 / total * 100).toFixed(1) + '<small>%</small>' : '—';
+  $('kPay').innerHTML = total ? fmt(payroll) + '<small>ج.م</small>' : '—';
+  $('kAvg').innerHTML = nPaid ? fmt(payroll / nPaid) + '<small>ج.م</small>' : '—';
+  $('kExp').innerHTML = exps.length ? fmt(monthExp) + '<small>ج.م</small>' : '—';
+  $('chartsHint').textContent = total ? 'محدّثة من قاعدة البيانات' : 'ستظهر البيانات عند إضافة موظفين من صفحة إدارة الموظفين';
+
+  // الإدارات
+  const dm = {}; emps.forEach(e => { const k = String(e.department || 'غير محدد').trim() || 'غير محدد'; dm[k] = (dm[k] || 0) + 1; });
+  const pal = ['#FFC72C', '#3b82f6', '#a855f7', '#10b981', '#ff6b00', '#FF1A1A', '#06b6d4'];
+  bars($('cDept'), Object.entries(dm).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([l, v], i) => ({ l, v, c: pal[i % 7] })));
+
+  // الحالة
+  const st = [{ l: 'على رأس العمل', v: act.length, c: '#10b981' }, { l: 'في إجازة', v: lv.length, c: '#f59e0b' }, { l: 'خارج الشركة', v: left.length, c: '#FF1A1A' }];
+  if (!total) $('cStatus').innerHTML = empty('لا توجد بيانات بعد');
+  else {
+    let acc = 0;
+    const grad = st.map(x => { const a = acc, b = acc + x.v / total * 100; acc = b; return `${x.c} ${a}% ${b}%`; }).join(',');
+    $('cStatus').innerHTML = `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${grad})"><div class="donut-c"><b>${fmt(total)}</b><small>موظف</small></div></div>
+      <div class="legend">${st.map(x => `<span><i style="background:${x.c}"></i>${x.l} — ${x.v}</span>`).join('')}</div></div>`;
+  }
+
+  // التوظيف مقابل الاستقالة (آخر 6 شهور)
+  const ms = [...Array(6)].map((_, i) => new Date(now.getFullYear(), now.getMonth() - 5 + i, 1));
+  const cnt = f => ms.map(m => emps.filter(e => { const d = f(e); return d && d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }).length);
+  const H = cnt(e => dt(e.hireDate || e.joinDate)), L = cnt(endOf);
+  if (!H.concat(L).some(Boolean)) $('cFlow').innerHTML = empty('لا توجد حركة توظيف أو استقالة في آخر 6 شهور');
+  else {
+    const W = 520, Ht = 230, p = 34, mx = Math.max(3, ...H, ...L);
+    const X = i => p + i * (W - 2 * p) / 5, Y = v => Ht - 36 - v / mx * (Ht - 70);
+    const line = (a, c) => `<polyline points="${a.map((v, i) => X(i) + ',' + Y(v)).join(' ')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>` +
+      a.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="#0b0b0b" stroke="${c}" stroke-width="2.5"><title>${v}</title></circle>`).join('');
+    const grid = [0, .5, 1].map(f => `<line x1="${p}" x2="${W - p}" y1="${Y(mx * f)}" y2="${Y(mx * f)}" stroke="#222"/><text x="6" y="${Y(mx * f) + 4}" fill="#666" font-size="11">${Math.round(mx * f)}</text>`).join('');
+    const lab = ms.map((m, i) => `<text x="${X(i)}" y="${Ht - 10}" fill="#8a8a8a" font-size="11" text-anchor="middle">${m.toLocaleDateString('ar-EG', { month: 'short' })}</text>`).join('');
+    $('cFlow').innerHTML = `<div class="flow"><svg viewBox="0 0 ${W} ${Ht}">${grid}${lab}${line(H, '#10b981')}${line(L, '#FF1A1A')}</svg>
+      <div class="flow-leg" style="direction:rtl"><span><i style="background:#10b981"></i>توظيف</span><span><i style="background:#FF1A1A"></i>استقالة</span></div></div>`;
+  }
+
+  // الرواتب والتوزيع حسب الشركة
+  const per = CO.map(c => { const g = emps.filter(e => coOf(e) === c); return { ...c, n2: g.length, pay: g.filter(e => stOf(e) !== 'left').reduce((t, e) => t + sal(e), 0) }; });
+  bars($('cPay'), per.map(c => ({ l: c.n, v: c.pay, c: c.c })), ' ج.م');
+  document.querySelectorAll('.dist-item[data-co]').forEach(el => {
+    const c = per.find(x => x.k === el.dataset.co), f = el.querySelector('.dist-fill');
+    el.querySelector('.d-val').textContent = total ? `${c.n2} موظف · ${Math.round(c.n2 / total * 100)}%` : '—';
+    f.dataset.w = total ? (c.n2 / total * 100).toFixed(1) : 0;
+  });
+  grow(document.body);
+}
+
+async function loadData() {
+  try {
+    const [e, x] = await Promise.all([DB.get('employees', []), DB.get('expenses', [])]);
+    render(Array.isArray(e) ? e : [], Array.isArray(x) ? x : []);
+  } catch (err) { console.error(err); $('chartsHint').textContent = 'تعذر قراءة البيانات: ' + err.message; }
+}
+
+let ME = null;
+(async function () {
+  ME = await AuthModule.requireLogin();
+  if (!ME) return;
+  const name = ME.name || ME.username;
+  $('userName').textContent = name;
+  const parts = name.trim().split(/\s+/);
+  $('avatarTxt').textContent = (parts[0]?.[0] || '') + (parts[1]?.[0] || '');
+  $('userRole').textContent = ME.role === 'admin' ? 'مدير النظام' : 'مستخدم';
+  loadData();
+})();
+window.addEventListener('focus', () => { if (ME) loadData(); });
+Store.onChange(() => { if (ME) loadData(); });   // مزامنة تلقائية من الصفحات التانية
+
+async function logout(e) {
+  e.preventDefault();
+  await AuthModule.logout();
+  window.location.href = './index.html';
+}
+
+/* ================= DATE ================= */
+(function(){
+  const d = new Date();
+  const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],P=n=>String(n).padStart(2,'0');
+  const fmt = DN[d.getDay()]+' '+P(d.getDate())+'/'+P(d.getMonth()+1)+'/'+d.getFullYear();
+  document.getElementById('todayDate').textContent = fmt;
+})();
+</script>
+</body>
+</html>

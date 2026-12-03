@@ -72,3 +72,34 @@ do $$ begin
     execute 'revoke all on schema chat from anon, authenticated';
   end if;
 end $$;
+
+-- v38: نظام الاستقطاب (المرشحين) — السيرفر بيعمله لوحده أول ما يشتغل، ده للتوثيق بس
+create table if not exists apache.rc_cand (id bigserial primary key, stage text not null, nid text not null default '', phone text not null default '',
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(), done_on date, data jsonb not null);
+create index if not exists rc_cand_stage_idx on apache.rc_cand (stage);
+create index if not exists rc_cand_nid_idx on apache.rc_cand (nid);
+create index if not exists rc_cand_done_idx on apache.rc_cand (done_on);
+alter table apache.rc_cand enable row level security;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then execute 'revoke all on apache.rc_cand from anon, authenticated'; end if;
+end $$;
+
+-- v38: الأوتوميشن اليومي (تذكيرات الحضور والتسليم + ملخص الصبح) — بيشغّل السيرفر كل ربع ساعة حتى لو محدش فاتح الموقع
+-- create extension if not exists pg_cron;
+-- create extension if not exists pg_net;
+-- select cron.schedule('apache-cron', '*/15 * * * *', $$ select net.http_post(url := 'https://vapzbbivmambpfqbeavg.supabase.co/functions/v1/api', body := '{"method":"POST","path":"/api/cron"}'::jsonb, headers := '{"Content-Type":"application/json"}'::jsonb) $$);
+
+-- v39: نظام الموارد البشرية (بيتعمل لوحده برضه أول ما السيرفر يشتغل)
+
+create table if not exists apache.hr_kv (ws text not null, name text not null, value text not null, ver text not null, size integer not null default 0,
+  updated_at timestamptz not null default now(), updated_by text not null default '', primary key (ws, name));
+create table if not exists apache.hr_hist (n bigserial primary key, ws text not null, name text not null, value text not null,
+  at timestamptz not null default now(), by text not null default '');
+create index if not exists hr_hist_idx on apache.hr_hist (ws, name, n);
+alter table apache.hr_kv enable row level security;
+alter table apache.hr_hist enable row level security;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    execute 'revoke all on apache.hr_kv, apache.hr_hist from anon, authenticated';
+  end if;
+end $$;

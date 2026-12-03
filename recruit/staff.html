@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script>/* من غير تسجيل دخول ميظهرش أي صفحة */try{if(!sessionStorage.getItem("apache_hr_token")){document.documentElement.style.visibility="hidden";location.replace("./index.html")}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icons/favicon.png">
+<title>السجلات — نظام الاستقطاب — أباتشي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../ops.css">
+<link rel="stylesheet" href="../compact.css">
+<link rel="stylesheet" href="./rc.css">
+<script>window.APP_BASE='../';window.APP_HOME='./home.html';window.APP_NO_TOUR=1;
+window.APP_NAV_ITEMS=[['home.html','fa-house','الرئيسية'],['cands.html','fa-user-plus','المرشحين'],['perf.html','fa-ranking-star','الأداء'],['targets.html','fa-bullseye','التارجت'],['../chat.html','fa-comments','الشات']];</script>
+<script src="../compact.js" defer></script>
+</head>
+<body class="rcw">
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" id="sidebar"></aside>
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>السجلات والحسابات</h2><p id="subTitle">المسوقين ومسؤولين التحضير والتواصل والتسويق + بونص كل زون</p></div>
+    <div class="topbar-spacer"></div>
+    <div class="toolbar"></div>
+  </header>
+  <main class="content"><div class="wrap">
+
+    <nav class="tabs" id="tabs">
+      <div class="tab on" data-t="mk"><i class="fas fa-bullhorn"></i> المسوقين <span class="n" id="n_mk">0</span></div>
+      <div class="tab" data-t="prep"><i class="fas fa-chalkboard-user"></i> مسؤولين التحضير <span class="n" id="n_prep">0</span></div>
+      <div class="tab" data-t="comm"><i class="fas fa-headset"></i> مسؤولين التواصل <span class="n" id="n_comm">0</span></div>
+      <div class="tab" data-t="mgr"><i class="fas fa-user-tie"></i> مسؤول التسويق <span class="n" id="n_mgr">0</span></div>
+      <div class="tab" data-t="bonus"><i class="fas fa-coins"></i> بونص التعيين لكل زون</div>
+    </nav>
+    <div class="card" style="padding:12px" id="staffCard">
+      <div class="sec-h"><h3><span class="bar"></span><span id="sTitle"></span></h3>
+        <div class="rc-bar"><button class="btn btn-ghost btn-sm" id="bulkBtn" onclick="bulkAcc()" style="display:none"><i class="fas fa-users-gear"></i> حساب لكل واحد ملوش</button>
+        <button class="btn btn-primary btn-sm" onclick="editStaff()"><i class="fas fa-plus"></i> إضافة</button></div></div>
+      <div class="tbl-wrap"><table class="t rt" id="tbl"><thead></thead><tbody></tbody></table></div>
+      <div class="rc-empty" id="empty" style="display:none">لسه محدش متسجل هنا — دوس «إضافة».</div>
+      <div class="rc-note" id="sNote"></div>
+    </div>
+    <div class="card" style="padding:12px;display:none" id="bonusCard">
+      <div class="sec-h"><h3><span class="bar"></span>بونص التعيين لكل زون</h3><button class="btn btn-primary btn-sm" id="bSave" onclick="saveBonus()"><i class="fas fa-floppy-disk"></i> حفظ</button></div>
+      <div class="tbl-wrap"><table class="t" id="btbl"><thead><tr><th>الزون</th><th>المقر</th><th>البونص لكل تعيين (جنيه)</th></tr></thead><tbody></tbody></table></div>
+      <div class="rc-note"><i class="fas fa-circle-info"></i>ده البونص اللي بياخده <b>اللي جاب المندوب واتعيّن</b> (المسوّق أو المشرف أو المكتب أو مدير المقر) عن كل تعيين في الزون دي. وده غير <b>بونص المندوب</b> اللي بيتكتب في فورم التسجيل. سيب الخانة فاضية لو الزون ملهاش بونص.</div>
+    </div>
+    <div class="card empty" id="loading" style="padding:20px;text-align:center"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div>
+
+  </div></main>
+</div>
+<script src="../storage.js"></script>
+<script src="../auth.js"></script>
+<script src="../chat.js" defer></script>
+<script src="./rc.js"></script>
+<script>
+
+const { $, esc, api, toast, modal, confirmBox, busy } = RC;
+let TAB = 'mk', STAFF = [], USERS = [], R = '';
+const SUB_OF = { mgr: 'rcMgr', mk: 'rcMk', prep: 'rcPrep', comm: 'rcComm' };
+const T_LBL = { mk: 'المسوقين (تيم التسويق — نهاري وليلي)', prep: 'مسؤولين التحضير (كل واحد ممكن يمسك كذا مقر)', comm: 'مسؤولين التواصل (البري سكريننج)', mgr: 'مسؤول التسويق (إنتاجية التيم كله والتعيينات)' };
+const NOTES = { mk: 'كل مسوّق بيدخل بحسابه يضيف المرشحين بتوعه، وبيشوف التارجت والأداء بتوعه بس.',
+  prep: 'أي مرشح بيتسجل في زون تبع مقر من مقراته، بتوصله رسالة في الشات بكل البيانات، وكل يوم محاضرة بيوصله «حضر / محضرش».',
+  comm: 'بيشوف قايمة البري سكريننج (بعد الحضور وبعد الاستلام) ويكلّم المرشحين يتأكد. أي غلط بيبعت تحذير لمسؤول التحضير لوحده.',
+  mgr: 'بيشوف كل المرشحين وكل المراحل، وبيحط التارجت، وبيعدّل السجلات. ملخص كل يوم الصبح بيوصله في الشات.' };
+const accOf = s => USERS.find(u => u.role === 'recruit' && u.scopeType === SUB_OF[s.type] && RC.nkey(u.scopeName) === RC.nkey(s.name));
+function draw() {
+  ['mk', 'prep', 'comm', 'mgr'].forEach(t => $('n_' + t).textContent = STAFF.filter(s => s.type === t).length);
+  document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('on', x.dataset.t === TAB));
+  const bonus = TAB === 'bonus'; $('staffCard').style.display = bonus ? 'none' : ''; $('bonusCard').style.display = bonus ? '' : 'none';
+  if (bonus) return drawBonus();
+  const list = STAFF.filter(s => s.type === TAB), adm = R === 'admin';
+  $('sTitle').textContent = T_LBL[TAB]; $('sNote').innerHTML = '<i class="fas fa-circle-info"></i>' + NOTES[TAB] + (adm ? '' : ' (حسابات الدخول بيعملها مدير النظام).');
+  $('bulkBtn').style.display = adm && list.some(s => !accOf(s)) ? '' : 'none';
+  $('tbl').querySelector('thead').innerHTML = `<tr><th>الاسم</th><th>التليفون</th>${TAB === 'mk' ? '<th>الوردية</th>' : ''}${TAB === 'prep' ? '<th>المقرات</th>' : ''}<th>حساب الدخول</th><th></th></tr>`;
+  $('tbl').querySelector('tbody').innerHTML = list.map(s => { const a = accOf(s); return `<tr>
+    <td class="nm" data-l="الاسم"><b>${esc(s.name)}</b></td>
+    <td data-l="التليفون">${s.phone ? `<a href="tel:${esc(s.phone)}" dir="ltr">${esc(s.phone)}</a>` : '—'}</td>
+    ${TAB === 'mk' ? `<td data-l="الوردية">${esc(s.shift || 'نهاري')}</td>` : ''}${TAB === 'prep' ? `<td data-l="المقرات">${esc((s.hubs || []).join('، '))}</td>` : ''}
+    <td data-l="الحساب">${a ? `<span dir="ltr">${esc(a.username)}</span>` : '<span class="rc-pill warn">مفيش حساب</span>'}</td>
+    <td><div class="rc-acts">${adm ? `<button class="ic-btn" title="${a ? 'الحساب والباسورد' : 'اعمل حساب'}" onclick="account('${esc(s.id)}')"><i class="fas ${a ? 'fa-key' : 'fa-user-plus'}"></i></button>` : ''}
+      <button class="ic-btn" title="تعديل" onclick="editStaff('${esc(s.id)}')"><i class="fas fa-pen"></i></button><button class="ic-btn del" title="حذف" onclick="delStaff('${esc(s.id)}')"><i class="fas fa-trash"></i></button></div></td></tr>`; }).join('');
+  $('empty').style.display = list.length ? 'none' : ''; $('tbl').style.display = list.length ? '' : 'none';
+}
+$('tabs').addEventListener('click', e => { const x = e.target.closest('.tab'); if (x) { TAB = x.dataset.t; draw(); } });
+async function save(list) { const r = await api('POST', '/api/rc/staff', { list }); STAFF = r.list; RC.B.staff = r.list; if (R === 'admin') await loadUsers(); draw(); return r; }
+function editStaff(id) {
+  const s = id ? STAFF.find(x => x.id === id) : { type: TAB, name: '', phone: '', shift: 'نهاري', hubs: [] };
+  const hubs = RC.B.org.hubs.map(h => h.name);
+  const m = modal(`<h4><i class="fas fa-user-pen" style="color:var(--apache-yellow)"></i> ${id ? 'تعديل' : 'إضافة'} — ${esc(T_LBL[s.type].split(' (')[0])}</h4>
+    <div class="rc-f full" style="margin-bottom:10px"><label><i class="fas fa-people-group"></i> اختار من موظفين الموارد البشرية</label><select id="sHr" class="rc-in"><option value="">— جاري التحميل... —</option></select>
+      <p class="rc-hint" id="sHrHint" style="margin-top:4px">لو اخترته من الموارد البشرية، الاسم والتليفون بيتحدّثوا هنا لوحدهم أول ما يتعدّلوا هناك (من غير تكرار).</p></div>
+    <div class="rc-grid"><div class="rc-f"><label>الاسم</label><input id="sName" class="rc-in" value="${esc(s.name)}"></div>
+    <div class="rc-f"><label>التليفون (اختياري)</label><input id="sPhone" class="rc-in" dir="ltr" value="${esc(s.phone || '')}"></div>
+    ${s.type === 'mk' ? `<div class="rc-f"><label>الوردية</label><select id="sShift" class="rc-in"><option${s.shift !== 'ليلي' ? ' selected' : ''}>نهاري</option><option${s.shift === 'ليلي' ? ' selected' : ''}>ليلي</option></select></div>` : ''}
+    ${s.type === 'prep' ? `<div class="rc-f full"><label>المقرات اللي ماسكها</label><div class="rc-cbs" id="sHubs">${hubs.map(h => `<label class="rc-cb"><input type="checkbox" value="${esc(h)}"${(s.hubs || []).includes(h) ? ' checked' : ''}> ${esc(h)}</label>`).join('') || '<span class="rc-hint">مفيش مقرات متسجلة في إدارة طلبات</span>'}</div></div>` : ''}
+    </div>${id ? '<p class="rc-hint" style="margin-top:10px">تغيير الاسم بيتغيّر في كل حتة: الحساب والمرشحين والتارجت.</p>' : ''}
+    <div class="modal-actions"><button class="btn btn-ghost" data-x>إلغاء</button><button class="btn btn-primary" id="sSave"><i class="fas fa-check"></i> حفظ</button></div>`);
+  hrPick(m.querySelector('#sHr'), s.hrId || '', s.type, p => { if (p) { m.querySelector('#sName').value = p.name; if (p.phone) m.querySelector('#sPhone').value = p.phone; } });
+  m.querySelector('#sSave').onclick = () => busy(m.querySelector('#sSave'), async () => {
+    const o = { ...s, name: m.querySelector('#sName').value.trim(), phone: m.querySelector('#sPhone').value.trim(), hrId: m.querySelector('#sHr').value || '' };
+    if (!o.hrId) delete o.hrId;
+    if (s.type === 'mk') o.shift = m.querySelector('#sShift').value;
+    if (s.type === 'prep') o.hubs = [...m.querySelectorAll('#sHubs input:checked')].map(x => x.value);
+    const list = id ? STAFF.map(x => x.id === id ? o : x) : STAFF.concat([o]);
+    await save(list); m.remove(); toast('اتحفظ');
+  }).catch(() => {});
+}
+// v39: موظفين الموارد البشرية هم المصدر (مسوّقين / تحضير / تواصل / مسؤول تسويق)
+let HRP = null;
+async function hrPick(sel, cur, type, onPick) {
+  if (!HRP) { try { HRP = (await api('POST', '/api/hr/people', {})).people || []; } catch (e) { HRP = []; } }
+  const used = new Set(STAFF.filter(x => x.hrId && x.hrId !== cur).map(x => x.hrId));
+  const list = HRP.filter(p => (!p.left || p.hid === cur) && !used.has(p.hid)).sort((a, b) => (b.kind === 'mk') - (a.kind === 'mk') || a.name.localeCompare(b.name, 'ar'));
+  sel.innerHTML = '<option value="">— مش مربوط (اكتب الاسم بإيدك) —</option>' + list.map(p => `<option value="${esc(p.hid)}"${p.hid === cur ? ' selected' : ''}>${esc(p.name)}${p.title ? ' — ' + esc(p.title) : ''}</option>`).join('');
+  if (!HRP.length) sel.innerHTML = '<option value="">— مفيش موظفين في الموارد البشرية لسه —</option>';
+  sel.onchange = () => onPick(HRP.find(p => p.hid === sel.value) || null);
+}
+async function delStaff(id) {
+  const s = STAFF.find(x => x.id === id);
+  if (!await confirmBox('حذف «' + s.name + '»؟', 'المرشحين المسجلين باسمه هيفضلوا زي ما هم. لو ليه حساب دخول امسحه الأول.', 'احذف', true)) return;
+  try { await save(STAFF.filter(x => x.id !== id)); toast('اتحذف'); } catch (e) { toast(e.message, 'error'); }
+}
+/* ---------- حسابات الدخول (مدير النظام بس) ---------- */
+async function loadUsers() { try { USERS = (await api('GET', '/api/users')).users || []; } catch (e) { USERS = []; } }
+const genPw = () => { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; let p = ''; const a = new Uint32Array(8); crypto.getRandomValues(a); a.forEach(n => p += c[n % c.length]); return p; };
+const genUser = s => { const base = (RC.translit(s.name).split(' ').slice(0, 2).join('.') || 'user').toLowerCase().replace(/[^a-z.]/g, ''); let u = base, i = 2; while (USERS.some(x => x.username.toLowerCase() === u)) u = base + i++; return u; };
+const waLink = (ph, s, user, pw) => { const p = RC.phone(ph); if (!RC.phoneOk(p)) return ''; const t = `أهلاً ${s.name} 👋\nده حسابك على نظام الاستقطاب — أباتشي:\nاسم المستخدم: ${user}\nكلمة المرور: ${pw}\nالرابط: ${location.origin}/recruit/\n(أو من نفس أبلكيشن أباتشي)`; return 'https://wa.me/2' + p + '?text=' + encodeURIComponent(t); };
+function account(id) {
+  const s = STAFF.find(x => x.id === id), a = accOf(s);
+  const m = modal(`<h4><i class="fas fa-key" style="color:var(--apache-yellow)"></i> حساب دخول — ${esc(s.name)}</h4>
+    <div class="rc-grid"><div class="rc-f"><label>اسم المستخدم</label><input id="aUser" class="rc-in" dir="ltr" value="${esc(a ? a.username : genUser(s))}"></div>
+    <div class="rc-f"><label>${a ? 'كلمة مرور جديدة (سيبها لو مش عايز تغيّرها)' : 'كلمة المرور'}</label><input id="aPw" class="rc-in" dir="ltr" value="${a ? '' : genPw()}" placeholder="${a && a.pw ? esc(a.pw) : ''}"></div>
+    <div class="rc-f"><label>موبايل (للواتساب)</label><input id="aPh" class="rc-in" dir="ltr" value="${esc((a && a.phone ? '0' + String(a.phone).replace(/^20/, '') : '') || s.phone || '')}"></div></div>
+    ${a && a.pw ? `<p class="rc-hint" style="margin-top:10px">الباسورد الحالي: <b dir="ltr">${esc(a.pw)}</b></p>` : ''}
+    <div class="modal-actions">${a ? '<button class="btn btn-danger" id="aDel" style="margin-left:auto"><i class="fas fa-trash"></i> امسح الحساب</button>' : ''}<button class="btn btn-ghost" data-x>إلغاء</button>
+    ${a && a.pw ? `<a class="btn btn-ghost" id="aWa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> واتساب</a>` : ''}<button class="btn btn-primary" id="aSave"><i class="fas fa-check"></i> حفظ</button></div>`);
+  const q = x => m.querySelector(x);
+  if (q('#aWa')) { const w = waLink(q('#aPh').value, s, a.username, a.pw); if (w) q('#aWa').href = w; else q('#aWa').style.display = 'none'; }
+  q('#aSave').onclick = () => busy(q('#aSave'), async () => {
+    const body = { username: q('#aUser').value.trim(), fullName: s.name, role: 'recruit', scopeType: SUB_OF[s.type], scopeName: s.name, phone: q('#aPh').value.trim() };
+    const pw = q('#aPw').value.trim();
+    if (a) { if (pw) body.password = pw; await api('PUT', '/api/users/' + a.id, body); }
+    else { body.password = pw; await api('POST', '/api/users', body); }
+    await loadUsers(); draw(); m.remove(); toast('الحساب اتحفظ ✅');
+    const w = waLink(body.phone, s, body.username, pw || (a && a.pw));
+    if (w && (pw || !a)) { const m2 = modal(`<h4><i class="fab fa-whatsapp" style="color:#25d366"></i> ابعت البيانات لـ ${esc(s.name)}</h4><p class="rc-hint">اسم المستخدم: <b dir="ltr">${esc(body.username)}</b> — الباسورد: <b dir="ltr">${esc(pw)}</b></p>
+      <div class="modal-actions"><button class="btn btn-ghost" data-x>قفل</button><a class="btn btn-primary" href="${esc(w)}" target="_blank" rel="noopener" data-x><i class="fab fa-whatsapp"></i> ابعت واتساب</a></div>`); }
+  }).catch(() => {});
+  if (q('#aDel')) q('#aDel').onclick = async () => { m.remove(); if (!await confirmBox('مسح حساب ' + s.name + '؟', 'مش هيقدر يدخل تاني. الاسم في السجلات والمرشحين بتوعه هيفضلوا.', 'امسح', true)) return; try { await api('DELETE', '/api/users/' + a.id); await loadUsers(); draw(); toast('الحساب اتمسح'); } catch (e) { toast(e.message, 'error'); } };
+}
+async function bulkAcc() {
+  const list = STAFF.filter(s => s.type === TAB && !accOf(s));
+  if (!await confirmBox('حساب لكل واحد ملوش حساب', `هيتعمل ${list.length} حساب باسم مستخدم وباسورد تلقائي، وبعدين تقدر تبعتهم واتساب من زرار المفتاح.`, 'اعمل الحسابات')) return;
+  let ok = 0;
+  for (const s of list) { try { await api('POST', '/api/users', { username: genUser(s), fullName: s.name, role: 'recruit', scopeType: SUB_OF[s.type], scopeName: s.name, phone: s.phone || '', password: genPw() }); ok++; await loadUsers(); } catch (e) { toast(s.name + ': ' + e.message, 'error'); } }
+  draw(); toast(`اتعمل ${ok} حساب ✅ — دوس المفتاح قدام كل واحد عشان تبعتله واتساب`);
+}
+/* ---------- بونص الزونات ---------- */
+function drawBonus() {
+  const zb = (RC.B.settings && RC.B.settings.zoneBonus) || {}, zs = RC.B.org.zones.slice().sort((a, b) => (a.hub || '').localeCompare(b.hub || '', 'ar') || a.name.localeCompare(b.name, 'ar'));
+  $('btbl').querySelector('tbody').innerHTML = zs.map(z => `<tr><td class="nm" data-l="الزون"><b>${esc(z.name)}</b></td><td data-l="المقر">${esc(z.hub || '—')}</td>
+    <td data-l="البونص"><input type="number" min="0" class="rc-in rc-tgt" data-z="${esc(z.name)}" value="${zb[z.name] || ''}" placeholder="—"></td></tr>`).join('') || '<tr><td colspan="3">مفيش زونات متسجلة في إدارة طلبات</td></tr>';
+}
+function saveBonus() {
+  busy($('bSave'), async () => {
+    const zoneBonus = {}; document.querySelectorAll('#btbl input[data-z]').forEach(i => { if (i.value.trim()) zoneBonus[i.dataset.z] = i.value.trim(); });
+    const r = await api('POST', '/api/rc/settings', { zoneBonus }); RC.B.settings = r.settings; toast('البونص اتحفظ ✅'); drawBonus();
+  }).catch(() => {});
+}
+(async () => {
+  const me = await RC.boot('admin mgr'); if (!me) return;
+  R = me.rc.r; STAFF = RC.B.staff || [];
+  if (R === 'admin') await loadUsers();
+  $('loading').style.display = 'none';
+  if (/bonus/.test(location.hash)) TAB = 'bonus';
+  draw();
+})();
+
+</script>
+</body>
+</html>

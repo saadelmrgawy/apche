@@ -1,7 +1,9 @@
 /* sw.js (v22) — بيخلي السيستم يتثبّت كأبلكيشن. بيجيب أحدث نسخة من النت دايماً، ولو النت قطع بيفتح آخر نسخة متخزنة من الصفحات بس.
    البيانات (Supabase) عمرها ما بتتخزن هنا: دايماً بتيجي من السيرفر مباشرة. */
-const CACHE = 'apache-shell-v36';
+const CACHE = 'apache-shell-v39';
 const SHELL = ['./', './index.html', './dashboard.html', './couriers.html', './shifts.html', './supervisors.html', './month-targets.html', './settings.html', './chat.html', './bookings.html', './custody.html', './wallets.html', './install.html', './chat.js',
+  './recruit/index.html', './recruit/home.html', './recruit/cands.html', './recruit/perf.html', './recruit/targets.html', './recruit/staff.html', './recruit/rc.js', './recruit/rc.css',
+  './systems.html', './hr/dashboard.html', './hr/employees.html', './hr/payroll.html', './hr/payroll2.html', './hr/expenses.html', './hr/reports.html', './hr/policies.html', './hr/settings.html', './hr/storage.js', './hr/auth.js', './hr/db.js', './hr/paycore.js', './hr/printkit.js',
   './compact.css', './ops.css', './ops.js', './compact.js', './auth.js', './storage.js', './db.js', './structure.js', './report.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null))))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

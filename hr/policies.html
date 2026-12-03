@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>APACHE - اللوائح والسياسات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--apache-yellow:#FFC72C;--apache-red:#D22630;--apache-border:#262626;--text-muted:#8a8a8a;--green:#10b981;--sidebar-w:262px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+body{background:#000;color:#fff;min-height:100vh;overflow-x:hidden}
+a{text-decoration:none;color:inherit}button,input,select,textarea{font-family:inherit;outline:none;border:none;background:none;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:8px}
+.bg-mesh{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at center,#0d0d0d 0%,#000 100%)}
+.orb{position:absolute;border-radius:50%;filter:blur(110px);opacity:.22}.orb-yellow{width:520px;height:520px;background:var(--apache-yellow);top:-15%;right:-8%}.orb-red{width:560px;height:560px;background:var(--apache-red);bottom:-25%;left:-12%}
+.sidebar{position:fixed;top:0;right:0;bottom:0;width:var(--sidebar-w);z-index:200;background:linear-gradient(180deg,rgba(14,14,14,.98),rgba(4,4,4,.99));border-left:1px solid var(--apache-border);display:flex;flex-direction:column;padding:20px 14px;transition:transform .35s}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 6px 20px;border-bottom:1px solid var(--apache-border);margin-bottom:16px}
+.brand-mark{width:46px;height:46px;border-radius:12px;flex-shrink:0;background:linear-gradient(135deg,rgba(255,199,44,.18),rgba(210,38,48,.12));border:1px solid rgba(255,199,44,.35);display:flex;align-items:center;justify-content:center}
+.brand-mark img{width:36px;height:36px;object-fit:contain}
+.sidebar-brand h1{font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:2.5px}.sidebar-brand small{display:block;font-size:.62rem;color:#FF1A1A;font-weight:800;margin-top:2px}
+.nav-label{font-size:.62rem;font-weight:900;letter-spacing:1.5px;color:#555;padding:12px 12px 6px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;color:#b5b5b5;font-size:.87rem;font-weight:700;cursor:pointer;transition:.25s;margin-bottom:3px}
+.nav-item i{width:20px;text-align:center;color:#6b6b6b}.nav-item:hover{background:rgba(255,255,255,.045);color:#fff}
+.nav-item.active{background:linear-gradient(270deg,rgba(255,199,44,.16),rgba(255,199,44,.02));color:var(--apache-yellow)}.nav-item.active i{color:var(--apache-yellow)}
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--apache-border)}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border)}
+.user-avatar{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:.85rem}
+.user-chip .u-name{font-size:.78rem;font-weight:800}.user-chip .u-role{font-size:.65rem;color:var(--text-muted)}
+.main{margin-right:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:16px;padding:14px 26px;background:rgba(0,0,0,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--apache-border)}
+.burger{display:none;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--apache-border);font-size:1rem;cursor:pointer;align-items:center;justify-content:center}
+.page-title h2{font-family:'Orbitron','Cairo',sans-serif;font-size:1.05rem;font-weight:800}.page-title p{font-size:.72rem;color:var(--text-muted);margin-top:1px}.topbar-spacer{flex:1}
+.content{padding:22px;flex:1}.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.card{background:linear-gradient(160deg,rgba(18,18,18,.95),rgba(7,7,7,.95));border:1px solid var(--apache-border);border-radius:20px;padding:22px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.card-head h3{font-size:1rem;font-weight:900;display:flex;align-items:center;gap:9px}.card-head h3 .bar{width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,var(--apache-yellow),var(--apache-red))}
+.card-head p{font-size:.74rem;color:var(--text-muted);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 22px;border-radius:12px;font-size:.88rem;font-weight:900;cursor:pointer;transition:.25s;border:1.5px solid transparent}
+.btn-primary{background:var(--apache-yellow);color:#000}.btn-primary:hover{background:#E0A800;transform:translateY(-2px)}
+.btn-ghost{border-color:var(--apache-border);color:#ddd;background:rgba(255,255,255,.03)}.btn-ghost:hover{border-color:#444}.btn.sm{padding:9px 15px;font-size:.78rem}
+.fi{width:100%;background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);padding:11px 13px;border-radius:11px;color:#fff;font-size:.86rem}.fi:focus{border-color:var(--apache-yellow);background:#000}
+select.fi option{background:#111}
+.tabs{display:flex;gap:6px;padding:5px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border);border-radius:14px;width:fit-content;max-width:100%;overflow-x:auto}
+.tab{padding:10px 20px;border-radius:10px;font-weight:800;font-size:.85rem;color:#9a9a9a;cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap}.tab.on{background:var(--apache-yellow);color:#000}
+.pane{display:none}.pane.on{display:flex;flex-direction:column;gap:18px}
+.ib{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#aaa;cursor:pointer;font-size:.82rem}.ib:hover{background:rgba(255,255,255,.08);color:var(--apache-yellow)}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:#141414;border:1px solid var(--apache-border);padding:12px 25px;border-radius:50px;display:flex;align-items:center;gap:10px;z-index:99999;opacity:0;transition:all .4s}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}.toast.success i{color:var(--green)}.toast.error i{color:#FF1A1A}.toast span{font-size:.85rem;font-weight:700}
+@media(max-width:1024px){.sidebar{transform:translateX(100%)}.sidebar.open{transform:translateX(0)}.main{margin-right:0}.burger{display:flex}}
+.disc{display:flex;gap:12px;padding:14px 16px;border-radius:14px;background:rgba(255,199,44,.07);border:1px solid rgba(255,199,44,.3);font-size:.8rem;line-height:1.9;color:#e8d9a8}
+.disc i{color:var(--apache-yellow);margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{padding:14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border);text-align:center}
+.stat b{display:block;font-size:1.5rem;font-family:'Orbitron',sans-serif;color:var(--apache-yellow)}.stat span{font-size:.72rem;color:var(--text-muted)}
+.fbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fbar input,.fbar select{padding:11px 14px;border-radius:12px;background:#0b0b0b;border:1px solid var(--apache-border);font-size:.85rem;min-width:150px}
+.fbar input{flex:1;min-width:220px}.fbar select option{background:#111}
+.art{border:1px solid var(--apache-border);border-radius:16px;background:rgba(255,255,255,.02);overflow:hidden}.art+.art{margin-top:10px}
+.art-h{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;flex-wrap:wrap}.art-h:hover{background:rgba(255,255,255,.03)}
+.an{min-width:62px;padding:6px 11px;border-radius:9px;background:linear-gradient(135deg,rgba(255,199,44,.2),rgba(210,38,48,.15));border:1px solid rgba(255,199,44,.35);font-weight:900;font-size:.78rem;text-align:center;color:var(--apache-yellow)}
+.at{font-weight:800;font-size:.92rem;flex:1;min-width:160px}
+.tg{font-size:.66rem;font-weight:800;padding:4px 9px;border-radius:20px;border:1px solid var(--apache-border);color:#aaa;white-space:nowrap}
+.tg.V{color:var(--green);border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08)}
+.tg.R{color:#ffb84d;border-color:rgba(255,184,77,.4);background:rgba(255,184,77,.08)}
+.tg.law{color:#8ab4ff;border-color:rgba(138,180,255,.35)}
+.art-b{display:none;padding:2px 18px 18px;border-top:1px dashed var(--apache-border)}.art.open .art-b{display:block}
+.blk{margin-top:12px}.blk h5{font-size:.72rem;color:var(--apache-yellow);font-weight:900;margin-bottom:5px;display:flex;gap:6px;align-items:center}
+.blk p{font-size:.86rem;line-height:2;color:#d8d8d8}
+.blk.q p{padding:10px 14px;border-right:3px solid var(--apache-yellow);background:rgba(255,199,44,.05);border-radius:8px}
+.none{padding:30px;text-align:center;color:var(--text-muted)}
+.chap{border:1px solid var(--apache-border);border-radius:16px;margin-bottom:12px;overflow:hidden;background:rgba(255,255,255,.02)}
+.chap h4{padding:13px 16px;font-size:.95rem;font-weight:900;background:linear-gradient(270deg,rgba(255,199,44,.12),transparent);color:var(--apache-yellow)}
+.chap ol{padding:12px 36px 14px 18px;list-style:none;counter-reset:c}
+.chap li{counter-increment:c;font-size:.86rem;line-height:2.05;margin:5px 0;color:#dcdcdc;position:relative}
+.chap li::before{content:counter(c);position:absolute;right:-28px;top:6px;width:20px;height:20px;border-radius:6px;background:rgba(255,199,44,.14);color:var(--apache-yellow);font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center}
+.vg{border:1px solid var(--apache-border);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.vg-h{padding:12px 16px;font-weight:900;font-size:.9rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vg.g1 .vg-h{background:rgba(16,185,129,.14)}.vg.g2 .vg-h{background:rgba(255,199,44,.14)}.vg.g3 .vg-h{background:rgba(255,140,40,.16)}.vg.g4 .vg-h{background:rgba(210,38,48,.22)}
+.vg .pen{font-size:.78rem;font-weight:800;color:#fff}
+.vg ul{padding:12px 34px;font-size:.84rem;line-height:2;color:#cfcfcf}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fs{padding:15px;border-radius:14px;border:1px solid var(--apache-border);background:rgba(255,255,255,.03)}
+.fs b{display:inline-flex;width:28px;height:28px;border-radius:9px;background:var(--apache-yellow);color:#000;align-items:center;justify-content:center;font-weight:900;margin-bottom:8px}
+.fs h5{font-size:.88rem;margin-bottom:5px}.fs p{font-size:.78rem;line-height:1.9;color:#bdbdbd}
+.lim{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.lim div{padding:14px;border-radius:14px;border:1px solid var(--apache-border);background:rgba(255,255,255,.03)}
+.lim b{display:block;font-size:1.15rem;color:var(--apache-yellow);margin-bottom:4px}.lim span{font-size:.78rem;color:#bbb;line-height:1.8}
+.eg{border:1px solid var(--apache-border);border-radius:16px;margin-bottom:14px;overflow:hidden;background:rgba(255,255,255,.02)}
+.eg>h4{padding:12px 16px;font-size:.92rem;font-weight:900;background:linear-gradient(270deg,rgba(255,199,44,.12),transparent);color:var(--apache-yellow);display:flex;gap:8px;align-items:center}
+.er2{display:grid;grid-template-columns:1fr 110px 130px 36px;gap:8px;align-items:center;padding:8px 14px;border-top:1px solid var(--apache-border)}
+.er2.rw3{grid-template-columns:1fr 1.4fr 130px 36px}
+.er2 .fi{padding:9px 11px;font-size:.8rem}
+.er2.hd{font-size:.7rem;font-weight:900;color:var(--text-muted);border-top:0;padding-bottom:2px}
+.eg .ad{padding:10px 14px;border-top:1px dashed var(--apache-border)}
+.ebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.ebar .fi{width:auto;min-width:200px}
+@media(max-width:820px){.er2,.er2.rw3{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+
+#regDoc{display:none}
+.pd{color:#1f2937;font-family:'Cairo',sans-serif;font-size:10.5pt;line-height:1.7;direction:rtl;background:#fff;page:pd}
+.pd,.pd *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
+@page pd{size:A4;margin:20mm 15mm 18mm 15mm;@bottom-center{content:"صفحة " counter(page) " من " counter(pages);font-family:'Cairo',sans-serif;font-size:8pt;color:#6b7280;font-weight:700;padding-bottom:6mm}}
+.pdsh{width:100%;border-collapse:collapse}
+.pdsh > thead{display:table-header-group}
+.pdsh > tfoot{display:table-footer-group}
+.pdsh > thead > tr > td,.pdsh > tbody > tr > td,.pdsh > tfoot > tr > td{padding:0;border:0;vertical-align:top}
+.pdsh > tfoot > tr > td{padding-top:6mm}
+.pdh{display:flex;align-items:center;justify-content:space-between;gap:6mm;padding-bottom:2.5mm;border-bottom:1px solid #e5e7eb;margin-bottom:3mm}
+.pdh .lg{display:flex;align-items:center;gap:3mm}
+.pdh img{height:12mm;width:auto}
+.pdh .cn{font-size:12pt;font-weight:900;color:#7f1d1d;line-height:1.2}
+.pdh .cs{font-size:7.5pt;color:#6b7280;margin-top:.5mm;letter-spacing:.5px}
+.pdh .dm{text-align:left;font-size:8pt;color:#6b7280;line-height:1.5}
+.pdh .dm b{display:block;font-size:9.5pt;color:#111827}
+.pdbar{height:1.8mm;border-radius:1mm;background:linear-gradient(to left,#7f1d1d 50%,#d97706 50%);margin-bottom:4mm}
+.pdttl{text-align:center;margin:1mm 0 5mm}
+.pdttl h1{font-size:19pt;font-weight:900;color:#7f1d1d;margin:0}
+.pdttl p{font-size:10pt;color:#6b7280;margin-top:1.5mm}
+.pdal{display:flex;gap:4mm;align-items:center;background:#fef2f2;border:1.5px solid #fecaca;border-right:3mm solid #7f1d1d;border-radius:2mm;padding:2.5mm 4mm;margin-bottom:4mm;break-inside:avoid;page-break-inside:avoid;font-size:9.5pt;line-height:1.7}
+.pdal i{font-size:16pt;color:#7f1d1d;flex-shrink:0}
+.pdal b{color:#7f1d1d}
+.pdsec{font-size:11.5pt;font-weight:900;color:#7f1d1d;border-bottom:2px solid #7f1d1d;padding-bottom:1.5mm;margin:5mm 0 3mm;display:flex;align-items:center;gap:2mm;break-after:avoid}
+.pdgrp{border:1.5px solid var(--c,#7f1d1d);border-radius:2mm;overflow:hidden;margin-bottom:4mm;background:#fff;break-inside:auto}
+.pdgh{background:var(--c,#7f1d1d);color:#fff;padding:2.5mm 3.5mm;font-weight:900;font-size:10.5pt;display:flex;justify-content:space-between;align-items:center;gap:3mm;break-after:avoid}
+.pdgh .ct{background:rgba(255,255,255,.22);padding:.5mm 2.5mm;border-radius:10mm;font-size:8pt;font-weight:700;white-space:nowrap}
+.pdar{display:flex;gap:3mm;padding:2mm 3.5mm;border-bottom:1px solid #e5e7eb;align-items:flex-start;break-inside:avoid;page-break-inside:avoid;text-align:justify}
+.pdar:last-child{border-bottom:0}
+.pdar:nth-child(even){background:#fafafa}
+.pdar .pdno{flex-shrink:0;min-width:12mm;padding:.4mm 2mm;background:#fef3c7;color:#78350f;border:1px solid #fcd34d;border-radius:1mm;font-weight:900;font-size:8.5pt;text-align:center;height:5.5mm;line-height:4.7mm}
+.pdar > div:last-child{flex:1;font-size:9.5pt;line-height:1.7;color:#1f2937}
+.pdgt{width:100%;border-collapse:collapse}
+.pdgt thead{display:table-header-group}
+.pdgt th{background:var(--c,#7f1d1d);color:#fff;padding:2mm 2.5mm;font-size:9pt;font-weight:800;text-align:right}
+.pdgt td{padding:2mm 2.5mm;border-bottom:1px solid #e5e7eb;font-size:9pt;vertical-align:top;color:#1f2937;line-height:1.6}
+.pdgt tbody tr:nth-child(even) td{background:#f9fafb}
+.pdgt tbody tr:last-child td{border-bottom:0}
+.pdgt tr{break-inside:avoid;page-break-inside:avoid}
+.pdi{width:6.5mm;height:6.5mm;border-radius:50%;background:var(--s,#7f1d1d);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:8pt;font-weight:900}
+.pdbd{display:inline-block;padding:.6mm 2.5mm;background:var(--s,#7f1d1d);color:#fff;border-radius:10mm;font-weight:800;font-size:8.5pt;white-space:nowrap}
+.pdhr{border:2px solid #7f1d1d;background:#fff7f7;border-radius:2mm;padding:2.5mm 3.5mm;margin-bottom:4mm;break-inside:avoid}
+.pdhr .pdsec{color:#7f1d1d;border-bottom-color:#7f1d1d;margin-top:0}
+.pd-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;border-top:2px solid #7f1d1d;padding-top:2.5mm}
+.pd-foot .fsig{flex:1;text-align:center;display:flex;flex-direction:column}
+.pd-foot .flbl{font-size:7.5pt;font-weight:700;color:#7f1d1d;margin-bottom:10mm}
+.pd-foot .fname{border-top:1px solid #374151;padding-top:1.2mm;font-size:8.5pt;font-weight:900;color:#111827;text-align:center;min-height:5mm}
+.pd-foot .fstamp{width:30mm;height:13mm;border:1.5px dashed #9ca3af;border-radius:1.5mm;display:flex;align-items:center;justify-content:center;font-size:7.5pt;color:#6b7280;font-weight:700;flex-shrink:0;margin-bottom:1mm}
+.pdbreak{break-before:page;page-break-before:always}
+@media print{
+  body.printing-reg > *:not(#regDoc){display:none!important}
+  body.printing-reg{background:#fff}
+  body.printing-reg #regDoc{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="brand-mark"><img src="../assets/apache.png" alt="APACHE" onerror="this.style.display='none'"></div><div><h1>APACHE</h1><small>HR SYSTEM</small></div></div>
+  <div class="nav-label">القائمة الرئيسية</div>
+  <a href="./dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>لوحة التحكم</span></a>
+  <a href="./employees.html" class="nav-item"><i class="fas fa-users"></i><span>إدارة الموظفين</span></a>
+  <a href="./payroll.html" class="nav-item"><i class="fas fa-money-check-dollar"></i><span>إدارة المرتبات</span></a>
+  <a href="./performance.html" class="nav-item"><i class="fas fa-chart-line"></i><span>إدارة الأداء</span></a>
+  <a href="./expenses.html" class="nav-item"><i class="fas fa-receipt"></i><span>إدارة المصروفات</span></a>
+  <a href="./reports.html" class="nav-item"><i class="fas fa-file-signature"></i><span>التقارير والعقود</span></a>
+  <a href="./policies.html" class="nav-item active"><i class="fas fa-scale-balanced"></i><span>اللوائح والسياسات</span></a>
+  <div class="nav-label">النظام</div>
+  <a href="./settings.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+  <a href="./index.html" class="nav-item" onclick="logout(event)"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+  <div class="sidebar-foot"><div class="user-chip"><div class="user-avatar">س م</div><div style="flex:1;min-width:0"><div class="u-name">—</div><div class="u-role">—</div></div></div></div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>اللوائح والسياسات</h2><p>مكتبة المواد واللوائح الداخلية للشركة</p></div>
+    <div class="topbar-spacer"></div>
+    <a class="btn btn-ghost sm" href="./reports.html"><i class="fas fa-file-signature"></i> التقارير والعقود</a>
+  </header>
+
+  <main class="content"><div class="wrap">
+    <div class="disc"><i class="fas fa-triangle-exclamation"></i><div><b>تنبيه.</b> المواد الواردة هنا مجمعة من مصادر منشورة، اعرضها على محامٍ متخصص قبل الاعتماد النهائي.</div></div>
+
+    <nav class="tabs">
+      <div class="tab on" data-p="lib"><i class="fas fa-book-open"></i> مكتبة المواد</div>
+      <div class="tab" data-p="reg"><i class="fas fa-gavel"></i> اللائحة الداخلية</div>
+      <div class="tab" data-p="gd"><i class="fas fa-list-check"></i> دليل الجزاءات</div>
+      <div class="tab" data-p="pen"><i class="fas fa-file-invoice-dollar"></i> لائحة الخصومات</div>
+      <div class="tab" data-p="rew"><i class="fas fa-trophy"></i> لائحة المكافآت</div>
+    </nav>
+
+    <section class="pane on" id="pane-lib">
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <div class="card-head"><div><h3><span class="bar"></span> مواد القانونين</h3><p>ابحث برقم المادة أو بكلمة</p></div><button class="btn btn-ghost sm" onclick="toggleAll()"><i class="fas fa-up-right-and-down-left-from-center"></i> فتح/إغلاق الكل</button></div>
+        <div class="fbar">
+          <input id="q" placeholder="ابحث: إجازة، فصل، 124، تحرش ...">
+          <select id="fl"><option value="">كل القوانين</option><option value="L">قانون العمل</option><option value="S">قانون التأمينات</option></select>
+          <select id="ft"><option value="">كل الموضوعات</option></select>
+          <select id="fs"><option value="">كل الحالات</option><option value="V">متحقق</option><option value="R">يراجع</option></select>
+        </div>
+        <div id="list" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-reg">
+      <div class="card">
+        <div class="card-head"><div><h3><span class="bar"></span> لائحة تنظيم العمل والجزاءات الداخلية</h3><p>لائحة داخلية شاملة</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost sm" onclick="openCo()"><i class="fas fa-building"></i> بيانات الشركة</button><button class="btn btn-primary sm" onclick="printReg()"><i class="fas fa-print"></i> طباعة اللائحة</button></div></div>
+        <div id="regView"></div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-gd">
+      <div class="card"><div class="card-head"><div><h3><span class="bar"></span> حدود لا يجوز تجاوزها</h3></div></div>
+        <div class="lim">
+          <div><b>5 أيام</b><span>الحد الأقصى للخصم عن المخالفة الواحدة، ولمجموع خصومات الشهر</span></div>
+          <div><b>جزاء واحد</b><span>لكل مخالفة. ولا يُجمع بين جزاءين</span></div>
+          <div><b>7 أيام</b><span>الحد الأقصى لبدء التحقيق من تاريخ الاكتشاف</span></div>
+          <div><b>30 يوماً</b><span>لا يُوقَّع الجزاء بعدها من انتهاء التحقيق</span></div>
+          <div><b>60 يوماً</b><span>الحد الأقصى للإيقاف المؤقت بأجر كامل</span></div>
+          <div><b>حكم قضائي</b><span>وحدها الجهة المختصة تفصل العامل تأديبياً في الخطأ الجسيم</span></div>
+        </div></div>
+      <div class="card"><div class="card-head"><div><h3><span class="bar"></span> مراحل التحقيق وتوقيع الجزاء</h3></div></div>
+        <div class="flow">
+          <div class="fs"><b>1</b><h5>اكتشاف المخالفة</h5><p>يُحرر الرئيس مذكرة بالواقعة وتُرفع للموارد البشرية، ويُسجل تاريخ الاكتشاف.</p></div>
+          <div class="fs"><b>2</b><h5>الإخطار كتابةً</h5><p>يُبلَّغ العامل بالمخالفة المنسوبة إليه وموعد التحقيق.</p></div>
+          <div class="fs"><b>3</b><h5>التحقيق خلال 7 أيام</h5><p>يُسمع العامل ويُمكَّن من الدفاع ويُحرر محضر.</p></div>
+          <div class="fs"><b>4</b><h5>قرار مسبب</h5><p>يصدر القرار مكتوباً ومسبباً خلال 30 يوماً من انتهاء التحقيق.</p></div>
+          <div class="fs"><b>5</b><h5>التظلم</h5><p>للعامل التظلم كتابةً أمام الموارد البشرية خلال 15 يوماً.</p></div>
+          <div class="fs"><b>6</b><h5>الأخطاء الجسيمة</h5><p>يُوقف العامل عند الاقتضاء بقرار كتابي، وتُحال المسألة للجهة المختصة.</p></div>
+        </div></div>
+      <div class="card"><div class="card-head"><div><h3><span class="bar"></span> جدول المخالفات والجزاءات</h3></div></div><div id="viol"></div></div>
+    </section>
+
+    <section class="pane" id="pane-pen">
+      <div class="disc"><i class="fas fa-circle-info"></i><div>عدّل الوصف والقيم والوحدات. القيمة الفارغة تُطبع نقاطاً.</div></div>
+      <div class="card">
+        <div class="card-head"><div><h3><span class="bar"></span> لائحة الخصومات والجزاءات</h3><p>مستقلة، تُطبع بختم الشركة وإمضاءاتها</p></div>
+          <div class="ebar"><input class="fi" id="penNo" placeholder="رقم / إصدار (اختياري)"><button class="btn btn-ghost sm" onclick="resetCfg('pen')"><i class="fas fa-rotate-left"></i> الافتراضي</button><button class="btn btn-ghost sm" onclick="saveCfg('pen')"><i class="fas fa-floppy-disk"></i> حفظ</button><button class="btn btn-primary sm" onclick="printCfg('pen')"><i class="fas fa-print"></i> طباعة</button></div></div>
+        <div id="penEd"></div>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-rew">
+      <div class="disc"><i class="fas fa-circle-info"></i><div>أدخل قيمة كل مكافأة والشهر قبل الطباعة.</div></div>
+      <div class="card">
+        <div class="card-head"><div><h3><span class="bar"></span> لائحة المكافآت</h3><p>مستقلة، تُطبع بختم الشركة وإمضاءاتها</p></div>
+          <div class="ebar"><input class="fi" id="rewPeriod" placeholder="شهر / فترة الاستحقاق"><button class="btn btn-ghost sm" onclick="resetCfg('rew')"><i class="fas fa-rotate-left"></i> الافتراضي</button><button class="btn btn-ghost sm" onclick="saveCfg('rew')"><i class="fas fa-floppy-disk"></i> حفظ</button><button class="btn btn-primary sm" onclick="printCfg('rew')"><i class="fas fa-print"></i> طباعة</button></div></div>
+        <div id="rewEd"></div>
+      </div>
+    </section>
+  </div></main>
+</div>
+
+<div id="coModal" style="position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9000;display:none;align-items:center;justify-content:center;padding:16px">
+  <div class="card" style="max-width:480px;width:100%">
+    <div class="card-head"><h3><span class="bar"></span> بيانات الشركة</h3></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <input id="coName" placeholder="اسم الشركة" style="padding:12px;border-radius:12px;background:#0b0b0b;border:1px solid var(--apache-border);color:#fff">
+      <input id="coRep" placeholder="مدير الموارد البشرية" style="padding:12px;border-radius:12px;background:#0b0b0b;border:1px solid var(--apache-border);color:#fff">
+      <input id="coTitle" placeholder="الصفة" style="padding:12px;border-radius:12px;background:#0b0b0b;border:1px solid var(--apache-border);color:#fff">
+      <input id="coChair" placeholder="رئيس مجلس الإدارة" style="padding:12px;border-radius:12px;background:#0b0b0b;border:1px solid var(--apache-border);color:#fff">
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-ghost sm" onclick="closeCo()">إلغاء</button><button class="btn btn-primary sm" onclick="saveCo()">حفظ</button></div>
+    </div>
+  </div>
+</div>
+<div id="regDoc"></div>
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script src="storage.js"></script><script src="auth.js"></script><script src="db.js"></script>
+<script>
+const TOPICS={gen:'أحكام عامة',con:'عقود العمل',wag:'الأجور والعلاوات',tim:'ساعات العمل',lev:'الإجازات',dis:'التأديب والجزاءات',end:'الإنهاء والاستقالة',saf:'بيئة العمل',dsp:'المنازعات',ins:'التأمينات',pen:'العقوبات'};
+const A=[
+{l:'L',n:'1 (الإصدار)',c:'gen',t:'نطاق التطبيق',x:'يسري على العاملين بالقطاع الخاص، ويُستثنى العاملون بالدولة والخدمة المنزلية إلا بنص.',e:'تحدد من يخضع للقانون.',u:'تُبنى عليها كل العقود واللوائح.',s:'V'},
+{l:'L',n:'4',c:'saf',t:'حظر التحرش والتنمر',x:'يُحظر التحرش والتنمر والعنف البدني واللفظي والنفسي ضد العاملين.',e:'بيئة عمل آمنة.',u:'أساس باب السلوك.',s:'V'},
+{l:'L',n:'5',c:'gen',t:'حظر التمييز',x:'يُحظر التمييز في التعيين والتدريب والأجر والترقي.',e:'المساواة.',u:'معايير موضوعية للتعيين.',s:'V'},
+{l:'L',n:'6',c:'gen',t:'بطلان التنازل',x:'يبطل كل اتفاق ينتقص من حقوق العامل أثناء العقد أو خلال 3 أشهر.',e:'لا قيمة لتنازل العامل.',u:'لا بنود إبراء مسبقة.',s:'V'},
+{l:'L',n:'12',c:'wag',t:'العلاوة الدورية',x:'علاوة سنوية لا تقل عن 3% بعد سنة.',e:'التزام يتكرر.',u:'جدولتها في النظام.',s:'V'},
+{l:'L',n:'90',c:'con',t:'فترة الاختبار',x:'لا تزيد على 3 أشهر ولا تتكرر.',e:'بعدها يحتاج الإنهاء إلى سبب.',u:'تدوينها في العقد.',s:'V'},
+{l:'L',n:'117',c:'tim',t:'ساعات العمل',x:'8 ساعات يومياً أو 48 أسبوعياً كحد أقصى.',e:'سقف.',u:'دوام 8 ساعات.',s:'V'},
+{l:'L',n:'124',c:'lev',t:'الإجازة السنوية',x:'15 يوماً الأولى، 21 من الثانية، 30 بعد 10 سنوات أو فوق 50، 45 لذوي الإعاقة.',e:'لا تُحسب العطلات الرسمية.',u:'رصيد من تاريخ التعيين.',s:'V'},
+{l:'L',n:'148',c:'dis',t:'الفصل التأديبي',x:'لا يجوز الفصل إلا بحكم المحكمة العمالية في الخطأ الجسيم.',e:'سلطة الفصل للمحكمة.',u:'لا فصل مباشر.',s:'V'},
+{l:'L',n:'254',c:'saf',t:'بيئة عمل خالية من التحرش',x:'يلتزم صاحب العمل بتوفير بيئة آمنة.',e:'التزام وقائي.',u:'قناة شكاوى سرية.',s:'R'}
+];
+
+/* ================== اللائحة الداخلية (16 باباً) ================== */
+const REG=[
+{t:'الباب الأول: أحكام عامة',i:[
+'تُسمى هذه اللائحة «لائحة تنظيم العمل والجزاءات الداخلية» وتسري على جميع العاملين والمتعاقدين مع الشركة أياً كان نوع عقدهم أو درجتهم، وتُعد ملحقاً لازماً بكل عقد.',
+'يتعامل مع الشركة فئتان: (الأولى) العاملون المؤمن عليهم بعقود عمل، وتُطبق عليهم هذه اللائحة كاملة. (الثانية) الأفراد المنتدبون لقضاء أعمال محددة بعقود إنجاز عمل، وتحكم علاقتهم عقودهم الخاصة.',
+'تسري أحكام هذه اللائحة على الفئة الأولى بالكامل. أما الفئة الثانية فالشركة هي الجهة الوحيدة المفوَّضة باتخاذ الإجراء المناسب حيالهم وفق عقودهم.',
+'لا يُقبل الدفع بالجهل بأحكام هذه اللائحة. ويلتزم كل عامل بالاطلاع عليها والتوقيع بالعلم والالتزام، ويُحفظ الإقرار في ملفه.',
+'تحظر الشركة التمييز بين العاملين في التعيين والتدريب والأجر والترقي بسبب الجنس أو الدين أو الحالة الاجتماعية أو الحمل أو الرأي.',
+'يُعد باطلاً أي اتفاق أو إقرار يُنقص من حقوق العامل، ويُطبق أي حكم أفضل للعامل.'
+]},
+{t:'الباب الثاني: التسلسل الوظيفي والسلطة',i:[
+'مدير الموارد البشرية (مسؤول الأفراد والثقافة) هو السلطة المختصة بتطبيق هذه اللائحة والتحقيق وإصدار قرارات الجزاء ضمن حدودها.',
+'يلتزم العامل بتنفيذ تعليمات رئيسه المباشر في حدود العمل، ويتبع التسلسل: العامل ← رئيسه المباشر ← مدير القسم ← الموارد البشرية ← الإدارة العليا.',
+'لا يجوز تجاوز الرئيس المباشر في الطلبات والشكاوى العادية. أما الشكاوى المتعلقة بالرئيس نفسه أو بالتحرش أو التمييز فتُرفع إلى الموارد البشرية مباشرة.',
+'يلتزم الرؤساء بالعدالة في توزيع العمل وعدم استعمال السلطة في الإساءة أو الإذلال أو تحقيق منفعة شخصية.',
+'التكليف الذي يخالف القانون أو يعرض العامل للخطر لا يجب تنفيذه، ويُبلَّغ عنه الموارد البشرية فوراً.'
+]},
+{t:'الباب الثالث: مواعيد العمل والحضور والانصراف',i:[
+'ساعات العمل الفعلية ثماني ساعات يومياً وبحد أقصى 48 ساعة أسبوعياً، وتُعلن مواعيد الدوام وجدول الراحة الأسبوعية في مقر العمل.',
+'يُسجَّل الحضور والانصراف بالوسيلة التي تحددها الشركة. ويُعد تسجيل نيابة عن زميل مخالفة جسيمة لكل من الطرفين.',
+'العمل الإضافي لا يكون إلا بتكليف كتابي مسبق من الرئيس المباشر وموافقة الموارد البشرية، ويُحتسب بالأجر مضافاً إليه 35% نهاراً و70% ليلاً.',
+'التأخير بغير إذن: (أ) حتى 15 دقيقة: لا خصم. (ب) 15-30 دقيقة: ربع يوم. (ج) 30-60 دقيقة: نصف يوم. (د) أكثر من ساعة: نصف يوم مع إنذار.',
+'يحق للعامل إكسكيوزين في الشهر للتأخير أو الانصراف المبكر، يُقدَّم طلبها قبل الموعد بساعة على الأقل مع مستند. وما زاد يُعامل كتأخير بدون إذن.',
+'لا يجاوز مجموع الخصومات الشهرية الحد المقرر، وتُعالج الإنذارات المتكررة وفق جدول المخالفات.',
+'تُسجَّل جميع طلبات الإكسكيوز وقراراتها في ملف العامل.'
+]},
+{t:'الباب الرابع: الغياب والإجازات',i:[
+'تُطلب الإجازة السنوية كتابةً قبل موعدها بوقت كافٍ، وتُمنح بحسب مقتضيات العمل.',
+'الإجازة العارضة سبعة أيام سنوياً بحد أقصى، وتُخطر الإدارة بها فور الإمكان.',
+'تُمنح الإجازة المرضية بتقرير من جهة طبية معتمدة يُقدَّم في اليوم التالي للغياب كحد أقصى. وإجازة الوضع أربعة أشهر لمن تستحقها.',
+'الغياب بدون إذن أو عذر مقبول يُعد مخالفة. ولا يستحق العامل أجراً عن يوم الغياب. ويُحقق معه قبل أي جزاء.',
+'إذا غاب العامل أكثر من عشرة أيام متصلة أو أكثر من عشرين يوماً غير متصلة في السنة بعد إنذارات موثقة، تُتخذ في حقه إجراءات الاستقالة المفترضة.',
+'تُبلَّغ الشركة بأي ظرف يمنع الحضور في أول يوم الغياب بالوسيلة المعتمدة.'
+]},
+{t:'الباب الخامس: السلوك والآداب العامة',i:[
+'يلتزم العامل بالأمانة والنزاهة والاحترام، ويُحظر السب والقذف والتهديد والشجار والعنف البدني أو اللفظي أو النفسي.',
+'تحظر الشركة بشكل قاطع أي تحرش جنسي أو لفظي أو سلوكي، والتنمر، والملامسة، والمراسلات ذات الطابع الشخصي غير المرغوب فيه، والمضايقة والملاحقة.',
+'تُمنع العلاقات الشخصية والعاطفية بين العاملين داخل مقر العمل. ويلتزم الجنسان بالاحتشام في المظهر والتعامل والحدود المهنية.',
+'يُعد استغلال الرئيس لسلطته للحصول على منفعة أو علاقة من مرؤوس مخالفة جسيمة.',
+'يُحظر التدخين بجميع أنواعه داخل المناطق غير المصرح بها، ويُعد مخالفة يُخصم عنها بحد أقصى يومان من الأجر الأساسي. وللعامل ثلاث مخالفات كحد أقصى ثم إنهاء الخدمة.',
+'يُحظر حيازة أو تعاطي المخدرات أو المسكرات في مقر العمل، أو الحضور تحت تأثيرها، أو حمل الأسلحة.',
+'يُحظر التصوير أو التسجيل داخل مقر العمل دون إذن، ونشر ما يسيء للشركة أو للزملاء على وسائل التواصل.',
+'يُحظر القمار والتجارة والسمسرة والتحصيل المالي أو بيع السلع بين العاملين.',
+'يُحظر قبول الهدايا أو العمولات أو المنافع من العملاء أو الموردين دون علم الإدارة.'
+]},
+{t:'الباب السادس: السرية وحماية البيانات والعُهد',i:[
+'تُعد بيانات الشركة والعملاء والعاملين وأسرارها المالية والتشغيلية أسراراً مهنية، ولا يجوز إفشاؤها أو نسخها أو نقلها بأي وسيلة. وتبقى السرية قائمة بعد انتهاء العمل.',
+'يلتزم العامل بالمحافظة على العهد المُسلَّمة إليه وفق محضر استلام موقَّع، ويسلمها عند طلبها أو عند انتهاء الخدمة.',
+'يُسأل العامل عن فقد العهدة أو تلفها بسبب إهماله بعد تحقيق يثبت مسؤوليته، ولا يجاوز الخصم الشهري أجر خمسة أيام.',
+'يُستخدم الإنترنت والبريد وحسابات الشركة لأغراض العمل فقط. وللشركة حق المراجعة.',
+'يحظر على العامل التوقيع أو الالتزام باسم الشركة أو إبرام أي تعاقد دون تفويض كتابي.',
+'يُحظر العمل لدى جهة منافسة أو لحساب الغير في مجال نشاط الشركة أثناء سريان العقد دون موافقة كتابية.'
+]},
+{t:'الباب السابع: السلامة والصحة المهنية',i:[
+'يلتزم العامل بتعليمات السلامة والصحة المهنية، وبإبلاغ رئيسه فوراً عن أي خطر أو حادث أو إصابة عمل.',
+'تُبلَّغ إصابة العمل للموارد البشرية فور وقوعها حتى تُتخذ الإجراءات المقررة.',
+'يُحظر تعطيل أدوات السلامة أو العبث بها.'
+]},
+{t:'الباب الثامن: المخالفات والجزاءات التأديبية',i:[
+'الفئة الثانية (المنتدبون لأعمال محددة): الشركة هي الجهة الوحيدة المفوَّضة باتخاذ الإجراء المناسب تجاه المخالفة أو التقصير وفق عقد الشخص، ومنه التنبيه أو خصم قيمة العمل غير المنجز أو إيقاف التكليف أو إنهاء العقد.',
+'الجزاءات التي يجوز توقيعها على الفئة الأولى هي حصراً: (1) الإنذار الكتابي. (2) الخصم من الأجر الأساسي. (3) تأجيل العلاوة السنوية بما لا يجاوز ثلاثة أشهر. (4) الحرمان من جزء من العلاوة بحد أقصى نصفها. (5) تأجيل الترقية بما لا يزيد على سنة. (6) خفض الأجر الأساسي بمقدار علاوة على الأكثر. (7) النقل إلى الدرجة الأدنى مباشرة مع الإبقاء على الأجر. (8) التوصية بإنهاء الخدمة بعد استيفاء الإجراءات.',
+'لا يُوقَّع أكثر من جزاء واحد عن المخالفة الواحدة، ولا يزيد الخصم عن المخالفة الواحدة على أجر خمسة أيام من الأجر الأساسي، ولا يزيد مجموع الخصومات الشهرية على أجر خمسة أيام.',
+'تُصنف المخالفات في أربع درجات (الجدول التالي)، ويراعى في اختيار الجزاء جسامة المخالفة وسوابق العامل وظروفها، مع جواز التشديد عند تكرار المخالفة نفسها خلال سنة.',
+'إنهاء الخدمة تأديبياً لا يكون بقرار منفرد من الشركة، ويتم بعد استيفاء التحقيق والإجراءات الشكلية اللازمة.',
+'إذا بلغت الجزاءات المالية الموقَّعة على العامل في الشهر الواحد حد أجر خمسة أيام، لا تُوقَّع عليه خصومات إضافية في ذلك الشهر، ويُحال فوراً للتحقيق.'
+]},
+{t:'الباب التاسع: إجراءات التحقيق والتظلم',i:[
+'لا يُوقَّع جزاء إلا بعد إبلاغ العامل كتابةً بالمخالفة المنسوبة إليه وسماع أقواله وتحقيق دفاعه وإثبات ذلك في محضر يُحفظ في ملفه.',
+'يبدأ التحقيق خلال سبعة أيام على الأكثر من تاريخ اكتشاف المخالفة.',
+'المخالفات المعاقب عليها بالإنذار أو بخصم لا يزيد على أجر يوم واحد يجوز التحقيق فيها شفاهةً، ويُثبت مضمونه في قرار الجزاء.',
+'تتولى الشؤون القانونية أو الموارد البشرية التحقيق، فإن لم يوجد فيُكلَّف شخص ذو خبرة أو أحد العاملين بدرجة لا تقل عن درجة المحقق معه.',
+'يصدر قرار الجزاء مسبباً وكتابياً، ولا يُوقَّع بعد مضي ثلاثين يوماً من انتهاء التحقيق، ولا تزيد مدة التحقيق على ثلاثة أشهر.',
+'للعامل التظلم من الجزاء كتابةً لدى مدير الموارد البشرية خلال خمسة عشر يوماً من إبلاغه به.',
+'يجوز لمدير الموارد البشرية إيقاف العامل مؤقتاً بقرار كتابي لمدة لا تتجاوز ستين يوماً بأجر كامل في حالات الإحالة للتحقيق أو اتهامه بما يمس الشرف أو الأمانة.'
+]},
+{t:'الباب العاشر: الشكاوى والتحرش',i:[
+'تُنشئ الشركة قناة سرية لتلقي الشكاوى، ويُحال ما يتعلق بالتحرش أو التمييز أو التنمر إلى الموارد البشرية مباشرة.',
+'تُفتح التحقيقات في الشكاوى بسرية ودون انتقام من الشاكي، ويُعد الانتقام من الشاكي مخالفة جسيمة.',
+'للشركة اتخاذ إجراءات احترازية فورية بما فيها الفصل المكاني بين الأطراف أو الإيقاف المؤقت.',
+'البلاغ الكيدي المثبت يُعد مخالفة جسيمة.'
+]},
+{t:'الباب الحادي عشر: انتهاء العلاقة والتسليم',i:[
+'فترة الاختبار لا تزيد على ثلاثة أشهر ولا تتكرر لدى الشركة نفسها.',
+'يُقدم العامل استقالته كتابةً موقَّعة ومعتمدة، وتُعتبر مقبولة إذا لم يصدر قرار خلال عشرة أيام، وله العدول كتابةً خلال عشرة أيام من إخطاره بالقبول.',
+'يُسلَّم عند انتهاء العلاقة ما بحوزة العامل من عهد ومستندات وبيانات، وتُحرر مخالصة نهائية.'
+]},
+{t:'الباب الثاني عشر: سياسة التعامل مع انخفاض مستوى الأداء',i:[
+'في حالة عدم تحقيق الموظف نسبة 50% من المستهدف الشهري، يتم تصنيفه ضمن فئة الأداء المنخفض، ويخضع لخطة تحسين أداء (PIP) تحت إشراف المشرف المباشر وإدارة الموارد البشرية.',
+'تتضمن خطة التحسين تحديد أسباب انخفاض الإنتاجية، ووضع أهداف مرحلية قابلة للقياس، وتوفير التوجيه والدعم اللازمين، مع متابعة يومية وتقييم أسبوعي.',
+'في حالة استمرار انخفاض الأداء وعدم تحقيق تحسن مقبول بعد انتهاء فترة التحسين، يُرفع تقرير تفصيلي إلى إدارة الموارد البشرية والإدارة العليا.',
+'عند ثبوت عدم التحسن يُطلب من الموظف تقديم استقالته الكتابية، ويُخصم من مرتبه قيمة أجر التقصير في العمل بنسبة تحددها الإدارة العليا مع الموارد البشرية، وفي حدود الخصم الداخلي المبين في الباب الثامن.',
+'يُتخذ القرار بعد التحقق من توافر الأدوات والفرص اللازمة، ودون اعتبار لأي ظروف شخصية، حفاظاً على المساواة.'
+]},
+{t:'الباب الثالث عشر: الخروج من مقر العمل',i:[
+'يُمنع منعاً باتاً خروج أي عامل من مقر الشركة خلال ساعات العمل، ولا يجوز الخروج لقضاء أي أمر خارج المقر إلا في مواعيد الراحة الرسمية أو بعد انقضاء مدة العمل الرسمية.',
+'لا يجوز الخروج استثناءً إلا بإذن كتابي موقَّع ومختوم من الموارد البشرية. والجهة الوحيدة المخوَّلة بالتصريح هي الموارد البشرية بالرجوع إلى الإدارة العليا.',
+'لا يُعتد بأي إذن بالخروج صادر من المدير المباشر أو أي رئيس آخر، ويُعرِّض كل من العامل والمدير الذي أذن له للمساءلة.',
+'يكون كل تواصل وظيفي عبر الشرائح والحسابات التي تسلمها الشركة للعاملين وحدها. ويطلع مدير الموارد البشرية والإدارة العليا على المراسلات.'
+]},
+/* ======= الباب الجديد: قنوات التواصل ======= */
+{t:'الباب الرابع عشر: قنوات التواصل الرسمية وحظر الجروبات غير المعتمدة',i:[
+'يُحظر منعاً باتاً ونهائياً إنشاء أي جروبات أو مجموعات على أي من وسائل التواصل الاجتماعي (واتساب، تيليجرام، فيسبوك، إنستجرام، سناب شات، أو أي تطبيق آخر) لأي غرض يتعلق بالعمل أو الزملاء أو الشركة أو العملاء أو المهام، سواء داخل ساعات العمل أو خارجها، وسواء بمبادرة فردية أو جماعية.',
+'يُحظر منعاً باتاً استخدام أي جروبات أو محادثات غير معتمدة من الشركة لمناقشة أي أمور تتعلق بالعمل أو الزملاء أو العملاء أو المهام أو التقييم أو الرواتب أو أي شأن وظيفي. وكل من يخالف ذلك يتعرض للخصم المباشر والمساءلة القانونية والتأديبية.',
+'يكون التواصل الوظيفي الرسمي حصراً من خلال القنوات الرسمية والجروبات الأساسية المعتمدة من الشركة فقط، وهي التي تُنشئها إدارة الموارد البشرية وتُعلنها رسمياً للعاملين بقرار مكتوب، وليس لأي موظف أو مدير صلاحية إنشاء جروب رسمي من تلقاء نفسه.',
+'تكون جميع القنوات والجروبات الرسمية خاضعة للرقابة الكاملة والمستمرة من قبل إدارة الموارد البشرية والإدارة العليا، ويحق لهما الاطلاع على جميع المحادثات والرسائل والمحتوى المتبادل في أي وقت ودون إشعار مسبق. ويُعد توقيع العامل على هذه اللائحة موافقة صريحة على ذلك.',
+'تُفتح المناقشات في الجروبات الرسمية في المواعيد الرسمية للعمل فقط، وتُغلق بعد انتهاء ساعات العمل الرسمية. ويُحظر إرسال أي رسائل أو مناقشات عمل خارج هذه المواعيد إلا في حالات الطوارئ المعتمدة كتابياً من الموارد البشرية.',
+'أي تجاوز داخل الجروبات الرسمية يُعد تجاوزاً كالتجاوز في بيئة العمل الفعلية تماماً، ويشمل ذلك على سبيل المثال لا الحصر: الألفاظ غير اللائقة، السلوك غير المهني، الهزار المبالغ فيه، السخرية، التعليقات الشخصية، التنمر، الجدال العقيم، أو أي سلوك يخالف الآداب العامة.',
+'تُطبق على كل تجاوز في الجروبات الرسمية ذات الجزاءات والخصومات المقررة للتجاوز في بيئة العمل، وفقاً لجدول المخالفات والجزاءات ولائحة الخصومات المعتمدة.',
+'يُحظر على أي موظف أو مدير أو رئيس قسم إنشاء أو إدارة أو الإشراف على أي جروب غير معتمد. ويُعد ذلك مخالفة جسيمة تستوجب الخصم المباشر والتحقيق والعزل من المنصب.',
+'أي محاولة للالتفاف على هذه القواعد بإنشاء جروبات فرعية أو محادثات ثنائية أو مجموعات مغلقة أو "جروبات صغيرة" لأغراض العمل تُعد مخالفة جسيمة بنفس القدر، ويُعاقب عليها بنفس الجزاء.',
+'على جميع العاملين الالتزام بالقنوات الرسمية وحدها. ومن يخالف ذلك يتحمل كامل المسؤولية القانونية والتأديبية، ولا يُقبل الاعتذار بجهل القواعد أو بحسن النية.'
+]},
+{t:'الباب الخامس عشر: مسؤولية المديرين المباشرين',i:[
+'تسري هذه اللائحة على فرق التشغيل ورؤسائهم والمديرين المباشرين دون استثناء، ولا يُعفى منها أي موقع وظيفي.',
+'المدير المباشر مسؤول عن تطبيق اللائحة على فريقه بعدالة ودون محاباة. وأي سماح منه بالاستثناء، أو رؤيته المخالفة وتغاضيه عنها، يُعد مخالفة جسيمة تعرضه للخصم المباشر والتحقيق والعزل من منصبه.',
+'كل من يتصرف أو يتعالى أو يتجاوز حدوده الوظيفية يخضع للجزاءات المقررة، بمن فيهم المديرون والموارد البشرية.',
+'الموارد البشرية مفوَّضة بتوقيع الجزاءات على العاملين بعد التحقيق، والقرارات المتخذة نهائية داخل الشركة ولا تراجع فيها، دون إخلال بحق التظلم.'
+]},
+{t:'الباب السادس عشر: لائحتا الخصومات والجزاءات والمكافآت',i:[
+'تصدر قيم الخصومات ونسبها في «لائحة الخصومات والجزاءات»، وتصدر المكافآت في «لائحة المكافآت»، كلٌّ منهما مستقلة، وتُعدان ملحقين لازمين بهذه اللائحة.',
+'تحدد الإدارة العليا مع الموارد البشرية القيم والنسب الواردة بهما، وتُحدَّث دورياً بإصدار جديد يُعلن للعاملين، ويُطبَّق الإصدار الساري وقت وقوع الواقعة.'
+]}
+];
+
+/* ================== جدول المخالفات ================== */
+const VIOL=[
+{g:'الدرجة الأولى: مخالفات بسيطة',cl:'g1',pen:'إنذار كتابي، أو خصم من يوم إلى يوم واحد عند التكرار',ex:[
+'التأخر عن الحضور بدون إذن',
+'الانصراف المبكر بدون إذن',
+'عدم الالتزام بالمظهر المقرر',
+'إهمال بسيط في الأدوات',
+'عدم تسجيل الحضور أو الانصراف',
+'إرسال محتوى شخصي أو غير عمل في الجروبات الرسمية',
+'إرسال رسائل عمل في الجروبات الرسمية خارج المواعيد بدون إذن'
+]},
+{g:'الدرجة الثانية: مخالفات متوسطة',cl:'g2',pen:'خصم من يوم إلى يومين، أو تأجيل العلاوة حتى 3 أشهر',ex:[
+'تكرار التأخر أو الانصراف بعد الإنذار',
+'الغياب يوماً بدون إذن',
+'عدم تنفيذ تعليمات الرئيس',
+'إساءة استخدام الإنترنت في العمل',
+'التقصير في الحفاظ على العهدة',
+'الهزار المبالغ فيه أو السخرية أو التعليقات الشخصية في الجروبات الرسمية',
+'إثارة جدال عقيم أو نقاشات جانبية في الجروبات الرسمية'
+]},
+{g:'الدرجة الثالثة: مخالفات جسيمة',cl:'g3',pen:'خصم من 3 إلى 5 أيام، أو الحرمان من نصف العلاوة، أو تأجيل الترقية حتى سنة',ex:[
+'الغياب أكثر من يوم بدون عذر',
+'الشجار أو السب',
+'مخالفة أوامر السلامة',
+'إفشاء معلومات تضر بالعمل',
+'التلاعب في تسجيل الحضور',
+'الإخلال بقواعد الآداب',
+'التجاوز بالألفاظ غير اللائقة أو السلوك غير المهني في الجروبات الرسمية',
+'التنمر أو السخرية من الزملاء في الجروبات الرسمية',
+'محاولة الالتفاف بإنشاء محادثات ثنائية للعمل'
+]},
+{g:'الدرجة الرابعة: أخطاء جسيمة جداً',cl:'g4',pen:'خفض الأجر بمقدار علاوة، أو النقل للدرجة الأدنى، أو الإيقاف المؤقت وإحالة للإنهاء',ex:[
+'التحرش بأي صورة',
+'التزوير أو الاختلاس',
+'إفشاء أسرار الشركة',
+'الاعتداء البدني على زميل أو رئيس',
+'الحضور تحت تأثير مخدر',
+'العمل لدى منافس أثناء العقد',
+'الانتقام من الشاكي',
+'إنشاء أو إدارة جروب غير معتمد للعمل على أي تطبيق تواصل اجتماعي',
+'مناقشة أمور العمل أو الزملاء أو العملاء في جروبات غير معتمدة',
+'إنشاء جروبات فرعية أو محادثات ثنائية مغلقة لأغراض العمل'
+]}
+];
+
+/* ================== الأدوات ================== */
+const $=id=>document.getElementById(id);
+const esc=s=>{const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML};
+const norm=s=>String(s==null?'':s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fmtN=n=>Math.round((+n||0)*100)/100;
+function toggleSidebar(){$('sidebar').classList.toggle('open')}
+async function logout(e){e.preventDefault();try{if(window.AuthModule)await AuthModule.logout()}catch(_){}location.href='./index.html'}
+function showToast(m,t='success'){const x=$('toast');$('toastMsg').textContent=m;x.className='toast '+t;x.classList.add('show');clearTimeout(window._t);window._t=setTimeout(()=>x.classList.remove('show'),3000)}
+
+let CO={name:'شركة أباتشي',repName:'سعد شكري سعد المرجاوي',repTitle:'مدير الموارد البشرية',chairName:''};
+let allOpen=false;
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t.dataset.p));
+});
+
+function drawStats(){
+  const v=A.filter(a=>a.s==='V').length;
+  $('stats').innerHTML=[[A.length,'إجمالي المواد'],[A.filter(a=>a.l==='L').length,'قانون العمل'],[A.filter(a=>a.l==='S').length,'قانون التأمينات'],[v+' / '+(A.length-v),'متحقق / يراجع']].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+}
+function drawList(){
+  const q=norm($('q').value.trim()),fl=$('fl').value,ft=$('ft').value,fs=$('fs').value;
+  const rows=A.filter(a=>(!fl||a.l===fl)&&(!ft||a.c===ft)&&(!fs||a.s===fs)&&(!q||norm([a.n,a.t,a.x,a.e,a.u,TOPICS[a.c]].join(' ')).includes(q)));
+  if(!rows.length){$('list').innerHTML='<div class="none"><i class="fas fa-magnifying-glass"></i> لا توجد نتائج</div>';return}
+  $('list').innerHTML=rows.map(a=>`<div class="art${allOpen?' open':''}"><div class="art-h" onclick="this.parentNode.classList.toggle('open')"><span class="an">م ${esc(a.n)}</span><span class="at">${esc(a.t)}</span><span class="tg law">${a.l==='L'?'قانون العمل':'التأمينات'}</span><span class="tg">${esc(TOPICS[a.c])}</span><span class="tg ${a.s}">${a.s==='V'?'متحقق':'يراجع'}</span><i class="fas fa-chevron-down"></i></div><div class="art-b"><div class="blk q"><h5><i class="fas fa-quote-right"></i> المضمون</h5><p>${esc(a.x)}</p></div><div class="blk"><h5><i class="fas fa-lightbulb"></i> الشرح</h5><p>${esc(a.e)}</p></div><div class="blk"><h5><i class="fas fa-gears"></i> الاستخدام</h5><p>${esc(a.u)}</p></div></div></div>`).join('');
+}
+function toggleAll(){allOpen=!allOpen;document.querySelectorAll('.art').forEach(x=>x.classList.toggle('open',allOpen))}
+function drawReg(){$('regView').innerHTML=REG.map(c=>`<div class="chap"><h4>${esc(c.t)}</h4><ol>${c.i.map(i=>`<li>${esc(i)}</li>`).join('')}</ol></div>`).join('')}
+function drawViol(){$('viol').innerHTML=VIOL.map(v=>`<div class="vg ${v.cl}"><div class="vg-h"><span>${esc(v.g)}</span><span class="pen">الجزاء: ${esc(v.pen)}</span></div><ul>${v.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
+
+function openCo(){$('coName').value=CO.name||'';$('coRep').value=CO.repName||'';$('coTitle').value=CO.repTitle||'';$('coChair').value=CO.chairName||'';$('coModal').style.display='flex'}
+function closeCo(){$('coModal').style.display='none'}
+async function saveCo(){
+  try{
+    const cur=await DB.get('companyInfo',{})||{};
+    Object.assign(cur,{name:$('coName').value.trim(),repName:$('coRep').value.trim(),repTitle:$('coTitle').value.trim(),chairName:$('coChair').value.trim()});
+    await DB.set('companyInfo',cur);Object.assign(CO,cur);showToast('تم حفظ بيانات الشركة');closeCo();
+  }catch(e){showToast('تعذر الحفظ','error')}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCo()});
+
+function buildHeader(){
+  const dateStr=new Date().toLocaleDateString('ar-EG');
+  return `<div class="pdh"><div class="lg"><img src="../assets/apache.png" alt="APACHE" onerror="this.style.display='none'"><div><div class="cn">${esc(CO.name||'شركة أباتشي')}</div><div class="cs">APACHE — HR SYSTEM</div></div></div><div class="dm"><b>${dateStr}</b><span>وثيقة رسمية معتمدة</span></div></div><div class="pdbar"></div>`;
+}
+function buildTitle(title,subtitle){
+  return `<div class="pdttl"><h1>${esc(title)}</h1>${subtitle?`<p>${esc(subtitle)}</p>`:''}</div>`;
+}
+function buildFoot(){
+  return `<div class="pd-foot"><div class="fsig"><span class="flbl">رئيس مجلس الإدارة</span><span class="fname">${esc(CO.chairName||'—')}</span></div><div class="fstamp">ختم الشركة</div><div class="fsig"><span class="flbl">مدير الموارد البشرية</span><span class="fname">${esc(CO.repName||'—')}</span></div></div>`;
+}
+function buildDoc({title,subtitle,body}){
+  return `<div class="pd"><table class="pdsh"><thead><tr><td>${buildHeader()}</td></tr></thead><tbody><tr><td>${buildTitle(title,subtitle)}${body}</td></tr></tbody><tfoot><tr><td>${buildFoot()}</td></tr></tfoot></table></div>`;
+}
+function triggerPrint(){
+  document.body.classList.add('printing-reg');
+  const done=()=>{document.body.classList.remove('printing-reg');window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);
+  window.print();
+}
+
+function printReg(){
+  const chaptersHtml=REG.map((ch,ci)=>{
+    const items=ch.i.map((item,ii)=>`<div class="pdar"><span class="pdno">${ci+1}.${ii+1}</span><div>${esc(item)}</div></div>`).join('');
+    return `<div class="pdgrp"><div class="pdgh"><span>${esc(ch.t)}</span><span class="ct">${ch.i.length} مادة</span></div><div>${items}</div></div>`;
+  }).join('');
+
+  /* جدول المخالفات في صفحة مستقلة */
+  const violHtml=`<div class="pdbreak"></div><div class="pdgrp">
+    <div class="pdgh"><span>جدول المخالفات والجزاءات</span><span class="ct">${VIOL.length} درجات</span></div>
+    <table class="pdgt"><thead><tr><th style="width:22%">الدرجة</th><th>المخالفات</th><th style="width:28%">الجزاء</th></tr></thead>
+    <tbody>${VIOL.map(v=>`<tr><td><b>${esc(v.g)}</b></td><td>${v.ex.map(esc).join('، ')}</td><td>${esc(v.pen)}</td></tr>`).join('')}</tbody></table>
+  </div>`;
+
+  const body=`<div class="pdal"><i class="fas fa-triangle-exclamation"></i><div><b>تنبيه:</b> هذه اللائحة داخلية تسري على جميع العاملين بالشركة، ولا تخرج عن الضوابط القانونية العامة.</div></div>${chaptersHtml}${violHtml}`;
+
+  $('regDoc').innerHTML=buildDoc({
+    title:'لائحة تنظيم العمل والجزاءات الداخلية',
+    subtitle:CO.name||'',
+    body
+  });
+  triggerPrint();
+}
+
+/* ================== لائحتا الخصومات والمكافآت ================== */
+const UN={d:'يوم',p:'% من الأجر',c:'جنيه',t:'تحدده الموارد البشرية'};
+const R_=(t,v,u)=>({t,v:v===undefined?'':v,u:u||'d'});
+const DEF_PEN=[
+{g:'الحضور والانصراف',rows:[
+  R_('التأخير عن بداية الوردية حتى 15 دقيقة (فترة سماح)',0),
+  R_('التأخير أكثر من 15 دقيقة وحتى 30 دقيقة',0.25),
+  R_('التأخير أكثر من 30 دقيقة وحتى ساعة',0.5),
+  R_('التأخير أكثر من ساعة (مع توجيه إنذار)',0.5),
+  R_('الخروج (الانصراف) قبل الميعاد دون إذن أو سماح من الموارد البشرية',0.5)
+]},
+/* ======= قسم قنوات التواصل ======= */
+{g:'قنوات التواصل الرسمية والجروبات',rows:[
+  R_('إنشاء أو إدارة جروب غير معتمد للعمل — خصم مباشر وتحقيق وعزل من المنصب','','t'),
+  R_('مناقشة أمور العمل أو الزملاء أو العملاء في جروبات غير معتمدة','','t'),
+  R_('إنشاء محادثات ثنائية أو جروبات فرعية مغلقة لأغراض العمل (التفاف)','','t'),
+  R_('إرسال رسائل عمل خارج المواعيد الرسمية دون إذن',0.5),
+  R_('الألفاظ غير اللائقة أو السلوك غير المهني في الجروبات الرسمية',1),
+  R_('الهزار المبالغ فيه أو السخرية أو التعليقات الشخصية أو التنمر في الجروبات',0.5),
+  R_('إرسال محتوى شخصي أو غير عمل في الجروبات الرسمية',0.25)
+]},
+{g:'السلوك والانضباط',rows:[
+  R_('التدخين بجميع أنواعه في المناطق غير المصرح بها — بحد أقصى، مع تسجيل مخالفة (3 مخالفات كحد أقصى ثم إنهاء الخدمة)',2),
+  R_('الخروج من مقر العمل بغير إذن كتابي موقع ومختوم من الموارد البشرية','','t'),
+  R_('التواصل بين الموظف ومديره عبر الأرقام الشخصية دون إثبات قرابة','','t'),
+  R_('ترك مكان العمل في غير وقت البريك',0.5),
+  R_('النزول من المكان دون إخبار',0.25)
+]},
+{g:'فريق التشغيل — المتابعة',rows:[R_('عدم الرد على جروبات التشغيل',0.25),R_('غلق التشغيل',0.5)]},
+{g:'قسم التسويق',rows:[R_('أي معلومة خاطئة قيلت في مكالمة مع مندوب',0.25),R_('عدم الرد على الرسائل في وقتها',0.25),R_('حضور مندوب في زون غير التي يريدها',0.25)]},
+{g:'الفورمات والبيانات والشيتات',rows:[R_('أي خطأ في الفورم',0.25),R_('اسم خاطئ أو رقم قومي مكتوب خطأ',0.25),R_('عدم تسجيل الإفادة في الشيت',0.25)]},
+{g:'متابعة الصباح والتشغيل',rows:[R_('أي إفادة خاطئة في «الان اصين»',0.25),R_('عدم مدّ الأرض بينما ظهرت «سهيله» ممدودة',0.25)]},
+{g:'المديرون المباشرون والرؤساء',rows:[
+  R_('تغاضي المدير المباشر عن مخالفة أو تجاهلها أو سماحه باستثناء — خصم مباشر وتحقيق والعزل','','t'),
+  R_('تجاوز أي موظف أو مدير لحدوده الوظيفية','','t')
+]},
+{g:'الالتزام بقرارات الموارد البشرية',rows:[
+  R_('عدم الامتثال لقرارات الموارد البشرية — مساءلة','','t'),
+  R_('تجاوز الموارد البشرية والرجوع للإدارة العليا — إخلال جسيم بالتدرج','','t'),
+  R_('التدخل في عمل الموارد البشرية أو الضغط عليها لتعديل قرار','','t')
+]},
+{g:'الأداء',rows:[R_('عدم تحقيق الحد الأدنى من التارجت بعد خطة تحسين الأداء (PIP)','','p')]}
+];
+const DEF_REW=[
+{n:'مكافأة المُعيِّن المتميز',t:'الأعلى في القسم تحقيقاً لعدد التعيينات خلال الشهر',v:''},
+{n:'مكافأة المدير المباشر المثالي',t:'المدير الأفضل أداءً والتزاماً لمدة 4 أسابيع متتالية',v:''},
+{n:'مكافأة الموظف القدوة',t:'أفضل موظف خلقاً وسلوكاً',v:''},
+{n:'مكافأة الانضباط الذهبي',t:'الالتزام الكامل بالحضور والانصراف دون خصم أو إنذار',v:''},
+{n:'مكافأة الدقة والإتقان',t:'أقل نسبة أخطاء في الفورمات والبيانات',v:''},
+{n:'مكافأة تحقيق التارجت',t:'تجاوز التارجت الشهري المحدد',v:''}
+];
+const PEN_RULES=[
+'تسري هذه اللائحة على جميع العاملين وفرق التشغيل ورؤسائهم والمديرين المباشرين وإدارة الموارد البشرية دون استثناء.',
+'لا يُوقَّع جزاء إلا بعد إخطار العامل وسماع أقواله وفق إجراءات التحقيق.',
+'يُحدَّد الخصم بحسب القيم المدونة بالجداول الآتية وقت وقوع المخالفة.',
+'الموارد البشرية مفوَّضة بتوقيع الجزاءات، والقرارات المتخذة لا تراجع فيها، دون إخلال بحق التظلم.',
+'يكون العامل مخالفاً بطلب الإكسكيوز أكثر من مرتين في الشهر، أو بتقديمه بعد الميعاد أو دون مستند.',
+'أي مدير مباشر يسمح باستثناء أو يتغاضى عن مخالفة يخضع للخصم المباشر والتحقيق والعزل.'
+];
+const PEN_HR=[
+'إدارة الموارد البشرية هي الجهة الوحيدة المختصة بالنظر في المخالفات وتوقيع الجزاءات، وقراراتها واجبة التنفيذ فور صدورها.',
+'عدم الامتثال لقرارات الموارد البشرية يعرِّض المخالف للمساءلة.',
+'يُحظر على أي موظف أو مدير التدخل في عمل الموارد البشرية، أو الوساطة أو الضغط لتعديل قراراتها.',
+'تجاوز الموارد البشرية والرجوع إلى الإدارة العليا يُعد إخلالاً جسيماً بالتدرج الوظيفي.'
+];
+const REW_RULES=[
+'تُحدَّد قيمة كل مكافأة شهرياً من الإدارة العليا مع الموارد البشرية، وتُصرف بقرار مكتوب.',
+'لا تُصرف المكافأة لمن وُقِّع عليه جزاء تأديبي خلال فترة الاستحقاق.',
+'تُحجب المكافأة ويُحال الأمر للتحقيق عند ثبوت التلاعب في بيانات الأداء.',
+'قرارات الاستحقاق نهائية، وتُطبَّق على الجميع بالتساوي دون محاباة.'
+];
+let CFG={pen:null,rew:null};
+const DAYW=v=>{v=+v;return v===0.25?'ربع يوم':v===0.5?'نصف يوم':v===0.75?'ثلاثة أرباع يوم':v===1?'يوم واحد':v===2?'يومان':fmtN(v)+' يوم'};
+function valTxt(r){
+  if(r.u==='t')return 'تحدده الموارد البشرية';
+  if(r.v===''||r.v==null||isNaN(+r.v))return '........ '+(r.u==='d'?'يوم':r.u==='p'?'%':'جنيه');
+  if(+r.v===0)return 'لا خصم';
+  return r.u==='d'?DAYW(r.v):r.u==='p'?fmtN(r.v)+'%':fmtN(r.v)+' جنيه';
+}
+const COLORS=['#b45309','#991b1b','#1d4ed8','#15803d','#7e22ce','#c2410c','#0369a1','#a16207','#b91c1c'];
+
+async function loadCfgs(){
+  CFG.pen=clone(DEF_PEN);CFG.rew=clone(DEF_REW);
+  try{const p=await DB.get('penCfg',null);if(p&&Array.isArray(p.rows)){CFG.pen=p.rows;if($('penNo'))$('penNo').value=p.no||''}}catch(e){}
+  try{const r=await DB.get('rewCfg',null);if(r&&Array.isArray(r.rows)){CFG.rew=r.rows;if($('rewPeriod'))$('rewPeriod').value=r.period||''}}catch(e){}
+}
+function drawEd(k){
+  const box=$(k+'Ed'),D=CFG[k];
+  if(k==='pen'){
+    box.innerHTML=D.map((g,gi)=>`<div class="eg"><h4><input class="fi" data-k="pen" data-g="${gi}" data-f="g" value="${esc(g.g)}"><div class="ib" data-act="delg" data-k="pen" data-g="${gi}"><i class="fas fa-trash"></i></div></h4><div class="er2 hd"><span>المخالفة</span><span>القيمة</span><span>الوحدة</span><span></span></div>${g.rows.map((r,i)=>{const a=`data-k="pen" data-g="${gi}" data-i="${i}"`;return `<div class="er2"><input class="fi" ${a} data-f="t" value="${esc(r.t)}"><input class="fi" type="number" min="0" step="any" ${a} data-f="v" value="${esc(r.v)}"><select class="fi" ${a} data-f="u">${Object.entries(UN).map(([x,l])=>`<option value="${x}"${x===r.u?' selected':''}>${l}</option>`).join('')}</select><div class="ib" data-act="del" ${a}><i class="fas fa-xmark"></i></div></div>`}).join('')}<div class="ad"><button class="btn btn-ghost sm" data-act="add" data-k="pen" data-g="${gi}"><i class="fas fa-plus"></i> إضافة بند</button></div></div>`).join('')+`<button class="btn btn-ghost sm" data-act="addg" data-k="pen" style="width:100%"><i class="fas fa-plus"></i> إضافة قسم</button>`;
+  }else{
+    box.innerHTML=D.map((r,i)=>`<div class="er2 rw3"><input class="fi" data-k="rew" data-i="${i}" data-f="n" value="${esc(r.n)}" placeholder="اسم المكافأة"><input class="fi" data-k="rew" data-i="${i}" data-f="t" value="${esc(r.t)}" placeholder="شرط الاستحقاق"><input class="fi" type="number" min="0" step="any" data-k="rew" data-i="${i}" data-f="v" value="${esc(r.v)}" placeholder="القيمة"><div class="ib" data-act="del" data-k="rew" data-i="${i}"><i class="fas fa-xmark"></i></div></div>`).join('')+`<div class="ad"><button class="btn btn-ghost sm" data-act="add" data-k="rew"><i class="fas fa-plus"></i> إضافة مكافأة</button></div>`;
+  }
+}
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t.dataset.k||!t.dataset.f)return;
+  const k=t.dataset.k,gi=t.dataset.g!==undefined?+t.dataset.g:null,i=t.dataset.i!==undefined?+t.dataset.i:null,f=t.dataset.f,v=t.value;
+  if(k==='pen'&&gi!==null&&f==='g'){CFG.pen[gi].g=v}
+  else if(k==='pen'&&gi!==null&&i!==null){CFG.pen[gi].rows[i][f]=(f==='v'?(v===''?'':+v):v)}
+  else if(k==='rew'&&i!==null){CFG.rew[i][f]=(f==='v'?(v===''?'':+v):v)}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act,k=b.dataset.k,gi=b.dataset.g!==undefined?+b.dataset.g:null,i=b.dataset.i!==undefined?+b.dataset.i:null;
+  if(act==='delg'){if(confirm('حذف هذا القسم؟')){CFG.pen.splice(gi,1);drawEd('pen')}}
+  else if(act==='del'){if(k==='pen'){CFG.pen[gi].rows.splice(i,1)}else{CFG.rew.splice(i,1)}drawEd(k)}
+  else if(act==='add'){if(k==='pen'){CFG.pen[gi].rows.push({t:'',v:'',u:'d'});drawEd('pen')}else{CFG.rew.push({n:'',t:'',v:''});drawEd('rew')}}
+  else if(act==='addg'){CFG.pen.push({g:'قسم جديد',rows:[{t:'',v:'',u:'d'}]});drawEd('pen')}
+});
+async function saveCfg(k){
+  try{
+    if(k==='pen'){await DB.set('penCfg',{rows:CFG.pen,no:($('penNo')?.value||'').trim()})}
+    else{await DB.set('rewCfg',{rows:CFG.rew,period:($('rewPeriod')?.value||'').trim()})}
+    showToast('تم الحفظ');
+  }catch(e){showToast('تعذر الحفظ','error')}
+}
+function resetCfg(k){
+  if(!confirm('استعادة الافتراضي؟'))return;
+  if(k==='pen'){CFG.pen=clone(DEF_PEN);if($('penNo'))$('penNo').value=''}
+  else{CFG.rew=clone(DEF_REW);if($('rewPeriod'))$('rewPeriod').value=''}
+  drawEd(k);showToast('تمت الاستعادة');
+}
+
+function printCfg(k){
+  if(k==='pen'){
+    const no=($('penNo')?.value||'').trim();
+    let body=`<div class="pdal"><i class="fas fa-triangle-exclamation"></i><div><b>تنبيه:</b> تُطبق هذه اللائحة على جميع العاملين دون استثناء.</div></div>`;
+    CFG.pen.forEach((g,gi)=>{
+      const c=COLORS[gi%COLORS.length];
+      const rowsHtml=g.rows.map((r,i)=>`<tr><td style="width:12mm"><span class="pdi">${i+1}</span></td><td>${esc(r.t)}</td><td style="width:38mm;text-align:center"><span class="pdbd">${esc(valTxt(r))}</span></td></tr>`).join('');
+      body+=`<div class="pdgrp" style="--c:${c};--s:${c}"><div class="pdgh"><span>${esc(g.g)}</span><span class="ct">${g.rows.length} بند</span></div><table class="pdgt"><thead><tr><th>#</th><th>المخالفة</th><th>الجزاء</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+    });
+    body+=`<div class="pdsec"><i class="fas fa-gavel"></i> ضوابط عامة</div>${PEN_RULES.map((r,i)=>`<div class="pdar"><span class="pdno">${i+1}</span><div>${esc(r)}</div></div>`).join('')}`;
+    body+=`<div class="pdhr"><div class="pdsec"><i class="fas fa-user-shield"></i> سلطة الموارد البشرية</div>${PEN_HR.map((r,i)=>`<div class="pdar"><span class="pdno">${i+1}</span><div>${esc(r)}</div></div>`).join('')}</div>`;
+    $('regDoc').innerHTML=buildDoc({title:'لائحة الخصومات والجزاءات',subtitle:no?`إصدار رقم: ${no}`:'وثيقة معتمدة',body});
+    triggerPrint();
+  }else{
+    const period=($('rewPeriod')?.value||'').trim();
+    const c='#b45309';
+    let body=`<div class="pdal" style="background:#fef3c7;border-color:#fcd34d;border-right-color:#b45309"><i class="fas fa-trophy" style="color:#b45309"></i><div><b style="color:#78350f">مكافآت التميز:</b> تُمنح للموظفين المتميزين وفق معايير موضوعية معلنة، وتُصرف مع راتب الشهر التالي للاستحقاق.</div></div>`;
+    const rowsHtml=CFG.rew.map((r,i)=>`<tr><td style="width:12mm"><span class="pdi">${i+1}</span></td><td><b>${esc(r.n)}</b></td><td>${esc(r.t)}</td><td style="width:32mm;text-align:center"><span class="pdbd">${r.v?fmtN(r.v)+' جنيه':'........ جنيه'}</span></td></tr>`).join('');
+    body+=`<div class="pdgrp" style="--c:${c};--s:${c}"><div class="pdgh"><span>جدول المكافآت</span><span class="ct">${CFG.rew.length} مكافأة</span></div><table class="pdgt"><thead><tr><th>#</th><th>المكافأة</th><th>شرط الاستحقاق</th><th>القيمة</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+    body+=`<div class="pdsec"><i class="fas fa-list-check"></i> ضوابط الصرف</div>${REW_RULES.map((r,i)=>`<div class="pdar"><span class="pdno">${i+1}</span><div>${esc(r)}</div></div>`).join('')}`;
+    $('regDoc').innerHTML=buildDoc({title:'لائحة المكافآت',subtitle:period?`فترة الاستحقاق: ${period}`:'وثيقة معتمدة',body});
+    triggerPrint();
+  }
+}
+
+(async function init(){
+  try{const c=await DB.get('companyInfo',null);if(c)Object.assign(CO,Object.fromEntries(Object.entries(c).filter(([k,v])=>v)))}catch(e){}
+  await loadCfgs();
+  Object.entries(TOPICS).forEach(([k,v])=>$('ft').insertAdjacentHTML('beforeend',`<option value="${k}">${v}</option>`));
+  drawStats();drawList();drawReg();drawViol();drawEd('pen');drawEd('rew');
+  ['q','fl','ft','fs'].forEach(id=>{const el=$(id);if(el){el.addEventListener('input',drawList);el.addEventListener('change',drawList)}});
+})();
+</script>
+</body>
+</html>

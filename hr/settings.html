@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>APACHE - الإعدادات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --apache-yellow:#FFC72C;
+  --apache-yellow-dark:#E0A800;
+  --apache-red:#D22630;
+  --apache-red-light:#FF1A1A;
+  --apache-black:#000000;
+  --apache-dark:#0f0f0f;
+  --apache-gray:#141414;
+  --apache-border:#262626;
+  --text-light:#ffffff;
+  --text-muted:#8a8a8a;
+  --green:#10b981;
+  --sidebar-w:262px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;}
+html{scroll-behavior:smooth;}
+body{
+  background:#000;color:var(--text-light);min-height:100vh;
+  overflow-x:hidden;position:relative;
+}
+a{text-decoration:none;color:inherit;}
+button,input{font-family:inherit;outline:none;border:none;background:none;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:#0a0a0a;}
+::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--apache-yellow-dark);}
+
+/* ===== BACKGROUND ===== */
+.bg-mesh{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at center,#0d0d0d 0%,#000 100%);}
+.orb{position:absolute;border-radius:50%;filter:blur(110px);opacity:.22;}
+.orb-yellow{width:520px;height:520px;background:var(--apache-yellow);top:-15%;right:-8%;}
+.orb-red{width:560px;height:560px;background:var(--apache-red);bottom:-25%;left:-12%;}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  position:fixed;top:0;right:0;bottom:0;width:var(--sidebar-w);z-index:200;
+  background:linear-gradient(180deg,rgba(14,14,14,.98),rgba(4,4,4,.99));
+  border-left:1px solid var(--apache-border);
+  display:flex;flex-direction:column;padding:20px 14px;
+  transition:transform .35s cubic-bezier(.16,1,.3,1);
+}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 6px 20px;border-bottom:1px solid var(--apache-border);margin-bottom:16px;}
+.brand-mark{
+  width:46px;height:46px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(255,199,44,.18),rgba(210,38,48,.12));
+  border:1px solid rgba(255,199,44,.35);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.brand-mark img{width:36px;height:36px;object-fit:contain;}
+.sidebar-brand h1{font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:2.5px;color:#fff;line-height:1.3;}
+.sidebar-brand small{display:block;font-size:.62rem;color:var(--apache-red-light);font-weight:800;margin-top:2px;}
+
+.nav-label{font-size:.62rem;font-weight:900;letter-spacing:1.5px;color:#555;padding:12px 12px 6px;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;
+  color:#b5b5b5;font-size:.87rem;font-weight:700;cursor:pointer;
+  transition:all .25s;margin-bottom:3px;position:relative;
+}
+.nav-item i{width:20px;text-align:center;font-size:.95rem;color:#6b6b6b;transition:all .25s;}
+.nav-item:hover{background:rgba(255,255,255,.045);color:#fff;}
+.nav-item:hover i{color:var(--apache-yellow);}
+.nav-item.active{background:linear-gradient(270deg,rgba(255,199,44,.16),rgba(255,199,44,.02));color:var(--apache-yellow);}
+.nav-item.active i{color:var(--apache-yellow);}
+.nav-item.active::before{content:'';position:absolute;right:0;top:18%;bottom:18%;width:3px;border-radius:3px;background:var(--apache-yellow);box-shadow:0 0 10px var(--apache-yellow);}
+
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--apache-border);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border);}
+.user-avatar{width:38px;height:38px;border-radius:11px;flex-shrink:0;background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:.85rem;}
+.user-chip .u-name{font-size:.78rem;font-weight:800;color:#fff;line-height:1.2;}
+.user-chip .u-role{font-size:.65rem;color:var(--text-muted);}
+
+/* ===== MAIN ===== */
+.main{margin-right:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:16px;padding:14px 26px;background:rgba(0,0,0,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--apache-border);}
+.burger{display:none;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--apache-border);color:#fff;font-size:1rem;cursor:pointer;align-items:center;justify-content:center;}
+.page-title h2{font-family:'Orbitron','Cairo',sans-serif;font-size:1.05rem;font-weight:800;}
+.page-title p{font-size:.72rem;color:var(--text-muted);margin-top:1px;}
+.topbar-spacer{flex:1;}
+
+/* ===== SETTINGS ===== */
+.content{padding:26px;flex:1}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.card{background:linear-gradient(160deg,rgba(18,18,18,.95),rgba(7,7,7,.95));border:1px solid var(--apache-border);border-radius:20px;padding:26px;position:relative;overflow:hidden}
+.hero{display:flex;align-items:center;gap:22px;padding:28px}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--apache-yellow),var(--apache-red))}
+.hero::after{content:'';position:absolute;top:-90px;left:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,199,44,.16),transparent 70%);pointer-events:none}
+.hero-av{width:88px;height:88px;border-radius:26px;flex-shrink:0;background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:900;color:#000;box-shadow:0 14px 34px rgba(255,199,44,.18)}
+.hero h3{font-size:1.4rem;font-weight:900;line-height:1.3}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:800;padding:5px 13px;border-radius:20px;border:1px solid var(--apache-border);background:rgba(255,255,255,.04);color:#cfcfcf}
+.chip.ltr{direction:ltr}
+.chip.admin{color:var(--apache-yellow);border-color:rgba(255,199,44,.35);background:rgba(255,199,44,.08)}
+.chip.user{color:#7fb0ff;border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.08)}
+.tabs{display:flex;gap:6px;padding:5px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border);border-radius:14px;width:fit-content;max-width:100%;overflow-x:auto}
+.tab{padding:10px 20px;border-radius:10px;font-weight:800;font-size:.85rem;color:#9a9a9a;cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap;transition:.25s}
+.tab:hover{color:#fff}
+.tab.on{background:var(--apache-yellow);color:#000}
+.tab .n{font-size:.68rem;background:rgba(0,0,0,.25);padding:1px 8px;border-radius:20px}
+.pane{display:none}.pane.on{display:block}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--apache-border)}
+.card-head h3{font-size:1rem;font-weight:900;display:flex;align-items:center;gap:9px}
+.card-head h3 .bar{width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,var(--apache-yellow),var(--apache-red))}
+.card-head p{font-size:.75rem;color:var(--text-muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.field label{display:block;font-size:.8rem;font-weight:800;color:#ddd;margin-bottom:8px}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-field{width:100%;background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);padding:13px 44px 13px 14px;border-radius:12px;color:#fff;font-size:.92rem;transition:.25s}
+.input-field.ltr{direction:ltr;text-align:left;padding:13px 14px 13px 44px}
+.input-field:focus{border-color:var(--apache-yellow);box-shadow:0 0 0 3px rgba(255,199,44,.1);background:#000}
+.input-icon{position:absolute;right:15px;color:#666;font-size:.95rem;pointer-events:none;transition:.25s}
+.input-field.ltr ~ .input-icon{right:auto;left:15px}
+.input-field:focus ~ .input-icon{color:var(--apache-yellow)}
+.eye{position:absolute;right:auto;left:12px;color:#777;cursor:pointer;padding:6px;font-size:.9rem}
+.input-field.ltr.pw{padding-left:14px;padding-right:44px}
+.input-field.ltr.pw ~ .input-icon{left:auto;right:15px}
+.eye:hover{color:var(--apache-yellow)}
+.meter{display:flex;gap:5px;margin-top:9px}
+.meter i{flex:1;height:4px;border-radius:4px;background:#222;transition:.3s}
+.hint{font-size:.7rem;color:var(--text-muted);margin-top:7px;min-height:14px}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid var(--apache-border)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 24px;border-radius:12px;font-size:.88rem;font-weight:900;cursor:pointer;transition:.25s;border:1.5px solid transparent}
+.btn-primary{background:var(--apache-yellow);color:#000}
+.btn-primary:hover{background:var(--apache-yellow-dark);transform:translateY(-2px);box-shadow:0 10px 25px rgba(255,199,44,.2)}
+.btn-ghost{border-color:var(--apache-border);color:#ddd;background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:#444}
+.btn-danger{background:var(--apache-red);color:#fff}
+.btn-danger:hover{background:var(--apache-red-light)}
+.users-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.u-card{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid var(--apache-border);border-radius:16px;background:rgba(255,255,255,.025);transition:.25s}
+.u-card:hover{border-color:rgba(255,199,44,.3)}
+.u-card .av{width:46px;height:46px;border-radius:13px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.9rem;color:#000;background:linear-gradient(135deg,var(--apache-yellow),#ff8c00)}
+.u-card .av.user{background:linear-gradient(135deg,#7fb0ff,#3b82f6);color:#fff}
+.u-card .info{flex:1;min-width:0}
+.u-card .nm{font-weight:900;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-card .un{font-size:.7rem;color:var(--text-muted);direction:ltr;text-align:right;margin:2px 0 7px}
+.u-card .chip{padding:2px 10px;font-size:.65rem}
+.del{width:36px;height:36px;border-radius:10px;color:var(--apache-red-light);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.25s;flex-shrink:0}
+.del:hover{background:rgba(255,26,26,.12)}
+.me-tag{font-size:.68rem;font-weight:900;color:var(--apache-yellow)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg input{display:none}
+.seg label{margin:0;padding:12px;text-align:center;border:1.5px solid var(--apache-border);border-radius:12px;cursor:pointer;font-weight:800;font-size:.85rem;color:#aaa;transition:.25s;display:flex;align-items:center;justify-content:center;gap:8px}
+.seg input:checked + label{border-color:var(--apache-yellow);background:rgba(255,199,44,.08);color:var(--apache-yellow)}
+.info-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.info-it{display:flex;gap:13px;align-items:flex-start;padding:16px;border:1px solid var(--apache-border);border-radius:16px;background:rgba(255,255,255,.025)}
+.info-it .ic{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--apache-yellow);background:rgba(255,199,44,.1);border:1px solid rgba(255,199,44,.25)}
+.info-it b{display:block;font-size:.84rem;margin-bottom:4px}
+.info-it span{font-size:.72rem;color:var(--text-muted);line-height:1.7}
+.info-it code{direction:ltr;display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--apache-yellow)}
+.modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:#0f0f0f;border:1px solid var(--apache-border);border-top:3px solid var(--apache-yellow);border-radius:20px;padding:26px;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+.modal-box h4{font-size:1.05rem;font-weight:900;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.modal-box .field{margin-bottom:16px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--apache-gray);border:1px solid var(--apache-border);padding:12px 25px;border-radius:50px;display:flex;align-items:center;gap:10px;z-index:9999;opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success i{color:var(--green)}.toast.error i{color:var(--apache-red-light)}
+.toast span{font-size:.85rem;font-weight:700}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:190;display:none}
+.sidebar-overlay.show{display:block}
+@media(max-width:1024px){.sidebar{transform:translateX(100%)}.sidebar.open{transform:translateX(0)}.main{margin-right:0}.burger{display:flex}}
+@media(max-width:720px){.grid2,.info-list{grid-template-columns:1fr}.hero{flex-direction:column;text-align:center}.chips{justify-content:center}.content{padding:16px}.topbar{padding:12px 16px}.page-title p{display:none}.card{padding:20px}.actions .btn{flex:1}}
+</style>
+</head>
+<body>
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark">
+      <img src="../assets/apache.png" alt="APACHE" onerror="this.style.display='none'">
+    </div>
+    <div>
+      <h1>APACHE</h1>
+      <small>HR SYSTEM</small>
+    </div>
+  </div>
+
+  <div class="nav-label">القائمة الرئيسية</div>
+  <a href="./dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>لوحة التحكم</span></a>
+  <a href="./employees.html" class="nav-item"><i class="fas fa-users"></i><span>إدارة الموظفين</span></a>
+  <a href="./payroll.html" class="nav-item"><i class="fas fa-money-check-dollar"></i><span>إدارة المرتبات</span></a>
+  <a href="./performance.html" class="nav-item"><i class="fas fa-chart-line"></i><span>إدارة الأداء</span></a>
+  <a href="./expenses.html" class="nav-item"><i class="fas fa-receipt"></i><span>إدارة المصروفات</span></a>
+  <a href="./reports.html" class="nav-item"><i class="fas fa-file-signature"></i><span>التقارير والعقود</span></a>
+  <a href="./policies.html" class="nav-item"><i class="fas fa-scale-balanced"></i><span>اللوائح والسياسات</span></a>
+
+  <div class="nav-label">النظام</div>
+  <a href="./settings.html" class="nav-item active"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+  <a href="./index.html" class="nav-item" onclick="logout(event)"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="user-avatar" id="avatarTxt">س م</div>
+      <div style="flex:1;min-width:0;">
+        <div class="u-name" id="userName">سعد المرجاوي</div>
+        <div class="u-role" id="userRole">—</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>الإعدادات</h2><p>حسابك والتخزين والنسخ الاحتياطي</p></div>
+    <div class="topbar-spacer"></div>
+  </header>
+
+  <main class="content"><div class="wrap">
+
+    <section class="card hero">
+      <div class="hero-av" id="heroAv">—</div>
+      <div>
+        <h3 id="heroName">—</h3>
+        <div class="chips">
+          <span class="chip" id="heroRole"><i class="fas fa-shield-halved"></i><span></span></span>
+          <span class="chip ltr"><i class="fas fa-user"></i><span id="heroUser"></span></span>
+          <span class="chip ltr"><i class="fas fa-id-card"></i><span id="heroNid"></span></span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs" id="tabs">
+      <div class="tab on" data-p="account"><i class="fas fa-user-gear"></i> حسابي</div>
+      <div class="tab" data-p="users" id="tabUsers" style="display:none"><i class="fas fa-users-gear"></i> الحسابات والصلاحيات</div>
+      <div class="tab" data-p="storage"><i class="fas fa-database"></i> التخزين</div>
+      <div class="tab" data-p="migrate" id="tabMigrate" style="display:none"><i class="fas fa-truck-ramp-box"></i> نقل البيانات القديمة</div>
+      <div class="tab" data-p="backup" id="tabBackup" style="display:none"><i class="fas fa-cloud-arrow-down"></i> النسخ الاحتياطي</div>
+    </nav>
+
+    <!-- حسابي -->
+    <section class="pane on" id="pane-account"><div class="card">
+      <div class="card-head"><div><h3><span class="bar"></span> بيانات الدخول</h3><p>الدخول بقى واحد لكل أنظمة أباتشي (الموارد البشرية — إدارة مرشحين طلبات — إدارة تشغيل طلبات)</p></div></div>
+      <div class="info-list">
+        <div class="info-it"><div class="ic"><i class="fas fa-key"></i></div><div><b>تغيير الاسم أو اليوزر أو الباسورد</b><span>من إعدادات البرنامج الرئيسية ← «حسابي». نفس الحساب بيدخلك على كل الأنظمة المسموحلك بيها.</span></div></div>
+      </div>
+      <div class="actions"><a class="btn btn-primary" href="../settings.html" style="text-decoration:none"><i class="fas fa-user-gear"></i> افتح إعدادات حسابي</a></div>
+    </div></section>
+
+    <!-- المستخدمون -->
+    <section class="pane" id="pane-users"><div class="card">
+      <div class="card-head"><div><h3><span class="bar"></span> مين يدخل الموارد البشرية؟</h3><p>الحسابات كلها بقت في مكان واحد: إعدادات البرنامج الرئيسية ← المستخدمين</p></div></div>
+      <div class="info-list">
+        <div class="info-it"><div class="ic"><i class="fas fa-user-shield"></i></div><div><b>مدير النظام</b><span>بيدخل الموارد البشرية كلها (النظام الرسمي والنظام الثاني).</span></div></div>
+        <div class="info-it"><div class="ic"><i class="fas fa-sliders"></i></div><div><b>حساب «مخصص»</b><span>اعمل حساب واختار الصلاحية «مخصص»، وفي جزء «الموارد البشرية» اختار لكل قسم: مش مسموح / عرض / تعديل (الموظفين، المرتبات، المصروفات، التقارير والعقود، اللوائح). وسطر «النظام الثاني (غير المؤمَّن عليهم)» للي مسموحله يشوفه بس.</span></div></div>
+        <div class="info-it"><div class="ic"><i class="fas fa-lock"></i></div><div><b>الأمان</b><span>السيرفر نفسه بيرفض أي قسم مش مسموح للحساب، حتى لو حد فتح الصفحة بالرابط.</span></div></div>
+      </div>
+      <div class="actions"><a class="btn btn-primary" href="../settings.html" style="text-decoration:none"><i class="fas fa-users-gear"></i> افتح إدارة المستخدمين</a></div>
+    </div></section>
+
+    <!-- التخزين -->
+    <section class="pane" id="pane-storage"><div class="card">
+      <div class="card-head"><div><h3><span class="bar"></span> التخزين</h3><p>كل البيانات بقت أونلاين على سيرفر أباتشي (Supabase) — مفيش ملف على الجهاز ولا start.bat</p></div></div>
+      <div class="info-list">
+        <div class="info-it"><div class="ic"><i class="fas fa-cloud"></i></div><div><b>البيانات</b><span>الموظفين والمرتبات والمصروفات والعقود واللوائح محفوظة في نفس قاعدة بيانات أباتشي، وبتظهر على الموبايل والكمبيوتر في نفس اللحظة.</span></div></div>
+        <div class="info-it"><div class="ic"><i class="fas fa-images"></i></div><div><b>الصور والبطاقات</b><span>بتترفع لوحدها كملفات في مخزن خاص (مش عام)، ومحدش يقدر يفتحها غير من جوه البرنامج.</span></div></div>
+        <div class="info-it"><div class="ic"><i class="fas fa-clock-rotate-left"></i></div><div><b>نسخ أمان تلقائية</b><span>كل مرة بيتحفظ فيها أي جزء، السيرفر بيحتفظ بآخر 15 نسخة قبلها.</span></div></div>
+        <div class="info-it"><div class="ic"><i class="fas fa-user-lock"></i></div><div><b>النظام الثاني</b><span>بيانات غير المؤمَّن عليهم منفصلة تماماً، ومحدش يشوفها غير المدير واللي مسموحله.</span></div></div>
+      </div>
+      <div class="hint" id="stStats" style="margin-top:10px"></div>
+    </div></section>
+
+    <!-- نقل البيانات القديمة -->
+    <section class="pane" id="pane-migrate"><div class="card">
+      <div class="card-head"><div><h3><span class="bar"></span> نقل البيانات من النظام القديم (مرة واحدة)</h3><p>بينقل كل حاجة من فولدر الموارد البشرية القديم اللي على الكمبيوتر: الموظفين والمرتبات والمصروفات والعقود والصور — للنظامين</p></div></div>
+      <div class="info-list">
+        <div class="info-it"><div class="ic"><i class="fas fa-1"></i></div><div><b>افتح الصفحة دي من الكمبيوتر اللي عليه النظام القديم</b><span>من Google Chrome أو Microsoft Edge.</span></div></div>
+        <div class="info-it"><div class="ic"><i class="fas fa-2"></i></div><div><b>دوس «اختيار فولدر النظام القديم»</b><span>واختار الفولدر اللي فيه start.bat (جواه فولدر data). لو المتصفح سألك «رفع الملفات؟» دوس رفع.</span></div></div>
+        <div class="info-it"><div class="ic"><i class="fas fa-3"></i></div><div><b>راجع الأرقام ودوس «ابدأ النقل»</b><span>هيبدّل بيانات الموارد البشرية اللي على السيرفر ببيانات الفولدر. الحسابات القديمة مش بتتنقل (الدخول بقى بحسابات أباتشي).</span></div></div>
+      </div>
+      <input type="file" id="mgDir" webkitdirectory directory multiple style="display:none" onchange="onPickOld(this)">
+      <div class="actions" style="justify-content:flex-start"><button class="btn btn-ghost" onclick="$('mgDir').click()"><i class="fas fa-folder-open"></i> اختيار فولدر النظام القديم</button></div>
+      <div class="hint" id="mgStatus" style="margin-top:12px"></div>
+      <div id="mgSummary" style="display:none;margin-top:14px">
+        <div class="info-list" id="mgInfo"></div>
+        <div class="actions"><button class="btn btn-danger" id="mgBtn" onclick="doMigrate()"><i class="fas fa-truck-ramp-box"></i> ابدأ النقل</button></div>
+      </div>
+    </div></section>
+
+
+    <!-- النسخ الاحتياطي -->
+    <section class="pane" id="pane-backup">
+      <div class="card">
+        <div class="card-head"><div><h3><span class="bar"></span> تصدير نسخة احتياطية</h3><p>ملف واحد فيه كل بيانات النظام المفتوح دلوقتي: الموظفين، المرتبات، السياسات، الإعدادات، وكل الصور</p></div></div>
+        <div class="field"><label>كلمة سر لحماية الملف (اختياري — موصى بها)</label>
+          <div class="input-wrap"><input type="password" id="bkPass" class="input-field ltr pw" autocomplete="new-password" placeholder="سيبها فاضية لو مش عايز تشفير"><i class="fas fa-lock input-icon"></i><i class="fas fa-eye eye" onclick="toggleEye(this)"></i></div>
+          <div class="hint">الملف فيه بيانات حساسة (مرتبات، أرقام قومية). لو هتبعته على واتساب أو إيميل، الأفضل تحط كلمة سر، وهتتطلب وقت الاستعادة. لو نسيتها الملف مش هيتفتح.</div></div>
+        <div class="actions"><span class="hint" id="bkExpStatus" style="margin:0 auto 0 0"></span><button class="btn btn-primary" id="bkExportBtn" onclick="doExport()"><i class="fas fa-download"></i> تصدير كل البيانات</button></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><div><h3><span class="bar"></span> استعادة من نسخة احتياطية</h3><p>اختار ملف النسخة (القديم أو الجديد) وهيتم استرجاع كل البيانات والصور</p></div></div>
+        <input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="onPickBackup(this)">
+        <button class="btn btn-ghost" onclick="$('bkFile').click()"><i class="fas fa-file-import"></i> اختيار ملف النسخة</button>
+        <div class="hint" id="bkStatus" style="margin-top:12px"></div>
+
+        <div class="field" id="bkPassBox" style="display:none;margin-top:18px">
+          <label>كلمة سر الملف</label>
+          <div class="input-wrap"><input type="password" id="bkRestorePass" class="input-field ltr pw" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();openBackupFile()}"><i class="fas fa-key input-icon"></i><i class="fas fa-eye eye" onclick="toggleEye(this)"></i></div>
+          <div class="actions" style="margin-top:14px;padding-top:0;border:none"><button class="btn btn-primary" onclick="openBackupFile()"><i class="fas fa-unlock"></i> فتح الملف</button></div>
+        </div>
+
+        <div id="bkSummary" style="display:none;margin-top:18px">
+          <div class="info-list" id="bkInfo"></div>
+          <div class="actions"><button class="btn btn-danger" onclick="askRestore()"><i class="fas fa-rotate-left"></i> استعادة البيانات</button></div>
+        </div>
+      </div>
+    </section>
+
+  </div></main>
+</div>
+
+
+
+
+
+<!-- نافذة تأكيد الاستعادة -->
+<div class="modal" id="restoreModal" onclick="if(event.target===this && !window._restoring)closeModals()">
+  <div class="modal-box" style="max-width:440px;border-top-color:var(--apache-red);text-align:center">
+    <h4 style="justify-content:center"><i class="fas fa-triangle-exclamation" style="color:var(--apache-red-light)"></i> تأكيد الاستعادة</h4>
+    <p style="color:#aaa;font-size:.85rem;line-height:1.9">كل بيانات الموارد البشرية الحالية على السيرفر (موظفين، مرتبات، صور) في النظام المفتوح دلوقتي هتتبدل ببيانات النسخة. الحسابات مش بتتغير.</p>
+    <label style="display:flex;gap:9px;align-items:center;justify-content:center;margin:16px 0 4px;font-size:.82rem;color:#ddd;cursor:pointer"><input type="checkbox" id="bkSafety" checked style="width:16px;height:16px;accent-color:#FFC72C;display:inline-block"> نزّل نسخة من البيانات الحالية الأول (أمان)</label>
+    <div class="hint" id="bkRestoreStatus" style="min-height:18px"></div>
+    <div class="actions" style="justify-content:center"><button class="btn btn-ghost" id="bkCancelBtn" onclick="closeModals()">إلغاء</button><button class="btn btn-danger" id="bkRestoreBtn" onclick="doRestore()"><i class="fas fa-rotate-left"></i> استعادة الآن</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script src="storage.js"></script>
+<script src="auth.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+const roleLabel = r => r === 'admin' ? 'مدير النظام' : 'مستخدم';
+const initials = n => { const p = String(n).trim().split(/\s+/); return (p[0]?.[0] || '') + (p[1]?.[0] || ''); };
+function toggleSidebar() { $('sidebar').classList.toggle('open'); $('sidebarOverlay').classList.toggle('show'); }
+async function logout(e) { e.preventDefault(); await AuthModule.logout(); window.location.href = './index.html'; }
+function showToast(msg, type = 'success') {
+  const t = $('toast'); $('toastMsg').textContent = msg; t.className = 'toast ' + type;
+  t.querySelector('i').className = type === 'error' ? 'fas fa-times-circle' : 'fas fa-check-circle';
+  t.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 3000);
+}
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('show')); }
+function toggleEye(el) { const i = el.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; el.className = 'fas eye ' + (i.type === 'password' ? 'fa-eye' : 'fa-eye-slash'); }
+function strength(v) {
+  let sc = 0; if (v.length >= 6) sc++; if (v.length >= 10) sc++; if (/[A-Z]/.test(v) && /[a-z]/.test(v)) sc++; if (/\d/.test(v) && /[^\w]/.test(v)) sc++;
+  if (!v) sc = 0;
+  const cols = ['#FF1A1A', '#f59e0b', '#FFC72C', '#10b981'];
+  document.querySelectorAll('#meter i').forEach((b, i) => b.style.background = i < sc ? cols[sc - 1] : '#222');
+  $('pwHint').textContent = v ? ['ضعيفة', 'مقبولة', 'جيدة', 'قوية'][Math.max(sc - 1, 0)] : '';
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + t.dataset.p));
+});
+
+let ME = null;
+function renderUser(u) {
+  const name = u.name || u.username;
+  $('userName').textContent = name; $('avatarTxt').textContent = initials(name);
+  $('userRole').textContent = roleLabel(u.role);
+  $('heroAv').textContent = initials(name); $('heroName').textContent = name;
+  $('heroRole').className = 'chip ' + (u.role === 'admin' ? 'admin' : 'user');
+  $('heroRole').querySelector('span').textContent = roleLabel(u.role);
+  $('heroUser').textContent = u.username;
+  $('heroNid').textContent = Store.currentWs() === 'b' ? 'النظام الثاني' : 'النظام الرسمي';
+}
+window.addEventListener('DOMContentLoaded', async () => {
+  ME = await AuthModule.requireLogin(); if (!ME) return;
+  renderUser(ME);
+  if (ME.role === 'admin') { $('tabUsers').style.display = 'flex'; $('tabBackup').style.display = 'flex'; $('tabMigrate').style.display = 'flex'; }
+  if (location.hash === '#migrate' && ME.role === 'admin') document.querySelector('.tab[data-p=migrate]').click();
+  try { const st = await AuthModule.call('GET', '/api/hr/stats'); if (st) $('stStats').textContent = `النظام المفتوح دلوقتي: ${st.employees} موظف · ${st.collections} مجموعة بيانات · ${fmtSize(st.size)}`; } catch (e) {}
+});
+
+/* ===== نقل البيانات من فولدر النظام القديم ===== */
+let OLD = null;
+async function onPickOld(inp) {
+  const files = inp.files; OLD = null; $('mgSummary').style.display = 'none';
+  if (!files || !files.length) return;
+  setSt('mgStatus', 'جاري قراءة الفولدر...');
+  try {
+    OLD = await Store.readOldFolder(files); inp.value = '';
+    setSt('mgStatus', '');
+    const it = (ic, t, v) => '<div class="info-it"><div class="ic"><i class="fas ' + ic + '"></i></div><div><b>' + esc(t) + '</b><span>' + esc(v) + '</span></div></div>';
+    const one = (w, l) => OLD[w] ? it(w === 'a' ? 'fa-building-shield' : 'fa-user-lock', l, `${OLD[w].employees} موظف · ${OLD[w].collections} مجموعة بيانات · ${OLD[w].uploads.length} صورة · ${OLD[w].tpls.length} ملف قوالب`) : it('fa-circle-minus', l, 'مفيش بيانات');
+    $('mgInfo').innerHTML = one('a', 'النظام الرسمي (data)') + one('b', 'النظام الثاني (data-b)');
+    $('mgSummary').style.display = 'block';
+  } catch (err) { setSt('mgStatus', err.message, true); }
+}
+async function doMigrate() {
+  if (!OLD) return;
+  if (!confirm('بيانات الموارد البشرية اللي على السيرفر دلوقتي هتتبدل ببيانات الفولدر ده. تكمل؟')) return;
+  const b = $('mgBtn'); b.disabled = true;
+  try {
+    const done = await Store.migrateFolder(OLD, (w, what, i, n) => setSt('mgStatus', (w === 'a' ? 'النظام الرسمي' : 'النظام الثاني') + ' — ' + what + ' ' + i + ' / ' + n));
+    setSt('mgStatus', 'تم النقل بنجاح ✔ (' + done.map(w => w === 'a' ? 'الرسمي' : 'الثاني').join(' + ') + '). افتح «إدارة الموظفين» واتأكد من البيانات.');
+    showToast('تم نقل البيانات القديمة بنجاح');
+    $('mgSummary').style.display = 'none'; OLD = null;
+  } catch (err) { setSt('mgStatus', 'حصلت مشكلة: ' + err.message + ' — تقدر تعيد النقل تاني بأمان.', true); }
+  b.disabled = false;
+}
+
+/* ===== النسخ الاحتياطي والاستعادة ===== */
+const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.ceil(n / 1024)) + ' KB';
+const fmtDT = s => { const d = new Date(s); return isNaN(d) ? '—' : d.toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }); };
+function setSt(id, txt, bad) { const e = $(id); e.textContent = txt || ''; e.style.color = bad ? 'var(--apache-red-light)' : ''; }
+
+async function doExport() {
+  const btn = $('bkExportBtn'); btn.disabled = true; setSt('bkExpStatus', 'جاري التجهيز...');
+  try {
+    const r = await Store.exportBackup($('bkPass').value, (i, n) => setSt('bkExpStatus', 'جاري تجميع الصور ' + i + ' / ' + n));
+    setSt('bkExpStatus', '');
+    showToast('تم التصدير: ' + r.name + ' (' + fmtSize(r.size) + ')' + (r.encrypted ? ' — مشفّر' : ''));
+    if (r.missing.length) setTimeout(() => showToast('تنبيه: ' + r.missing.length + ' صورة مش موجودة على السيرفر ومتضافتش للنسخة', 'error'), 3200);
+  } catch (err) { setSt('bkExpStatus', ''); showToast(err.message, 'error'); }
+  btn.disabled = false;
+}
+
+let bkFileObj = null;
+async function onPickBackup(inp) {
+  bkFileObj = inp.files[0] || null; inp.value = '';
+  $('bkRestorePass').value = '';
+  await openBackupFile(true);
+}
+async function openBackupFile(first) {
+  $('bkSummary').style.display = 'none';
+  if (!bkFileObj) return;
+  setSt('bkStatus', 'جاري قراءة الملف...');
+  try {
+    const s = await Store.inspectBackup(bkFileObj, $('bkRestorePass').value);
+    $('bkPassBox').style.display = 'none'; setSt('bkStatus', '');
+    const it = (ic, t, v) => '<div class="info-it"><div class="ic"><i class="fas ' + ic + '"></i></div><div><b>' + esc(t) + '</b><span>' + esc(v) + '</span></div></div>';
+    $('bkInfo').innerHTML =
+      it('fa-calendar-check', 'تاريخ النسخة', s.createdAt ? fmtDT(s.createdAt) : '—') +
+      it('fa-user-shield', 'تم التصدير بواسطة', s.createdBy || '—') +
+      (s.employees !== null ? it('fa-users', 'عدد الموظفين', s.employees) : it('fa-layer-group', 'مجموعات البيانات', s.collections)) +
+            it('fa-images', 'الصور', s.images) +
+      it('fa-file', 'حجم الملف', fmtSize(s.size) + (s.encrypted ? ' — مشفّر' : ''));
+    $('bkSummary').style.display = 'block';
+  } catch (err) {
+    if (err.needPassword) {
+      $('bkPassBox').style.display = 'block'; setSt('bkStatus', first === true ? 'الملف محمي بكلمة سر، اكتبها واضغط فتح الملف' : '');
+      setTimeout(() => $('bkRestorePass').focus(), 50);
+    } else { $('bkPassBox').style.display = $('bkRestorePass').value ? 'block' : 'none'; setSt('bkStatus', err.message, true); }
+  }
+}
+function askRestore() { setSt('bkRestoreStatus', ''); $('restoreModal').classList.add('show'); }
+async function doRestore() {
+  const rb = $('bkRestoreBtn'), cb = $('bkCancelBtn'); rb.disabled = cb.disabled = true; window._restoring = true;
+  try {
+    if ($('bkSafety').checked) {
+      setSt('bkRestoreStatus', 'جاري تنزيل نسخة أمان من البيانات الحالية...');
+      await Store.exportBackup($('bkPass').value, null, 'before-restore');
+    }
+    const r = await Store.applyBackup((i, n, w) => setSt('bkRestoreStatus', 'جاري استرجاع ' + (w || 'الصور') + ' ' + i + ' / ' + n));
+    setSt('bkRestoreStatus', 'تمت الاستعادة بنجاح.');
+    showToast('تمت استعادة البيانات بنجاح');
+    setTimeout(() => { window.location.href = './employees.html'; }, 1800);
+  } catch (err) {
+    window._restoring = false; rb.disabled = cb.disabled = false;
+    setSt('bkRestoreStatus', err.message, true);
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!window._restoring) closeModals(); }; });
+</script>
+</body>
+</html>

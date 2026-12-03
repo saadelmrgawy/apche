@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APACHE — الموارد البشرية</title>
+<script>
+// v39: الدخول بقى من صفحة الدخول الرئيسية لبرنامج أباتشي (نفس الحساب لكل الأنظمة)
+try { location.replace(sessionStorage.getItem('apache_hr_token') ? './dashboard.html' : '../index.html'); } catch (e) { location.replace('../index.html'); }
+</script></head><body style="background:#000"></body></html>

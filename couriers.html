@@ -474,6 +474,16 @@ td.dim.ph{font-size:.72rem}
     </div>
 
     <div class="pane" id="pane-alerts">
+    <!-- v38: مستجدين جايين من نظام الاستقطاب (استلموا مرفقات العمل) — بيستنوا إيدي طلبات -->
+    <section class="panel unreg-panel" id="newc" style="display:none;margin-bottom:16px">
+      <div class="an-head"><h3><i class="fas fa-user-plus" style="color:var(--apache-yellow)"></i> المستجدين من الاستقطاب — اربطهم بإيدي طلبات</h3><small><span id="newcN">0</span> مندوب</small></div>
+      <div class="f-scroll an-scroll" style="border:none;border-radius:0">
+        <table class="ft"><thead><tr><th class="sup" style="min-width:150px">الاسم</th><th>الزون · المقر</th><th class="hm">جابه</th><th class="hm">استلم يوم</th><th></th></tr></thead>
+        <tbody id="newcBody"></tbody></table>
+      </div>
+      <div class="explain"><i class="fas fa-circle-info"></i>دول المناديب اللي خلّصوا كل مراحل الاستقطاب واستلموا مرفقات العمل. أول ما الإيدي بتاعه يظهر في السحبة (هتلاقيه تحت في «مناديب في السحبة ومالهمش بيانات») دوس <b>ربط بالإيدي</b> واكتبه —
+        بيتسجل في المناديب على طول ببياناته كلها (الاسم والرقم القومي والتليفون والزون والمقر) ويتشال من القايمة دي.</div>
+    </section>
     <section class="panel unreg-panel" id="unreg">
       <div class="an-head">
         <h3><i class="fas fa-triangle-exclamation"></i> مناديب في السحبة ومالهمش بيانات في إدارة طلبات</h3>
@@ -587,6 +597,26 @@ td.dim.ph{font-size:.72rem}
   </form>
 </div>
 <datalist id="dl_vehicle"></datalist>
+
+<!-- v38: ربط مستجد من الاستقطاب بإيدي طلبات -->
+<div class="modal" id="linkModal" onclick="if(event.target===this)closeModals()">
+  <form class="modal-box" id="linkForm" autocomplete="off" style="max-width:520px">
+    <h4><i class="fas fa-link"></i> ربط مستجد بإيدي طلبات</h4>
+    <div id="lkInfo" style="font-size:.8rem;line-height:1.9;color:#ccc;margin-bottom:10px"></div>
+    <div class="form-grid">
+      <div class="field"><label>إيدي طلبات *</label><input class="inp ltr" id="lk_id" inputmode="numeric" list="dl_lk"></div>
+      <div class="field"><label>المركبة *</label><select class="inp" id="lk_veh"><option value="">اختار</option><option value="Bike">موتوسيكل (Bike)</option><option value="Bicycle">عجلة (Bicycle)</option></select></div>
+      <div class="field" style="grid-column:1/-1"><label>المشرف أو المكتب (اللي ماسك الزون) *</label><select class="inp" id="lk_unit"></select></div>
+    </div>
+    <div id="lkSug" style="font-size:.75rem;color:#999;margin-top:6px;line-height:1.8"></div>
+    <div class="err-line" id="lkErr"></div>
+    <div class="modal-actions">
+      <button type="submit" class="btn btn-primary" id="lkBtn"><i class="fas fa-check"></i> ربط وتسجيل في المناديب</button>
+      <button type="button" class="btn btn-ghost" onclick="closeModals()">إلغاء</button>
+    </div>
+  </form>
+</div>
+<datalist id="dl_lk"></datalist>
 
 <!-- حصة المشرفين -->
 <!-- تفاصيل المندوب -->
@@ -835,10 +865,11 @@ async function loadData(manual){
     ALL = await fetchList();
     try { AUTOB = await DB.getList('autoReactivated'); } catch (e) { AUTOB = []; }
     await loadWorked();
+    await loadNewc();
     try { const f = await DB.get(FLEET, {}); FLEET_MAP = f && typeof f === 'object' && !Array.isArray(f) ? f : {}; } catch (e) { FLEET_MAP = {}; }
     try { DB.applySettings(await DB.get('fleetSettings', {})); } catch (e) { /* ignore */ }
     await loadOrgs(); await ensureGovs();
-    if (ME && ME.role !== 'viewer') { try { if (await fixAlexOnce()) { ALL = await fetchList(); await loadOrgs(); } } catch (e) { console.error('fixAlex', e); } }
+    if (ME && ME.role !== 'viewer' && AuthModule.can(ME, 'couriers', 'e')) { try { if (await fixAlexOnce()) { ALL = await fetchList(); await loadOrgs(); } } catch (e) { console.error('fixAlex', e); } }
     deriveAll();
     fillFilters(); fillOrgLists(); applyFilters(); renderOrgCounts(); renderSteps();
     if (OT[TAB]) renderOrg();
@@ -1001,6 +1032,61 @@ $('tbody').addEventListener('click', e => {
 
 /* ---------- تنبيه: في السحبة ومش في السجل ---------- */
 let UNREG = [];
+/* v38: المستجدين من نظام الاستقطاب */
+let NEWC = [], LK = null;
+const REFL = { mk: 'مسوّق', supervisor: 'مشرف', office: 'مكتب', areaManager: 'مدير منطقة' };
+async function loadNewc(){
+  NEWC = [];
+  if (!ME || ME.role === 'viewer' || !AuthModule.can(ME, 'couriers', 'v')) return;
+  try { NEWC = (await Store.request('GET', '/api/rc/newcomers')).list || []; } catch (e) { NEWC = []; }
+}
+function renderNewc(){
+  $('newc').style.display = NEWC.length ? '' : 'none';
+  $('newcN').textContent = fmt(NEWC.length);
+  const ro = !AuthModule.can(ME, 'couriers', 'e');
+  $('newcBody').innerHTML = NEWC.map((c, i) => `<tr><td class="sup"><b>${esc(c.nameAr)}</b><small style="display:block;direction:ltr;text-align:right;color:#888">${esc(c.nameEn)} · ${esc(c.phone)}</small></td>
+    <td class="mut">${esc(c.zone)}<small style="display:block;color:#888">${esc(c.hub)}</small></td>
+    <td class="mut hm">${esc(c.refName || '')}<small style="display:block;color:#888">${esc(REFL[c.refType] || '')}</small></td>
+    <td class="n mut hm">${esc(showDate(c.doneOn || ''))}</td>
+    <td>${ro ? '' : `<button class="btn btn-primary btn-sm" data-lk="${i}"><i class="fas fa-link"></i> ربط بالإيدي</button>`}</td></tr>`).join('');
+}
+$('newcBody').addEventListener('click', e => { const b = e.target.closest('button[data-lk]'); if (b) openLink(NEWC[+b.dataset.lk]); });
+function openLink(c){
+  if (!c) return; LK = c;
+  $('lkInfo').innerHTML = `<b>${esc(c.nameAr)}</b> — <span dir="ltr">${esc(c.nameEn)}</span><br>الزون: <b>${esc(c.zone)}</b> · المقر: ${esc(c.hub)} · تليفون: <span dir="ltr">${esc(c.phone)}</span> · الرقم القومي: <span dir="ltr">${esc(c.nid)}</span>`;
+  $('lk_id').value = ''; $('lk_veh').value = ''; $('lkErr').textContent = '';
+  // المشرفين والمكاتب اللي ماسكين زون المندوب (ولو اللي رشّحه مشرف/مكتب بيتختار تلقائي)
+  const zk = Struct.key(c.zone);
+  const units = ORGS.filter(u => (u.type === 'supervisor' || u.type === 'office') && listOf(u.zones).some(z => Struct.key(z) === zk));
+  $('lk_unit').innerHTML = '<option value="">اختار</option>' + units.map(u => `<option value="${esc(u.type + '|' + u.name)}">${u.type === 'office' ? 'مكتب' : 'مشرف'}: ${esc(u.name)}</option>`).join('')
+    + (units.length ? '' : '<option value="" disabled>مفيش مشرف أو مكتب ماسك الزون ده — ضيف الزون لمشرف الأول</option>');
+  const pre = units.find(u => u.type === c.refType && Struct.key(u.name) === Struct.key(c.refName)) || (units.length === 1 ? units[0] : null);
+  if (pre) $('lk_unit').value = pre.type + '|' + pre.name;
+  // اقتراحات من الإيديهات اللي ظهرت في السحبة ومالهاش بيانات
+  $('dl_lk').innerHTML = UNREG.map(r => `<option value="${esc(r.id)}">${esc(r.name || '')} · أول ظهور ${esc(showDate(r.firstDate || ''))}</option>`).join('');
+  const after = UNREG.filter(r => !c.doneOn || String(r.firstDate || '') >= String(c.doneOn)).slice(0, 8);
+  $('lkSug').innerHTML = after.length ? 'إيديهات جديدة ظهرت في السحبة بعد ما استلم: ' + after.map(r => `<a href="#" data-sg="${esc(r.id)}" style="color:var(--apache-yellow);margin-inline-end:8px" dir="ltr">${esc(r.id)}</a>`).join('') : '';
+  $('linkModal').classList.add('show');
+  setTimeout(() => $('lk_id').focus(), 50);
+}
+$('lkSug').addEventListener('click', e => { const a = e.target.closest('[data-sg]'); if (a) { e.preventDefault(); $('lk_id').value = a.dataset.sg; } });
+$('linkForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!LK) return;
+  const id = $('lk_id').value.trim().replace(/\s+/g, ''), veh = $('lk_veh').value, un = $('lk_unit').value;
+  if (!/^\d{3,12}$/.test(id)) { $('lkErr').textContent = 'اكتب إيدي طلبات صحيح (أرقام بس)'; return; }
+  if (!veh) { $('lkErr').textContent = 'اختار المركبة'; return; }
+  if (!un) { $('lkErr').textContent = 'اختار المشرف أو المكتب'; return; }
+  const ex = byId(id);
+  if (ex && !confirm(`الإيدي ${id} متسجل فعلاً باسم «${ex.name || '—'}». هنكمّل بياناته الناقصة من الاستقطاب ونسيب الموجود. متابعة؟`)) return;
+  const [unitType, ...nm] = un.split('|');
+  $('lkBtn').disabled = true; $('lkErr').textContent = '';
+  try {
+    const r = await Store.request('POST', '/api/rc/link', { id: LK.id, courierId: id, vehicle: veh, unitType, unitName: nm.join('|') });
+    closeModals(); toast((r && r.msg) || 'اتربط واتسجل في المناديب');
+    await loadData();
+  } catch (ex2) { $('lkErr').textContent = ex2.message; }
+  finally { $('lkBtn').disabled = false; }
+});
 /* ---------- v19: «محتاج استكمال»: اسم مش ثلاثي / من غير رقم / عليه ملاحظة ---------- */
 const FIX_R = [['name', 'الاسم مش ثلاثي'], ['phone', 'من غير رقم تليفون'], ['note', 'عليه ملاحظة']];
 let FIX = [], FIX_TAB = 'name';
@@ -1058,13 +1144,13 @@ function renderUnreg(){
     .sort((a, b) => b.h7 - a.h7 || b.tot - a.tot || String(b.lastDate || '').localeCompare(String(a.lastDate || '')));
   const idle = allUn.length - UNREG.length;
   $('kUnreg').textContent = fmt(UNREG.length);
-  $('tn_alerts').textContent = fmt(UNREG.length + LEFTW.length); $('tn_couriers').textContent = fmt(ALL.length);
+  $('tn_alerts').textContent = fmt(UNREG.length + LEFTW.length + NEWC.length); $('tn_couriers').textContent = fmt(ALL.length);
   $('unregEmpty').style.display = UNREG.length ? 'none' : '';
   $('unregIdle').textContent = idle ? `فيه كمان ${fmt(idle)} إيدي ظهروا في السحبة من غير ولا ساعة شغل، فمش محتاجين تسجيل.` : '';
-  $('alBanner').classList.toggle('show', (UNREG.length + LEFTW.length) > 0 && TAB !== 'alerts');
-  $('alBannerTxt').textContent = [UNREG.length ? `${fmt(UNREG.length)} مندوب اشتغلوا في السحبة ومالهمش بيانات في إدارة طلبات` : '',
+  $('alBanner').classList.toggle('show', (UNREG.length + LEFTW.length + NEWC.length) > 0 && TAB !== 'alerts');
+  $('alBannerTxt').textContent = [NEWC.length ? `${fmt(NEWC.length)} مستجد من الاستقطاب مستني يتربط بإيدي طلبات` : '', UNREG.length ? `${fmt(UNREG.length)} مندوب اشتغلوا في السحبة ومالهمش بيانات في إدارة طلبات` : '',
     LEFTW.length ? `${fmt(LEFTW.length)} مندوب متسجلين إقالة واشتغلوا في السحبة` : ''].filter(Boolean).join(' · ') + '.';
-  renderLeftW();
+  renderLeftW(); renderNewc();
   const h = v => (Math.round(v * 10) / 10).toLocaleString('en-US');
   $('unregBody').innerHTML = UNREG.map(r => `<tr><td class="n">${esc(r.id)}</td><td class="sup" style="direction:ltr;text-align:right">${esc(r.name || '—')}</td>
     <td class="n mut">${esc(showDate(r.firstDate || ''))}</td><td class="n">${esc(showDate(r.lastDate || ''))}</td>
@@ -1693,7 +1779,7 @@ function renderSteps(){
 $('stepsLine').addEventListener('click', e => { const x = e.target.closest('[data-go]'); if (!x) return; const t = x.dataset.go; if (t === 'report') location.href = './shifts.html'; else showTab(t); });
 // أول مرة: المحافظات اللي إنت موجود فيها (القاهرة/الإسكندرية/الجيزة) بتتسجل لوحدها
 async function ensureGovs(){
-  if (!ME || ME.role === 'viewer' || ORGS.some(u => u.type === 'governorate')) return;
+  if (!ME || ME.role === 'viewer' || !AuthModule.can(ME, 'couriers', 'e') || ORGS.some(u => u.type === 'governorate')) return;
   try { await mutateOrg(list => { if (list.some(u => u.type === 'governorate')) return list; Struct.DEFAULT_GOVS.forEach(g => list.push({ id: newOrgId(), type: 'governorate', name: g })); return list; }); } catch (e) { console.error(e); }
 }
 function showTab(t){
@@ -1753,6 +1839,20 @@ let oqt; $('oq').addEventListener('input', () => { clearTimeout(oqt); oqt = setT
 
 /* ---- إضافة / تعديل جهة ---- */
 let orgChips = [];
+/* v39: موظفين الموارد البشرية هم المصدر لفريق المتابعة ومسؤولين التشغيل والأداء — بيتربطوا بيهم بدل ما يتكتبوا تاني */
+const HR_T = ['followup', 'ops', 'perf'];
+let HRP = null, orgHrId = '';
+async function hrPickOrg(t, r) {
+  const box = document.createElement('div'); box.className = 'field'; box.style.gridColumn = '1/-1';
+  box.innerHTML = '<label><i class="fas fa-people-group"></i> اختار من موظفين الموارد البشرية</label><select class="inp" id="o_hr"><option value="">— جاري التحميل... —</option></select><div style="font-size:.68rem;color:#888;margin-top:4px">لو اخترته من الموارد البشرية، الاسم والتليفون بيتحدّثوا هنا لوحدهم أول ما يتعدّلوا هناك (من غير تكرار).</div>';
+  $('orgFields').prepend(box);
+  if (!HRP) { try { HRP = (await AuthModule.call('POST', '/api/hr/people', {})).people || []; } catch (e) { HRP = []; } }
+  const sel = $('o_hr'); if (!sel) return;
+  const cur = orgHrId, used = new Set(ORGS.filter(u => u.hrId && u.hrId !== cur && HR_T.includes(u.type)).map(u => u.hrId));
+  const list = HRP.filter(p => (!p.left || p.hid === cur) && !used.has(p.hid)).sort((a, b) => (b.kind === 'fu') - (a.kind === 'fu') || a.name.localeCompare(b.name, 'ar'));
+  sel.innerHTML = (HRP.length ? '<option value="">— مش مربوط (اكتب الاسم بإيدك) —</option>' : '<option value="">— مفيش موظفين في الموارد البشرية لسه —</option>') + list.map(p => `<option value="${esc(p.hid)}"${p.hid === cur ? ' selected' : ''}>${esc(p.name)}${p.title ? ' — ' + esc(p.title) : ''}</option>`).join('');
+  sel.onchange = () => { const p = HRP.find(x => x.hid === sel.value); if (!p) return; $('o_name').value = p.name; if (p.phone && $('o_phone')) $('o_phone').value = p.phone; };
+}
 function openOrg(name){
   const t = TAB, T = OT[t];
   const r = name != null ? orgRows(t).find(x => x.name === name) : null;
@@ -1769,6 +1869,8 @@ function openOrg(name){
     $('o_' + k).value = r ? DB.collapse(r[k]) || '' : '';
   });
   if (t === 'governorate' && r && r.saved) $('o_name').disabled = true;
+  orgHrId = r && r.hrId || '';
+  if (HR_T.includes(t) && ME && ME.role !== 'viewer') hrPickOrg(t, r);
   $('orgErr').textContent = '';
   $('orgModal').classList.add('show');
   setTimeout(() => $('o_name').focus(), 60);
@@ -1785,6 +1887,7 @@ $('orgForm').addEventListener('submit', async e => {
     if (cls === 'chips') rec[k] = orgChips.slice();
     else rec[k] = DB.collapse($('o_' + k).value);
   });
+  if (HR_T.includes(t)) rec.hrId = $('o_hr') ? $('o_hr').value : orgHrId;
   for (const f of ['phone', 'managerPhone']) if (rec[f]) { const p = DB.normPhone(rec[f]); if (p.bad) return $('orgErr').textContent = 'رقم التليفون غير صالح'; rec[f] = p.v; }
   const bad = Struct.checkOrg(STR(), t, rec, orgPre && orgPre.saved ? orgPre.name : null);
   if (bad) return $('orgErr').textContent = bad;
@@ -2042,7 +2145,7 @@ $('oiGo').onclick = async () => {
 // روابط من صفحة الورديات: #unreg | #add=ID | #id=ID
 function handleHash(){
   const h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
-  if (h === 'unreg' || h === 'alerts') showTab('alerts');
+  if (h === 'unreg' || h === 'alerts' || h === 'newc') showTab('alerts');
   else if (OT[h] || h === 'couriers' || h === 'fix') showTab(h);
   else if (h.startsWith('orgadd=')) {   // v19: من صفحة التارجت الشهري: «ضيفه في إدارة طلبات الأول»
     const [t, ...nm] = h.slice(7).split(':'); if (OT[t] && ME.role !== 'viewer') { showTab(t); openOrg(); const n = nm.join(':'), el = $('o_name');

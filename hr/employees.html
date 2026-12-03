@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>APACHE - إدارة الموظفين</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --apache-yellow:#FFC72C;
+  --apache-yellow-dark:#E0A800;
+  --apache-red:#D22630;
+  --apache-red-light:#FF1A1A;
+  --apache-black:#000000;
+  --apache-dark:#0f0f0f;
+  --apache-gray:#141414;
+  --apache-border:#262626;
+  --text-light:#ffffff;
+  --text-muted:#8a8a8a;
+  --green:#10b981;
+  --sidebar-w:262px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;}
+html{scroll-behavior:smooth;}
+body{
+  background:#000;color:var(--text-light);min-height:100vh;
+  overflow-x:hidden;position:relative;
+}
+a{text-decoration:none;color:inherit;}
+button,input{font-family:inherit;outline:none;border:none;background:none;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:#0a0a0a;}
+::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--apache-yellow-dark);}
+
+/* ===== BACKGROUND ===== */
+.bg-mesh{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at center,#0d0d0d 0%,#000 100%);}
+.orb{position:absolute;border-radius:50%;filter:blur(110px);opacity:.22;}
+.orb-yellow{width:520px;height:520px;background:var(--apache-yellow);top:-15%;right:-8%;}
+.orb-red{width:560px;height:560px;background:var(--apache-red);bottom:-25%;left:-12%;}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  position:fixed;top:0;right:0;bottom:0;width:var(--sidebar-w);z-index:200;
+  background:linear-gradient(180deg,rgba(14,14,14,.98),rgba(4,4,4,.99));
+  border-left:1px solid var(--apache-border);
+  display:flex;flex-direction:column;padding:20px 14px;
+  transition:transform .35s cubic-bezier(.16,1,.3,1);
+}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 6px 20px;border-bottom:1px solid var(--apache-border);margin-bottom:16px;}
+.brand-mark{
+  width:46px;height:46px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(255,199,44,.18),rgba(210,38,48,.12));
+  border:1px solid rgba(255,199,44,.35);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.brand-mark img{width:36px;height:36px;object-fit:contain;}
+.sidebar-brand h1{font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:2.5px;color:#fff;line-height:1.3;}
+.sidebar-brand small{display:block;font-size:.62rem;color:var(--apache-red-light);font-weight:800;margin-top:2px;}
+
+.nav-label{font-size:.62rem;font-weight:900;letter-spacing:1.5px;color:#555;padding:12px 12px 6px;}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;
+  color:#b5b5b5;font-size:.87rem;font-weight:700;cursor:pointer;
+  transition:all .25s;margin-bottom:3px;position:relative;
+}
+.nav-item i{width:20px;text-align:center;font-size:.95rem;color:#6b6b6b;transition:all .25s;}
+.nav-item:hover{background:rgba(255,255,255,.045);color:#fff;}
+.nav-item:hover i{color:var(--apache-yellow);}
+.nav-item.active{background:linear-gradient(270deg,rgba(255,199,44,.16),rgba(255,199,44,.02));color:var(--apache-yellow);}
+.nav-item.active i{color:var(--apache-yellow);}
+.nav-item.active::before{content:'';position:absolute;right:0;top:18%;bottom:18%;width:3px;border-radius:3px;background:var(--apache-yellow);box-shadow:0 0 10px var(--apache-yellow);}
+
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--apache-border);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border);}
+.user-avatar{width:38px;height:38px;border-radius:11px;flex-shrink:0;background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:.85rem;}
+.user-chip .u-name{font-size:.78rem;font-weight:800;color:#fff;line-height:1.2;}
+.user-chip .u-role{font-size:.65rem;color:var(--text-muted);}
+
+/* ===== MAIN ===== */
+.main{margin-right:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;z-index:120;display:flex;align-items:center;gap:16px;padding:14px 26px;background:rgba(0,0,0,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--apache-border);}
+.burger{display:none;width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--apache-border);color:#fff;font-size:1rem;cursor:pointer;align-items:center;justify-content:center;}
+.page-title h2{font-family:'Orbitron','Cairo',sans-serif;font-size:1.05rem;font-weight:800;}
+.page-title p{font-size:.72rem;color:var(--text-muted);margin-top:1px;}
+.topbar-spacer{flex:1;}
+
+/* ===== SETTINGS ===== */
+.content{padding:26px;flex:1}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.card{background:linear-gradient(160deg,rgba(18,18,18,.95),rgba(7,7,7,.95));border:1px solid var(--apache-border);border-radius:20px;padding:26px;position:relative;overflow:hidden}
+.hero{display:flex;align-items:center;gap:22px;padding:28px}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--apache-yellow),var(--apache-red))}
+.hero::after{content:'';position:absolute;top:-90px;left:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,199,44,.16),transparent 70%);pointer-events:none}
+.hero-av{width:88px;height:88px;border-radius:26px;flex-shrink:0;background:linear-gradient(135deg,var(--apache-yellow),var(--apache-red));display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:900;color:#000;box-shadow:0 14px 34px rgba(255,199,44,.18)}
+.hero h3{font-size:1.4rem;font-weight:900;line-height:1.3}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:800;padding:5px 13px;border-radius:20px;border:1px solid var(--apache-border);background:rgba(255,255,255,.04);color:#cfcfcf}
+.chip.ltr{direction:ltr}
+.chip.admin{color:var(--apache-yellow);border-color:rgba(255,199,44,.35);background:rgba(255,199,44,.08)}
+.chip.user{color:#7fb0ff;border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.08)}
+.tabs{display:flex;gap:6px;padding:5px;background:rgba(255,255,255,.03);border:1px solid var(--apache-border);border-radius:14px;width:fit-content;max-width:100%;overflow-x:auto}
+.tab{padding:10px 20px;border-radius:10px;font-weight:800;font-size:.85rem;color:#9a9a9a;cursor:pointer;display:flex;gap:8px;align-items:center;white-space:nowrap;transition:.25s}
+.tab:hover{color:#fff}
+.tab.on{background:var(--apache-yellow);color:#000}
+.tab .n{font-size:.68rem;background:rgba(0,0,0,.25);padding:1px 8px;border-radius:20px}
+.pane{display:none}.pane.on{display:block}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--apache-border)}
+.card-head h3{font-size:1rem;font-weight:900;display:flex;align-items:center;gap:9px}
+.card-head h3 .bar{width:4px;height:18px;border-radius:4px;background:linear-gradient(180deg,var(--apache-yellow),var(--apache-red))}
+.card-head p{font-size:.75rem;color:var(--text-muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.field label{display:block;font-size:.8rem;font-weight:800;color:#ddd;margin-bottom:8px}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-field{width:100%;background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);padding:13px 44px 13px 14px;border-radius:12px;color:#fff;font-size:.92rem;transition:.25s}
+.input-field.ltr{direction:ltr;text-align:left;padding:13px 14px 13px 44px}
+.input-field:focus{border-color:var(--apache-yellow);box-shadow:0 0 0 3px rgba(255,199,44,.1);background:#000}
+.input-icon{position:absolute;right:15px;color:#666;font-size:.95rem;pointer-events:none;transition:.25s}
+.input-field.ltr ~ .input-icon{right:auto;left:15px}
+.input-field:focus ~ .input-icon{color:var(--apache-yellow)}
+.eye{position:absolute;right:auto;left:12px;color:#777;cursor:pointer;padding:6px;font-size:.9rem}
+.input-field.ltr.pw{padding-left:14px;padding-right:44px}
+.input-field.ltr.pw ~ .input-icon{left:auto;right:15px}
+.eye:hover{color:var(--apache-yellow)}
+.meter{display:flex;gap:5px;margin-top:9px}
+.meter i{flex:1;height:4px;border-radius:4px;background:#222;transition:.3s}
+.hint{font-size:.7rem;color:var(--text-muted);margin-top:7px;min-height:14px}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid var(--apache-border)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 24px;border-radius:12px;font-size:.88rem;font-weight:900;cursor:pointer;transition:.25s;border:1.5px solid transparent}
+.btn-primary{background:var(--apache-yellow);color:#000}
+.btn-primary:hover{background:var(--apache-yellow-dark);transform:translateY(-2px);box-shadow:0 10px 25px rgba(255,199,44,.2)}
+.btn-ghost{border-color:var(--apache-border);color:#ddd;background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:#444}
+.btn-danger{background:var(--apache-red);color:#fff}
+.btn-danger:hover{background:var(--apache-red-light)}
+.users-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.u-card{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid var(--apache-border);border-radius:16px;background:rgba(255,255,255,.025);transition:.25s}
+.u-card:hover{border-color:rgba(255,199,44,.3)}
+.u-card .av{width:46px;height:46px;border-radius:13px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.9rem;color:#000;background:linear-gradient(135deg,var(--apache-yellow),#ff8c00)}
+.u-card .av.user{background:linear-gradient(135deg,#7fb0ff,#3b82f6);color:#fff}
+.u-card .info{flex:1;min-width:0}
+.u-card .nm{font-weight:900;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-card .un{font-size:.7rem;color:var(--text-muted);direction:ltr;text-align:right;margin:2px 0 7px}
+.u-card .chip{padding:2px 10px;font-size:.65rem}
+.del{width:36px;height:36px;border-radius:10px;color:var(--apache-red-light);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.25s;flex-shrink:0}
+.del:hover{background:rgba(255,26,26,.12)}
+.me-tag{font-size:.68rem;font-weight:900;color:var(--apache-yellow)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg input{display:none}
+.seg label{margin:0;padding:12px;text-align:center;border:1.5px solid var(--apache-border);border-radius:12px;cursor:pointer;font-weight:800;font-size:.85rem;color:#aaa;transition:.25s;display:flex;align-items:center;justify-content:center;gap:8px}
+.seg input:checked + label{border-color:var(--apache-yellow);background:rgba(255,199,44,.08);color:var(--apache-yellow)}
+.info-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.info-it{display:flex;gap:13px;align-items:flex-start;padding:16px;border:1px solid var(--apache-border);border-radius:16px;background:rgba(255,255,255,.025)}
+.info-it .ic{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--apache-yellow);background:rgba(255,199,44,.1);border:1px solid rgba(255,199,44,.25)}
+.info-it b{display:block;font-size:.84rem;margin-bottom:4px}
+.info-it span{font-size:.72rem;color:var(--text-muted);line-height:1.7}
+.info-it code{direction:ltr;display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--apache-yellow)}
+.modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:#0f0f0f;border:1px solid var(--apache-border);border-top:3px solid var(--apache-yellow);border-radius:20px;padding:26px;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+.modal-box h4{font-size:1.05rem;font-weight:900;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.modal-box .field{margin-bottom:16px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--apache-gray);border:1px solid var(--apache-border);padding:12px 25px;border-radius:50px;display:flex;align-items:center;gap:10px;z-index:9999;opacity:0;transition:all .4s cubic-bezier(.16,1,.3,1);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success i{color:var(--green)}.toast.error i{color:var(--apache-red-light)}
+.toast span{font-size:.85rem;font-weight:700}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:190;display:none}
+.sidebar-overlay.show{display:block}
+@media(max-width:1024px){.sidebar{transform:translateX(100%)}.sidebar.open{transform:translateX(0)}.main{margin-right:0}.burger{display:flex}}
+@media(max-width:720px){.grid2,.info-list{grid-template-columns:1fr}.hero{flex-direction:column;text-align:center}.chips{justify-content:center}.content{padding:16px}.topbar{padding:12px 16px}.page-title p{display:none}.card{padding:20px}.actions .btn{flex:1}}
+
+.wrap{max-width:1320px}.content{padding:22px}
+.kg{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.kg.c4{grid-template-columns:repeat(4,1fr)}
+.kc{position:relative;border:1px solid var(--apache-border);border-radius:16px;padding:16px;background:linear-gradient(160deg,rgba(20,20,20,.95),rgba(8,8,8,.95));cursor:pointer;transition:.28s}
+.kc:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--a) 55%,transparent)}
+.kc .k{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--a);background:color-mix(in srgb,var(--a) 15%,transparent);margin-bottom:12px}
+.kc b{font-family:'Orbitron','Cairo',sans-serif;font-size:1.2rem;display:block;line-height:1.2}
+.kc span{font-size:.72rem;color:var(--text-muted);font-weight:700}
+.kc .pr{position:absolute;top:14px;left:14px;font-size:.72rem;color:#555}
+.kc:hover .pr{color:var(--a)}
+.tb{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tb .sr{flex:1;min-width:240px;position:relative}
+.tb .sr i{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#666}
+.tb .sr .fi{padding-right:40px}
+.fi{width:100%;background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);padding:11px 13px;border-radius:11px;color:#fff;font-size:.86rem;transition:.25s}
+.fi:focus{border-color:var(--apache-yellow);background:#000}
+.fi.ltr{direction:ltr;text-align:left}
+select.fi option{background:#111}
+.flt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.btn.sm{padding:10px 16px;font-size:.8rem}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:2.3fr .9fr 1.5fr .9fr 1.1fr .9fr 1fr 150px;gap:12px;align-items:center;padding:12px 16px;border:1px solid var(--apache-border);border-radius:14px;background:rgba(255,255,255,.025);transition:.2s}
+.row:not(.hd):hover{border-color:rgba(255,199,44,.3);background:rgba(255,255,255,.04)}
+.row.hd{background:none;border:none;padding:0 16px;font-size:.7rem;font-weight:900;color:#666}
+.c{min-width:0;font-size:.8rem}.c b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c small{display:block;color:var(--text-muted);font-size:.68rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emp{display:flex;gap:11px;align-items:center}
+.av{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.8rem;color:#000;background:linear-gradient(135deg,var(--apache-yellow),#ff8c00)}
+.chip.s{border-color:color-mix(in srgb,var(--a) 40%,transparent);background:color-mix(in srgb,var(--a) 12%,transparent);color:var(--a)}
+.pg{height:6px;border-radius:6px;background:#222;overflow:hidden;margin-bottom:4px}.pg i{display:block;height:100%;background:var(--a,#10b981)}
+.act{display:flex;gap:4px;justify-content:flex-end}
+.ib{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#aaa;cursor:pointer;font-size:.82rem;transition:.2s}
+.ib:hover{background:rgba(255,255,255,.08);color:var(--c,var(--apache-yellow))}
+.empty{text-align:center;padding:50px 20px;color:#555;font-weight:700}.empty i{font-size:2.2rem;display:block;margin-bottom:10px;color:#333}
+.mb{max-width:760px;padding:0}
+.mh{padding:20px 24px 0}.mh h4{margin-bottom:14px}
+.mt{display:flex;flex-wrap:wrap;gap:6px;padding:0 24px 14px;border-bottom:1px solid var(--apache-border)}
+.mt .tab{padding:8px 14px;font-size:.78rem}
+.mf{padding:18px 24px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--apache-border)}
+.mp{display:none;padding:20px 24px;grid-template-columns:repeat(2,1fr);gap:14px}.mp.on{display:grid}
+.mp .full{grid-column:1/-1}
+.net{grid-column:1/-1;display:flex;justify-content:space-between;padding:14px 16px;border-radius:12px;background:rgba(255,199,44,.07);border:1px solid rgba(255,199,44,.25);font-weight:800;font-size:.85rem}
+.net b{color:var(--apache-yellow);font-family:'Orbitron',sans-serif}
+.dc{grid-column:1/-1;display:flex;align-items:center;gap:11px;padding:11px 14px;border:1px solid var(--apache-border);border-radius:12px;cursor:pointer;font-size:.82rem;font-weight:700;user-select:none}
+.dc i{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.7rem;background:#1a1a1a;color:#444}
+.dc[data-v="1"]{border-color:rgba(16,185,129,.4)}.dc[data-v="1"] i{background:#10b981;color:#000}
+.dc[data-v="n"]{opacity:.5}.dc[data-v="n"] i{background:#333;color:#aaa}
+.dc em{margin-right:auto;font-size:.68rem;color:#666;font-style:normal}
+.idc{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.64rem;letter-spacing:.6px;color:var(--a);background:color-mix(in srgb,var(--a) 12%,transparent);border:1px solid color-mix(in srgb,var(--a) 38%,transparent);padding:1px 8px;border-radius:6px;margin-left:6px}
+.idc.big{font-size:.8rem;padding:4px 12px;border-radius:8px}
+.field{animation:up .28s ease}@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:1180px){.kg{grid-template-columns:repeat(3,1fr)}
+ .row.hd{display:none}.row{grid-template-columns:1fr 1fr}.row .emp,.row .act{grid-column:1/-1}.row .c[data-l]::before{content:attr(data-l);display:block;font-size:.62rem;color:#666;margin-bottom:2px}}
+@media(max-width:720px){.kg,.kg.c4{grid-template-columns:repeat(2,1fr)}.mp{grid-template-columns:1fr}}
+.bi{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--apache-border);border-radius:11px;margin-bottom:6px;cursor:pointer;text-align:right}.bi.off{opacity:.4;cursor:default}
+.bi input{width:16px;height:16px;accent-color:#FFC72C;flex-shrink:0}.bi span{flex:1;min-width:0}.bi b{display:block;font-size:.8rem}.bi small{font-size:.68rem;color:var(--text-muted)}.bi em{font-style:normal;font-size:.7rem;direction:ltr;color:#aaa}
+.opt{justify-content:flex-start;text-align:right;padding:16px;gap:14px;width:100%}.opt>i{font-size:1.5rem}.opt span{display:flex;flex-direction:column;gap:3px}.opt small{font-weight:600;color:var(--text-muted);font-size:.72rem}
+.rcp{border:1px solid var(--apache-border);border-radius:14px;padding:14px;margin-bottom:10px;text-align:right}.rcp b{display:block;font-size:.85rem}.rcp small{color:var(--text-muted);font-size:.7rem;display:block;margin:2px 0 8px}
+#printArea{display:none;direction:rtl;font-family:'Cairo',sans-serif;color:#111;background:#fff;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea.measure{display:block;position:absolute;visibility:hidden;left:-9999px;top:0;width:190mm}
+#printArea .wm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:0;pointer-events:none}
+#printArea .wm img{width:62%;opacity:.07}#printArea .wm b{font:900 90pt 'Orbitron',sans-serif;opacity:.05;transform:rotate(-28deg);position:absolute}
+#printArea .pt{width:100%;border-collapse:collapse;position:relative;z-index:1}
+#printArea .pt>tbody>tr>td,#printArea .pt>tfoot>tr>td{padding:0;vertical-align:top}
+#printArea .pt>tfoot{display:table-footer-group}#printArea .pt>tfoot>tr{height:1px}
+#printArea:not(.multi):not(.measure) .pt{height:272mm}
+#printArea .ph{display:flex;align-items:center;gap:14px;border-bottom:3px solid #FFC72C;padding-bottom:8px;margin-bottom:10px}
+#printArea .ph img{height:62px}#printArea .ph h1{font-size:20pt;font-weight:900;line-height:1.2}#printArea .ph p{font-size:10pt;color:#555}
+#printArea .pd{margin-right:auto;font-size:9pt;color:#555;text-align:left}
+#printArea .ps{display:flex;gap:10px;margin-bottom:10px}
+#printArea .ps div{flex:1;border:1px solid #ddd;border-radius:8px;padding:6px 10px;font-size:8.5pt;color:#555}#printArea .ps b{display:block;font-size:13pt;color:#111}
+#printArea .dt{width:100%;border-collapse:collapse;font-size:8.5pt}#printArea .dt thead{display:table-header-group}
+#printArea .dt th{background:#111;color:#FFC72C;padding:5px 6px;text-align:right}#printArea .dt td{padding:4px 6px;border-bottom:1px solid #e3e3e3}#printArea .dt tr{break-inside:avoid}
+#printArea h3{font-size:11pt;background:#f6f6f6;border-right:4px solid #FFC72C;padding:3px 10px;margin:10px 0 6px;break-after:avoid}
+#printArea .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 14px;font-size:9pt}#printArea .kv small{display:block;color:#777;font-size:7.5pt}#printArea .kv b{font-weight:700}
+#printArea .sg{display:flex;gap:12px;align-items:stretch;border-top:2px solid #FFC72C;padding-top:8px;margin-top:12px;background:#fff}
+#printArea .sg .s{flex:1;text-align:center;font-size:8.5pt}
+#printArea .sg small{display:block;color:#555;font-weight:700;min-height:24px;line-height:1.3}#printArea .sg b{display:block;font-size:10pt}
+#printArea .sg .sp{height:24mm}#printArea .sg i{display:block;border-bottom:1px solid #111}#printArea .sg span{font-size:7.5pt;color:#888}
+#printArea .sg .st{flex:0 0 34mm;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+#printArea .sg .st div{width:28mm;height:28mm;border:1.5px dashed #bbb;border-radius:50%;margin-bottom:2px}
+#printArea.multi .ps div{padding:3px 8px;font-size:7pt}#printArea.multi .ps b{font-size:10pt}
+#printArea.multi .dt{font-size:7pt}#printArea.multi .dt td{padding:2px 5px}#printArea.multi .dt th{padding:3px 5px}
+#printArea.multi .kv{font-size:8pt;gap:3px 10px}#printArea.multi .kv small{font-size:6.5pt}
+#printArea.multi .sg{gap:8px;padding-top:4px;margin-top:6px}#printArea.multi .sg .s{font-size:6.5pt}
+#printArea.multi .sg small{min-height:14px;font-size:6.2pt}#printArea.multi .sg b{font-size:7.5pt}#printArea.multi .sg .sp{height:8mm}
+#printArea.multi .sg span{font-size:5.8pt}#printArea.multi .sg .st{flex-basis:15mm}#printArea.multi .sg .st div{width:12mm;height:12mm}
+@media print{@page{size:A4;margin:10mm}body>*:not(#printArea){display:none!important}body{background:#fff!important}#printArea{display:block}}
+.ms{display:flex;flex-direction:column;gap:10px}
+.chs{display:flex;flex-wrap:wrap;gap:7px;max-height:160px;overflow-y:auto;padding:2px}
+.ch{padding:6px 13px;border-radius:20px;border:1.5px solid var(--apache-border);background:rgba(255,255,255,.03);color:#aaa;font-size:.76rem;font-weight:800;cursor:pointer;user-select:none;transition:.2s}
+.ch:hover{border-color:#555;color:#fff}
+.ch.on{border-color:var(--apache-yellow);background:rgba(255,199,44,.12);color:var(--apache-yellow)}
+.ch i{font-size:.62rem}
+.msa{display:flex;gap:8px}.msa .fi{flex:1}
+.rz{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.rz .full{grid-column:1/-1}
+@media(max-width:720px){.rz{grid-template-columns:1fr}}
+
+/* ===== العقود ===== */
+.cdoc{direction:rtl;font-family:'Cairo',sans-serif;color:#111;background:#fff;font-size:11pt;line-height:1.95;text-align:justify}
+.cdoc .chd{display:flex;align-items:center;gap:14px;border-bottom:3px solid #FFC72C;padding-bottom:8px;margin-bottom:8px}
+.cdoc .chd img{height:58px}.cdoc .chd div{flex:1;text-align:center}
+.cdoc .chd h1{font-size:19pt;font-weight:900;margin:0;line-height:1.3}.cdoc .chd p{font-size:10pt;color:#555;margin:0}
+.cdoc .cref{display:flex;justify-content:space-between;gap:10px;font-size:9.5pt;color:#444;margin:4px 0 8px}
+.cdoc .cp{border:1px solid #bbb;border-radius:6px;padding:6px 12px;margin:6px 0 10px;font-size:10.5pt;line-height:1.85}
+.cdoc h3{font-size:11.5pt;background:#f6f6f6;border-right:4px solid #FFC72C;padding:2px 10px;margin:12px 0 4px;break-after:avoid;text-align:right}
+.cdoc p{margin:3px 0}.cdoc ol{margin:3px 0;padding-right:24px}.cdoc li{margin:1px 0;break-inside:avoid}
+.cdoc .cfin{text-align:center;font-weight:800;margin:14px 0 4px}
+.cdoc .csg{display:flex;gap:24px;border-top:2px solid #FFC72C;padding-top:6px;margin-top:10px;background:#fff;font-size:10pt;font-weight:700;break-inside:avoid}
+.cdoc .csg>div{flex:1;text-align:center}.cdoc .csg .sp{height:15mm}.cdoc .csg small{display:block;color:#555;font-size:8.5pt;font-weight:600}
+.ctprev{max-height:60vh;overflow:auto;background:#fff;border-radius:10px;padding:22px 28px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="bg-mesh"><div class="orb orb-yellow"></div><div class="orb orb-red"></div></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-mark">
+      <img src="../assets/apache.png" alt="APACHE" onerror="this.style.display='none'">
+    </div>
+    <div>
+      <h1>APACHE</h1>
+      <small>HR SYSTEM</small>
+    </div>
+  </div>
+
+  <div class="nav-label">القائمة الرئيسية</div>
+  <a href="./dashboard.html" class="nav-item"><i class="fas fa-chart-pie"></i><span>لوحة التحكم</span></a>
+  <a href="./employees.html" class="nav-item active"><i class="fas fa-users"></i><span>إدارة الموظفين</span></a>
+  <a href="./payroll.html" class="nav-item"><i class="fas fa-money-check-dollar"></i><span>إدارة المرتبات</span></a>
+  <a href="./performance.html" class="nav-item"><i class="fas fa-chart-line"></i><span>إدارة الأداء</span></a>
+  <a href="./expenses.html" class="nav-item"><i class="fas fa-receipt"></i><span>إدارة المصروفات</span></a>
+  <a href="./reports.html" class="nav-item"><i class="fas fa-file-signature"></i><span>التقارير والعقود</span></a>
+  <a href="./policies.html" class="nav-item"><i class="fas fa-scale-balanced"></i><span>اللوائح والسياسات</span></a>
+
+  <div class="nav-label">النظام</div>
+  <a href="./settings.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+  <a href="./index.html" class="nav-item" onclick="logout(event)"><i class="fas fa-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+
+  <div class="sidebar-foot">
+    <div class="user-chip">
+      <div class="user-avatar" id="avatarTxt">س م</div>
+      <div style="flex:1;min-width:0;">
+        <div class="u-name" id="userName">سعد المرجاوي</div>
+        <div class="u-role" id="userRole">—</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+
+<div class="main">
+  <header class="topbar">
+    <button class="burger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title"><h2>إدارة الموظفين</h2><p>قاعدة بيانات الموظفين المرتبطة بكل صفحات النظام</p></div>
+    <div class="topbar-spacer"></div>
+  </header>
+  <main class="content"><div class="wrap">
+    <div class="kg" id="kg"></div>
+    <div class="kg c4" id="kc"></div>
+
+    <section class="card" style="padding:18px">
+      <div class="tb">
+        <div class="sr"><i class="fas fa-magnifying-glass"></i><input class="fi" id="q" placeholder="بحث بالاسم أو الرقم القومي أو الرقم الوظيفي أو الهاتف..." oninput="draw()"></div>
+        <button class="btn btn-primary sm" onclick="openForm()"><i class="fas fa-user-plus"></i> موظف جديد</button><button class="btn btn-ghost sm" onclick="openRaise()" style="border-color:rgba(255,199,44,.5);color:var(--apache-yellow)"><i class="fas fa-arrow-trend-up"></i> زيادة المرتبات</button>
+        <button class="btn btn-ghost sm" onclick="exportCSV()"><i class="fas fa-file-excel"></i> تصدير Excel/CSV</button>
+        <button class="btn btn-ghost sm" onclick="exportBrief()"><i class="fas fa-table-list"></i> تصدير مختصر</button>
+        <button class="btn btn-ghost sm" onclick="$('imp').click()"><i class="fas fa-file-import"></i> استيراد</button>
+        <button class="btn btn-ghost sm" onclick="report('قائمة الموظفين',view(),filtTxt())"><i class="fas fa-print"></i> طباعة القائمة</button>
+        <button class="btn btn-ghost sm" onclick="openBatch()"><i class="fa-brands fa-whatsapp" style="color:#25D366"></i> إرسال دفعة</button>
+        <input type="file" id="imp" accept=".csv,.txt" hidden onchange="importCSV(this)">
+      </div>
+      <div class="flt" id="flt"></div>
+    </section>
+
+    <div class="list" id="list"></div>
+    <div style="text-align:center"><button class="btn btn-ghost sm" id="more" onclick="lim+=25;draw()" style="display:none">عرض المزيد</button></div>
+  </div></main>
+</div>
+
+<div class="modal" id="fm"><form class="modal-box mb" onsubmit="saveEmp(event)">
+  <div class="mh"><h4><i class="fas fa-id-badge" style="color:var(--apache-yellow)"></i><span id="fmT"></span><span class="idc big" id="fmId" style="margin-right:auto"></span></h4></div>
+  <div class="mt" id="mt"></div><div id="mps"></div>
+  <div class="mf"><button type="button" class="btn btn-ghost" onclick="closeModals()">إلغاء</button><span style="flex:1"></span><button type="button" class="btn btn-ghost" id="bPrev"><i class="fas fa-arrow-right"></i> السابق</button><button type="button" class="btn btn-ghost" id="bNext">التالي <i class="fas fa-arrow-left"></i></button><button class="btn btn-primary"><i class="fas fa-floppy-disk"></i> حفظ</button></div>
+</form></div>
+
+<div class="modal" id="delModal" onclick="if(event.target===this)closeModals()"><div class="modal-box" style="max-width:400px;border-top-color:var(--apache-red);text-align:center">
+  <h4 style="justify-content:center"><i class="fas fa-triangle-exclamation" style="color:var(--apache-red-light)"></i> حذف موظف</h4>
+  <p id="delText" style="color:#aaa;font-size:.85rem;line-height:1.8"></p>
+  <div class="actions" style="justify-content:center"><button class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button class="btn btn-danger" id="delBtn"><i class="fas fa-trash"></i> حذف</button></div></div></div>
+
+<div class="modal" id="outModal" onclick="if(event.target===this)closeModals()"><div class="modal-box" style="max-width:470px">
+  <h4 id="outT" style="line-height:1.5"></h4>
+  <div id="outV1" style="display:flex;flex-direction:column;gap:12px">
+    <button class="btn btn-ghost opt" id="oSend"><i class="fa-brands fa-whatsapp" style="color:#25D366"></i><span><b>إرسال تقرير واتساب من ريكو</b><small>لمستر محمود نصار ومستر عبدالرحمان، وتحيات سعد المرجاوي (HR)</small></span></button>
+    <button class="btn btn-ghost opt" id="oPrint"><i class="fas fa-print" style="color:var(--apache-yellow)"></i><span><b>طباعة المستند / حفظ PDF</b><small>احفظه PDF وابعته في واتساب مع رسالة ريكو</small></span></button>
+  </div>
+  <div id="outV2" style="display:none"></div>
+</div></div>
+<div class="modal" id="batchModal" onclick="if(event.target===this)closeModals()"><div class="modal-box" style="max-width:560px">
+  <h4><i class="fa-brands fa-whatsapp" style="color:#25D366"></i> إرسال دفعة رسائل ريكو</h4>
+  <div id="bV1">
+    <div class="hint" style="margin-bottom:10px;line-height:1.8">الموظفين المعروضين حسب الفلاتر الحالية. اختار اللي هتبعتلهم، والنظام هيفتحلك محادثة كل واحد برسالته جاهزة وإنت تضغط إرسال.</div>
+    <label class="bi" style="font-weight:800"><input type="checkbox" id="bAll" checked> تحديد الكل <em id="bCnt" style="margin-right:auto"></em></label>
+    <div id="bList" style="max-height:44vh;overflow-y:auto"></div>
+    <div class="actions" style="margin-top:14px;padding-top:14px"><button type="button" class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button type="button" class="btn btn-primary" id="bGo"><i class="fa-brands fa-whatsapp"></i> ابدأ الإرسال</button></div>
+  </div>
+  <div id="bV2" style="display:none"></div>
+</div></div>
+<div class="modal" id="waModal" onclick="if(event.target===this)closeModals()"><div class="modal-box" style="max-width:380px;text-align:center;border-top-color:#25D366">
+  <h4 style="justify-content:center"><i class="fa-brands fa-whatsapp" style="color:#25D366"></i> إرسال على أي رقم؟</h4><div id="waBtns" style="display:flex;flex-direction:column;gap:10px"></div></div></div>
+<div class="modal" id="raiseModal" onclick="if(event.target===this)closeModals()"><div class="modal-box" style="max-width:640px">
+  <h4><i class="fas fa-arrow-trend-up" style="color:var(--apache-yellow)"></i> زيادة المرتبات</h4>
+  <div class="hint" style="margin:-8px 0 14px;line-height:1.8">الزيادة بتتضاف على إجمالي الراتب، والأساسي والبدلات بيتقسموا تلقائي من جديد. القايمة تحت هي الموظفين المعروضين حسب الفلاتر الحالية (فلتر بالشركة أو الإدارة الأول لو عايز مجموعة معينة).</div>
+  <div class="rz">
+    <div class="field"><label>نوع الزيادة</label><select class="fi" id="rzType"><option value="amt">مبلغ ثابت (ج.م)</option><option value="pct">نسبة مئوية (%)</option></select></div>
+    <div class="field"><label id="rzValL">مبلغ الزيادة لكل موظف (ج.م)</label><input class="fi ltr" id="rzVal" type="number" min="0" step="any" inputmode="decimal" placeholder="مثال: 500"></div>
+    <div class="field"><label>تقريب الراتب الجديد لأعلى لأقرب</label><select class="fi" id="rzRound"><option value="1">بدون تقريب</option><option value="5">5 جنيه</option><option value="10">10 جنيه</option><option value="50">50 جنيه</option></select></div>
+    <div class="field"><label>تاريخ الزيادة</label><input class="fi" id="rzDate" type="date"></div>
+    <div class="field full"><label>السبب / ملاحظة</label><input class="fi" id="rzNote" placeholder="مثال: زيادة سنوية 2026"></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+    <label class="bi" style="font-weight:800;margin:0;flex:1;min-width:150px"><input type="checkbox" id="rzAll"> تحديد الكل <em id="rzCnt" style="margin-right:auto"></em></label>
+    <span style="font-size:.75rem;color:var(--text-muted);font-weight:700">أو حدد أول</span>
+    <input class="fi ltr" id="rzN" type="number" min="1" inputmode="numeric" style="width:80px;padding:8px 10px" placeholder="عدد">
+    <button type="button" class="btn btn-ghost sm" id="rzFirst">تحديد</button>
+  </div>
+  <div id="rzList" style="max-height:34vh;overflow-y:auto"></div>
+  <div class="net" id="rzSum" style="margin-top:14px"></div>
+  <div class="hint" style="margin-top:8px;line-height:1.8">الزيادة بتسري على أي شهر لسه ماتقفلش في إدارة المرتبات. الشهور المقفولة بتفضل زي ما هي. وكل زيادة بتتسجل في ملف الموظف.</div>
+  <div class="actions" style="margin-top:14px;padding-top:14px"><button type="button" class="btn btn-ghost" onclick="closeModals()">إلغاء</button><button type="button" class="btn btn-primary" id="rzGo" disabled><i class="fas fa-check"></i> تطبيق الزيادة</button></div>
+</div></div>
+<div class="modal" id="ctModal" onclick="if(event.target===this)closeModals()"><div class="modal-box" style="max-width:900px;width:100%">
+  <h4><i class="fas fa-file-signature" style="color:var(--apache-yellow)"></i> عقد العمل <span id="ctWho" style="margin-right:auto;font-size:.8rem;color:var(--text-muted)"></span></h4>
+  <div class="field"><label>نوع العقد</label><select class="fi" id="ctType"><option value="office">عقد مدير مكتب</option><option value="ops">عقد مدير تشغيل</option></select></div>
+  <div class="ctprev"><div id="ctPrev"></div></div>
+  <div class="actions" style="margin-top:14px;padding-top:14px"><button type="button" class="btn btn-ghost" onclick="closeModals()">إغلاق</button><button type="button" class="btn btn-primary" id="ctPrint"><i class="fas fa-print"></i> طباعة / حفظ PDF</button></div>
+</div></div>
+<datalist id="dlT"></datalist>
+<div id="printArea"></div>
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script src="storage.js"></script><script src="auth.js"></script><script src="db.js"></script><script src="paycore.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>{const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML};
+const fmt=n=>Math.round(+n||0).toLocaleString('en-US');
+const initials=n=>{const p=String(n).trim().split(/\s+/);return(p[0]?.[0]||'')+(p[1]?.[0]||'')};
+function toggleSidebar(){$('sidebar').classList.toggle('open');$('sidebarOverlay').classList.toggle('show')}
+async function logout(e){e.preventDefault();await AuthModule.logout();location.href='./index.html'}
+function showToast(m,t='success'){const x=$('toast');$('toastMsg').textContent=m;x.className='toast '+t;x.querySelector('i').className=t==='error'?'fas fa-times-circle':'fas fa-check-circle';x.classList.add('show');clearTimeout(window._t);window._t=setTimeout(()=>x.classList.remove('show'),3200)}
+function closeModals(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show'))}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals()});
+
+/* ===== البيانات (تُحفظ في data/apache-data.json ويقرأها الداشبورد) ===== */
+const CO={'أباتشي':'#FFC72C','طلبات':'#ff6b00','أمازون':'#3b82f6','رابيت':'#a855f7'};
+/* رئيس الشركة: بيانات للعرض فقط — بدون مرتب / عقد / تاريخ تعيين، ولا يظهر في المرتبات */
+const isChief=e=>/^رئيس الشركة/.test(String((e&&e.title)||'').trim());
+const CHIEF_KEYS=['salary','basic','allow','insured','payType','payMethod','bank','account','hireDate','probationEnd','contractStart','contractEnd','contractNo','schedule','raises'];
+const sal=e=>isChief(e)?0:(+e.salary||0);
+const EXD='الإدارة التنفيذية';
+const DEPTS=[EXD,'إدارة التشغيل','الإدارة المالية','إدارة التسويق','إدارة الموارد البشرية','إدارة التنفيذ والمتابعة'];
+const EX=['رئيس الشركة','الرئيس التنفيذي للشركة','رئيس مجلس الإدارة التنفيذية والإستراتيجية','عضو الإدارة التنفيذية — شؤون طلبات','عضو الإدارة التنفيذية — شؤون أمازون','عضو الإدارة التنفيذية — شؤون رابيت','عضو الإدارة التنفيذية — الأفراد والثقافة','مستشار قانوني'];
+const OPS={'طلبات':['مدير مكتب','مدير تشغيل','Recruiter','Follow Up','مشرف أفراد','مسؤول متابعة تيم الاستقطاب','مسؤول متابعة تيم الفلو أب','مسؤول تشغيل'],'أمازون':['Recruiter','Follow Up مناديب','مشرف أفراد','مسؤول التسويق','مسؤول المتابعة'],'رابيت':['Recruiter','Follow Up مناديب','مشرف أفراد','مسؤول مشرفين']};
+const DT={'الإدارة المالية':['مسؤول حسابات','مساعد حسابات'],'إدارة التسويق':['مسؤول التسويق'],'إدارة الموارد البشرية':['مسؤول توظيف وتعيين','مسؤول شؤون عاملين','مسؤول علاقات خارجية'],'إدارة التنفيذ والمتابعة':['مسؤول تنفيذ ومتابعة','مساعد تنفيذ ومتابعة']};
+const TITLES=[...new Set([...EX,...Object.values(OPS).flat(),...Object.values(DT).flat()])];
+const deptsFor=v=>!v.company?[]:v.company==='أباتشي'?DEPTS.filter(d=>d!=='إدارة التشغيل'):['إدارة التشغيل'];
+const titlesFor=v=>v.department===EXD?EX:v.department==='إدارة التشغيل'?(OPS[v.company]||[]):(DT[v.department]||[]);
+const PAYT=['ثابت','ثابت + بونص','ثابت + فاتورة 8٪','ثابت أو عمولة','ثابت من أمازون + ثابت من الشركة'];
+const suggestPay=v=>{const t=v.title||'';if(!t)return'';if(/مسؤول مشرفين/.test(t))return'ثابت أو عمولة';if(/مشرف/.test(t))return v.company==='أمازون'?PAYT[4]:PAYT[2];if(/recruiter|follow|فلو/i.test(t))return PAYT[1];return PAYT[0]};
+/* الرقم الوظيفي: كود الشركة - كود المسمى - تسلسل  مثال: TLB-REC-0001 */
+const CC={'أباتشي':'APC','طلبات':'TLB','أمازون':'AMZ','رابيت':'RBT'};
+const TC=[[/^رئيس الشركة/,'PRS'],[/founder|الرئيس التنفيذي/i,'FND'],[/رئيس مجلس/,'CHR'],[/عضو الإدارة/,'EXM'],[/مستشار قانوني/,'LGL'],[/مدير مكتب/,'OFM'],[/مدير تشغيل/,'OPM'],[/recruiter|ريكروتر/i,'REC'],[/مسؤول متابعة|مسؤول المتابعة/,'FTL'],[/follow|فلو/i,'FUP'],[/مسؤول مشرفين/,'SPL'],[/مشرف/,'SUP'],[/مسؤول تشغيل/,'OPS'],[/تسويق/,'MKT'],[/مساعد حسابات/,'ACA'],[/حسابات/,'ACC'],[/مساعد تنفيذ/,'EXA'],[/تنفيذ/,'EXE'],[/توظيف/,'HRR'],[/شؤون عاملين/,'HRE'],[/علاقات/,'PRL']];
+const tcode=t=>(TC.find(([r])=>r.test(t||''))||[0,'STF'])[1];
+const idPrefix=e=>`${CC[e.company]||'APC'}-${tcode(e.title)}-`;
+const gid=(arr,e)=>{const p=idPrefix(e),n=arr.reduce((m,x)=>String(x.id).startsWith(p)?Math.max(m,parseInt(String(x.id).slice(p.length))||0):m,0)+1;return p+String(n).padStart(4,'0')};
+const STATUS=['تحت التعيين','نشط','إجازة طويلة','موقوف','منتهية خدمته'];
+const SC={'نشط':'#10b981','تحت التعيين':'#3b82f6','إجازة طويلة':'#f59e0b','موقوف':'#f97316','منتهية خدمته':'#FF1A1A'};
+const ENDED='منتهية خدمته';
+const DOCS=['أصل شهادة الميلاد (كمبيوتر)','أصل شهادة التجنيد (للذكور)','إفادة قيد للطلاب الجامعيين','أصل شهادة المؤهل أو إفادة تخرج','كعب عمل','فيش جنائي حديث باسم الشركة','نموذج 111 كشف طبي (التأمين الطبي)','صورة بطاقة الرقم القومي (سارية)','بيان الحالة التأمينية','إخلاء طرف لآخر عمل','صورة شهادة الخبرة (لبعض الوظائف)','إيصال كهرباء/غاز أو عقد إيجار حديث','شهادة صحية معتمدة (عمال البوفيه فقط)'];
+const GOVS=['القاهرة','الجيزة','الإسكندرية','القليوبية','بورسعيد','السويس','دمياط','الدقهلية','الشرقية','كفر الشيخ','الغربية','المنوفية','البحيرة','الإسماعيلية','بني سويف','الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء','خارج الجمهورية'];
+const GOVC={'01':'القاهرة','02':'الإسكندرية','03':'بورسعيد','04':'السويس','11':'دمياط','12':'الدقهلية','13':'الشرقية','14':'القليوبية','15':'كفر الشيخ','16':'الغربية','17':'المنوفية','18':'البحيرة','19':'الإسماعيلية','21':'الجيزة','22':'بني سويف','23':'الفيوم','24':'المنيا','25':'أسيوط','26':'سوهاج','27':'قنا','28':'أسوان','29':'الأقصر','31':'البحر الأحمر','32':'الوادي الجديد','33':'مطروح','34':'شمال سيناء','35':'جنوب سيناء','88':'خارج الجمهورية'};
+const f=(k,l,t,x)=>({k,l,t:t||'text',...x});
+const NID=v=>/^\d{14}$/.test(v.nationalId||''),HAS=k=>v=>!!v[k],SAL=v=>+v.salary>0;
+const G=[
+{k:'personal',t:'البيانات الشخصية',f:[f('nameAr','الاسم بالعربي',0,{req:1}),f('nationalId','الرقم القومي',0,{req:1,ltr:1,max:14}),f('nameEn','الاسم بالإنجليزي',0,{ltr:1,w:NID}),f('birthDate','تاريخ الميلاد','date',{w:NID}),f('birthGov','محافظة الميلاد','select',{o:GOVS,w:NID}),f('gender','النوع','select',{o:['ذكر','أنثى'],w:NID}),f('nationality','الجنسية',0,{w:NID}),f('marital','الحالة الاجتماعية','select',{o:['أعزب','متزوج','مطلق','أرمل'],w:NID}),f('children','عدد الأبناء','number',{w:v=>['متزوج','مطلق','أرمل'].includes(v.marital)}),f('phone','الهاتف','tel',{ltr:1,w:NID}),f('phone2','هاتف بديل','tel',{ltr:1,w:HAS('phone')}),f('email','البريد الإلكتروني','email',{ltr:1,w:HAS('phone')}),f('address','العنوان الحالي',0,{w:HAS('phone')}),f('emName','اسم جهة الطوارئ',0,{w:HAS('phone')}),f('emRel','صلة القرابة',0,{w:HAS('emName')}),f('emPhone','هاتف الطوارئ','tel',{ltr:1,w:HAS('emName')})]},
+{k:'job',t:'البيانات الوظيفية',f:[f('company','الشركة','select',{o:Object.keys(CO)}),f('department','الإدارة','select',{o:v=>deptsFor(v),w:HAS('company')}),f('title','المسمى الوظيفي',0,{dl:'dlT',w:HAS('department')}),f('manager','المدير المباشر',0,{w:HAS('title')}),f('location','مقر العمل',0,{w:HAS('title')}),f('empType','نوع التوظيف','select',{o:['دائم','مؤقت','عقد محدد المدة','تدريب'],w:HAS('title')}),f('status','حالة الخدمة','select',{o:STATUS,w:HAS('empType')}),f('suspendDate','تاريخ الإيقاف عن العمل (من هذا اليوم لا يُحسب مرتب)','date',{w:v=>v.status==='موقوف'}),f('activeFrom','تاريخ العودة للعمل (المرتب يتحسب من هذا اليوم)','date',{w:v=>!!v.activeFrom&&!['موقوف',ENDED].includes(v.status)}),f('hireDate','تاريخ التعيين','date',{nc:1,w:HAS('empType')}),f('probationEnd','نهاية فترة الاختبار','date',{nc:1,w:HAS('hireDate')}),f('contractStart','بداية العقد','date',{nc:1,w:v=>v.empType&&v.empType!=='دائم'}),f('contractEnd','نهاية العقد','date',{nc:1,w:v=>v.empType&&v.empType!=='دائم'}),f('schedule','نظام ومواعيد العمل','select',{nc:1,o:()=>shiftNames(),w:HAS('hireDate')})]},
+{k:'pay',t:'المرتبات',nc:1,f:[f('salary','إجمالي الراتب (اللي هياخده الموظف)','number'),f('insured','التأمين على الراتب','select',{o:['مؤمن عليه','غير مؤمن عليه'],w:SAL}),f('basic','الأساسي','number',{ro:1,w:SAL}),f('allow','البدلات','number',{ro:1,w:SAL}),f('payType','نظام الأجر','select',{o:PAYT,w:SAL}),f('payMethod','طريقة الصرف','select',{o:['نقدي','تحويل بنكي','محفظة إلكترونية'],w:SAL}),f('bank','اسم البنك',0,{w:v=>v.payMethod==='تحويل بنكي'}),f('account','رقم الحساب / IBAN / المحفظة',0,{ltr:1,w:v=>v.payMethod==='تحويل بنكي'||v.payMethod==='محفظة إلكترونية'})]},
+{k:'ins',t:'التأمينات والعقد',f:[f('insStatus','حالة التأمين','select',{o:['مكتمل','ناقص','قيد المراجعة','منتهي']}),f('insNo','الرقم التأميني',0,{ltr:1,w:v=>['مكتمل','قيد المراجعة','منتهي'].includes(v.insStatus)}),f('insDate','تاريخ بدء التأمين','date',{w:HAS('insNo')}),f('contractNo','رقم عقد العمل',0,{nc:1,ltr:1,w:HAS('insStatus')})]},
+{k:'qual',t:'المؤهلات',f:[f('education','المؤهل الدراسي'),f('university','الجامعة / المؤسسة',0,{w:HAS('education')}),f('gradYear','سنة التخرج','number',{w:HAS('university')}),f('skills','المهارات واللغات','multi',{full:1,w:HAS('education')}),f('prevExp','الخبرات السابقة','multi',{full:1,w:HAS('education')})]},
+{k:'docs',t:'مصوغات التعيين'},
+{k:'end',t:'إنهاء الخدمة',f:[f('endDate','تاريخ انتهاء الخدمة','date'),f('endReason','سبب انتهاء الخدمة',0,{w:HAS('endDate')}),f('handover','تسليم العهدة','select',{o:['تم','لم يتم','لا يوجد'],w:HAS('endDate')}),f('exitNotes','ملاحظات / مقابلة الخروج',0,{full:1,w:HAS('endDate')})]}];
+const FLDS=G.flatMap(g=>g.f||[]);
+/* ===== مساعدات: الشيفتات من المرتبات / ترجمة الاسم / قوائم الاختيار ===== */
+const f2=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+const OPEN_LBL='مواعيد مفتوحة (مستثنى من الحضور والانصراف)';
+const shiftNames=()=>(((window.PayCore&&PayCore.cfg)||{}).shifts||[]).map(s=>s.n);
+const LISTS={
+ skills:['العربية (لغة)','الإنجليزية (لغة)','الفرنسية (لغة)','الألمانية (لغة)','الإيطالية (لغة)','الإسبانية (لغة)','Word','Excel','PowerPoint','Outlook','Google Workspace','إدخال بيانات','خدمة العملاء','التواصل الفعّال','العمل الجماعي','إدارة الوقت','التفاوض','المبيعات','الإقناع','حل المشكلات','القيادة','إدارة فريق','الاستقطاب والتوظيف','المقابلات الشخصية','شؤون العاملين','التأمينات الاجتماعية','الرواتب','المحاسبة','السكرتارية','التسويق الرقمي','السوشيال ميديا','تصميم جرافيك','كتابة محتوى','رخصة قيادة سيارة','رخصة قيادة موتوسيكل'],
+ prevExp:['استقطاب وتوظيف','مبيعات','خدمة عملاء','محاسبة','شؤون عاملين','تسويق','سكرتارية','إدخال بيانات','متابعة وتحصيل','إشراف ميداني','إدارة فريق','مندوب توصيل','تشغيل','عمل حر','تدريب داخلي','بدون خبرة سابقة']};
+let CUSTOM={skills:[],prevExp:[]},SID=null;
+const msParse=s=>String(s||'').split(/[،,؛;\n|]+/).map(x=>x.trim()).filter(Boolean);
+const msOpts=k=>[...new Set([...LISTS[k],...(CUSTOM[k]||[])])];
+
+/* ترجمة الاسم العربي للإنجليزي (قاموس الأسماء الشائعة + حروف احتياطي). المستخدم يقدر يعدّل بعدها */
+const TRN=s=>String(s==null?'':s).replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const trDict=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[TRN(k),v]));
+const TRD=trDict({'محمد':'Mohamed','محمود':'Mahmoud','أحمد':'Ahmed','مصطفى':'Mostafa','علي':'Ali','عمر':'Omar','عمرو':'Amr','حسن':'Hassan','حسين':'Hussein','إبراهيم':'Ibrahim','إسماعيل':'Ismail','يوسف':'Youssef','خالد':'Khaled','سعد':'Saad','سعيد':'Saeed','شكري':'Shokry','صلاح':'Salah','طارق':'Tarek','هشام':'Hisham','ياسر':'Yasser','كريم':'Karim','عادل':'Adel','عاطف':'Atef','سامح':'Sameh','سامي':'Sami','سمير':'Samir','رامي':'Ramy','رضا':'Reda','أيمن':'Ayman','إيهاب':'Ihab','وائل':'Wael','هاني':'Hany','مجدي':'Magdy','مدحت':'Medhat','نبيل':'Nabil','نادر':'Nader','ماجد':'Maged','مينا':'Mina','مارك':'Mark','بيشوي':'Bishoy','كيرلس':'Kirollos','جورج':'George','مايكل':'Michael','فادي':'Fady','باسم':'Basem','بلال':'Belal','عصام':'Essam','عماد':'Emad','عزت':'Ezzat','عبده':'Abdo','فتحي':'Fathy','فريد':'Farid','فؤاد':'Fouad','حمدي':'Hamdy','حماده':'Hamada','حازم':'Hazem','حاتم':'Hatem','زياد':'Ziad','زكريا':'Zakaria','جمال':'Gamal','جلال':'Galal','جابر':'Gaber','سيد':'Sayed','السيد':'El-Sayed','شريف':'Sherif','شادي':'Shady','صبري':'Sabry','صابر':'Saber','ضياء':'Diaa','طه':'Taha','عثمان':'Osman','غريب':'Gharib','قاسم':'Kassem','لطفي':'Lotfy','منصور':'Mansour','موسى':'Moussa','نصر':'Nasr','نصار':'Nassar','نور':'Nour','هيثم':'Haitham','وليد':'Walid','يحيى':'Yahya','يسري':'Yousry','يونس':'Younes','رمضان':'Ramadan','رجب':'Ragab','صفوت':'Safwat','سيف':'Seif','سليمان':'Soliman','سلامة':'Salama','محسن':'Mohsen','كمال':'Kamal','خليفة':'Khalifa','خليل':'Khalil','دياب':'Diab','داود':'Dawoud','ربيع':'Rabie','رشاد':'Rashad','رأفت':'Raafat','شعبان':'Shaaban','شوقي':'Shawky','عوض':'Awad','عطية':'Atia','فرج':'Farag','مرسي':'Morsy','مرجاوي':'Mrjawi','أبو':'Abou','ابن':'Ibn','الله':'Allah','عبدالله':'Abdallah',
+ 'فاطمة':'Fatma','مريم':'Mariam','ملك':'Malak','منى':'Mona','نهى':'Noha','هبة':'Heba','هدى':'Hoda','ندى':'Nada','نورا':'Nora','نورهان':'Nourhan','سارة':'Sara','سلمى':'Salma','سعاد':'Soad','سهير':'Sohair','شيماء':'Shaimaa','شيرين':'Sherine','ريهام':'Reham','رنا':'Rana','رحمة':'Rahma','دينا':'Dina','دعاء':'Doaa','أسماء':'Asmaa','آية':'Aya','أميرة':'Amira','إيمان':'Eman','إسراء':'Esraa','أمل':'Amal','إنجي':'Engy','بسمة':'Basma','جميلة':'Gamila','جهاد':'Gehad','حنان':'Hanan','خديجة':'Khadiga','خلود':'Kholoud','رضوى':'Radwa','زينب':'Zeinab','سمر':'Samar','سناء':'Sanaa','عائشة':'Aisha','عايدة':'Aida','علا':'Ola','غادة':'Ghada','لمياء':'Lamia','ليلى':'Layla','مروة':'Marwa','مي':'Mai','ميار':'Mayar','نجلاء':'Naglaa','نسمة':'Nesma','هاجر':'Hagar','هند':'Hend','هالة':'Hala','وفاء':'Wafaa','ياسمين':'Yasmin','يارا':'Yara','جنى':'Jana','لينا':'Lina','لبنى':'Lobna','ولاء':'Walaa','نرمين':'Nermeen','نيفين':'Nevine','منال':'Manal','مها':'Maha','ماجدة':'Magda','فرح':'Farah','عبير':'Abeer','سميرة':'Samira','صفاء':'Safaa'});
+const TRA=trDict({'رحمن':'Rahman','رحمان':'Rahman','رحيم':'Rahim','عزيز':'Aziz','حميد':'Hamid','فتاح':'Fattah','كريم':'Karim','مجيد':'Maguid','سلام':'Salam','حكيم':'Hakim','ناصر':'Nasser','قادر':'Kader','باسط':'Basset','غني':'Ghany','منعم':'Moneim','عال':'Aal','لطيف':'Latif','ستار':'Sattar','جواد':'Gawad','وهاب':'Wahab','رازق':'Razek','رءوف':'Raouf','رؤوف':'Raouf','محسن':'Mohsen','هادي':'Hady','سميع':'Samie'});
+const TRL={ا:'a',ب:'b',ت:'t',ث:'th',ج:'g',ح:'h',خ:'kh',د:'d',ذ:'z',ر:'r',ز:'z',س:'s',ش:'sh',ص:'s',ض:'d',ط:'t',ظ:'z',ع:'a',غ:'gh',ف:'f',ق:'k',ك:'k',ل:'l',م:'m',ن:'n',ه:'h',ء:'a',ئ:'a',ؤ:'o',پ:'b',گ:'g',چ:'ch'};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function trWord(w){
+ if(/^[^اويهء]{3}$/.test(w))return w.split('').map(c=>TRL[c]||c).join('a');
+ const U=[],vow=u=>/^[aeiou]/.test(u),push=t=>{if(!vow(t)&&U.length&&!vow(U[U.length-1])&&(U.length===1||!vow(U[U.length-2])))U.push('a');U.push(t)};
+ for(let i=0;i<w.length;i++){const c=w[i],pv=U[U.length-1]||'',first=!U.length,last=i===w.length-1;
+  if(c==='ا'){U.push('a');continue}
+  if(c==='و'){if(first||vow(pv))push('w');else U.push(last?'o':'ou');continue}
+  if(c==='ي'){if(first||vow(pv))push('y');else U.push(last?'y':'i');continue}
+  if(c==='ه'&&last&&!first&&!vow(pv)){U.push('a');continue}
+  push(TRL[c]||c)}
+ return U.join('').replace(/([aeiou])\1{2,}/g,'$1$1')}
+function trTok(w){
+ if(!/[\u0600-\u06FF]/.test(w))return w;
+ if(TRD[w])return TRD[w];
+ if(w.length>4&&w.startsWith('عبد')){const r=w.slice(3).replace(/^ال/,'');return 'Abdel'+(TRA[r]||trWord(r)).toLowerCase()}
+ if(w.length>3&&w.startsWith('ال')){const r=w.slice(2);return 'El-'+(TRD[r]||cap(trWord(r)))}
+ return cap(trWord(w))}
+function translit(s){
+ const ts=TRN(s).trim().split(/\s+/).filter(Boolean),m=[];
+ for(let i=0;i<ts.length;i++){if(ts[i]==='عبد'&&ts[i+1]){m.push('عبد'+ts[i+1]);i++}else m.push(ts[i])}
+ return m.map(trTok).join(' ')}
+let ALL=[],lim=25,editId=null;
+const st=e=>(e.status===ENDED||e.endDate)?'left':e.status==='إجازة طويلة'?'leave':'active';
+const dstat=e=>{const d=e.docs||{};let na=0,ok=0;DOCS.forEach((_,i)=>{if(d[i]==='n')na++;else if(d[i]==='1')ok++});return{ok,n:DOCS.length-na}};
+const norm=s=>String(s==null?'':s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+async function load(){try{const v=await DB.get('employees',[]);ALL=Array.isArray(v)?v:[];}catch(e){showToast(e.message,'error')}if(ALL.some(e=>/FOUNDER/.test(e.title||''))){try{await mutate(a=>a.forEach(e=>{if(/FOUNDER/.test(e.title||''))e.title='الرئيس التنفيذي للشركة'}))}catch(x){}}
+ draw()}
+async function mutate(fn){const cur=await DB.get('employees',[]);const arr=Array.isArray(cur)?cur:[];const r=fn(arr);await DB.set('employees',arr);
+ /* التخزين بينقل أي موظف لسيستيم التأمين الصح تلقائي، فنقرا القايمة تاني عشان تعكس الموجود فعلًا هنا */
+ try{const f=await DB.get('employees',[]);ALL=Array.isArray(f)?f:arr}catch(x){ALL=arr}return r}
+
+/* ===== العرض والفلترة ===== */
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function buildFilters(){
+ const sel=(id,l,o)=>`<select class="fi" id="${id}" onchange="lim=25;draw()"><option value="">${l}</option>${o.map(x=>Array.isArray(x)?`<option value="${x[0]}">${x[1]}</option>`:`<option>${esc(x)}</option>`).join('')}</select>`;
+ $('flt').innerHTML=sel('fCo','كل الشركات',Object.keys(CO))+sel('fDe','كل الإدارات',DEPTS)+sel('fSt','كل الحالات',STATUS)+sel('fTy','نوع التوظيف',['دائم','مؤقت','عقد محدد المدة','تدريب'])+sel('fGe','النوع',['ذكر','أنثى'])+
+ sel('fDo','كل المصوغات',[['ok','مصوغات مكتملة'],['no','مصوغات ناقصة']])+`<input class="fi" id="fYr" placeholder="سنة التعيين (مثال 2026)" inputmode="numeric" maxlength="4" oninput="lim=25;draw()">`+sel('fMo','شهر التعيين',MONTHS.map((m,i)=>[i+1,m]))+
+ sel('fCt','حالة العقد',[['m30','ينتهي خلال 30 يوم'],['m60','ينتهي خلال 60 يوم'],['m90','ينتهي خلال 90 يوم'],['exp','عقد منتهي'],['none','بدون تاريخ نهاية']])+
+ `<select class="fi" id="fSo" onchange="draw()"><option value="new">الأحدث</option><option value="name">الاسم</option><option value="sal">الراتب الأعلى</option><option value="hire">تاريخ التعيين</option></select>`;
+ $('dlT').innerHTML=TITLES.map(t=>`<option value="${t}">`).join('');
+}
+function yearsOpt(){}
+const cdays=e=>{const d=(e.contractEnd&&!isChief(e))?new Date(e.contractEnd):null;return d&&!isNaN(d)?Math.ceil((d-new Date().setHours(0,0,0,0))/864e5):null};
+const ctOk=(e,k)=>{const d=cdays(e);if(k==='none')return d===null&&st(e)!=='left'&&!isChief(e);if(st(e)==='left'||d===null)return false;return k==='exp'?d<0:d>=0&&d<=(k==='m30'?30:k==='m60'?60:90)};
+const cNote=e=>{const d=cdays(e);if(d===null||st(e)==='left')return'';return d<0?'<small style="color:#FF1A1A">العقد منتهي</small>':d<=30?`<small style="color:#f59e0b">ينتهي العقد خلال ${d} يوم</small>`:''};
+const dforms=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[0]} ${m[3]}/${m[2]}/${m[1]} ${m[2]}/${m[1]} ${m[1]}`:''};
+const gv=id=>$(id)?$(id).value:'';
+function view(){
+ const q=norm(gv('q')).trim(),co=gv('fCo'),de=gv('fDe'),sx=gv('fSt'),ty=gv('fTy'),ge=gv('fGe'),dOk=gv('fDo'),yr=gv('fYr'),mo=gv('fMo'),ct=gv('fCt');
+ let r=ALL.filter(e=>(!q||norm([e.nameAr,e.nameEn,e.nationalId,e.id,e.phone,e.phone2,e.title,dforms(e.hireDate)].join(' ')).includes(q))&&(!co||e.company===co)&&(!de||e.department===de)&&(!sx||e.status===sx)&&(!ty||e.empType===ty)&&(!ge||e.gender===ge)&&(!dOk||(()=>{const d=dstat(e);return(d.ok>=d.n)===(dOk==='ok')})())&&(!yr||String(e.hireDate||'').startsWith(yr.trim()))&&(!mo||+String(e.hireDate||'').slice(5,7)===+mo)&&(!ct||ctOk(e,ct)));
+ const so=gv('fSo');
+ return r.sort((a,b)=>so==='name'?String(a.nameAr).localeCompare(b.nameAr,'ar'):so==='sal'?sal(b)-sal(a):so==='hire'?String(b.hireDate||'').localeCompare(a.hireDate||''):String(b.id).localeCompare(a.id));
+}
+const filtTxt=()=>[gv('fCo'),gv('fDe'),gv('fSt'),gv('fTy'),gv('fGe'),gv('fYr')&&'تعيين '+gv('fYr'),gv('fMo')&&MONTHS[+gv('fMo')-1],gv('fCt')&&$('fCt').selectedOptions[0].text,gv('q')&&'بحث: '+gv('q')].filter(Boolean).join(' · ');
+function totals(){
+ const act=ALL.filter(e=>st(e)==='active'),lv=ALL.filter(e=>st(e)==='leave'),lf=ALL.filter(e=>st(e)==='left'),inc=ALL.filter(e=>{const d=dstat(e);return d.ok<d.n});
+ const pay=ALL.filter(e=>st(e)!=='left');
+ const K=[['users','#FFC72C','إجمالي الموظفين',ALL.length,'إجمالي الموظفين',ALL],['user-check','#10b981','على رأس العمل',act.length,'الموظفون على رأس العمل',act],['umbrella-beach','#f59e0b','في إجازة',lv.length,'الموظفون في إجازة',lv],['user-xmark','#FF1A1A','منتهية خدمتهم',lf.length,'الموظفون منتهية خدمتهم',lf],['money-bill-wave','#3b82f6','إجمالي الرواتب',fmt(pay.reduce((t,e)=>t+sal(e),0)),'تقرير الرواتب',pay],['folder-open','#a855f7','مصوغات ناقصة',inc.length,'الموظفون ذوو المصوغات الناقصة',inc]];
+ window._K=K;
+ $('kg').innerHTML=K.map((k,i)=>`<div class="kc" style="--a:${k[1]}" onclick="report(_K[${i}][4],_K[${i}][5])"><i class="fas fa-print pr"></i><div class="k"><i class="fas fa-${k[0]}"></i></div><b>${k[3]}</b><span>${k[2]}</span></div>`).join('');
+ const C=Object.entries(CO).map(([n,c])=>{const g=ALL.filter(e=>e.company===n);return[n,c,g]});
+ window._C=C;
+ $('kc').innerHTML=C.map(([n,c,g],i)=>`<div class="kc" style="--a:${c}" onclick="report('تقرير شركة '+_C[${i}][0],_C[${i}][2],_C[${i}][0])"><i class="fas fa-print pr"></i><div class="k"><i class="fas fa-building"></i></div><b>${g.length} موظف</b><span>${n} — ${fmt(g.filter(e=>st(e)!=='left').reduce((t,e)=>t+sal(e),0))} ج.م</span></div>`).join('');
+}
+function draw(){
+ totals();
+ const r=view(),p=r.slice(0,lim);
+ const head='<div class="row hd"><div>الموظف</div><div>الشركة</div><div>الوظيفة</div><div>الحالة</div><div>الهاتف</div><div>الراتب</div><div>المصوغات</div><div></div></div>';
+ $('list').innerHTML=r.length?head+p.map(e=>{const d=dstat(e),pc=d.n?d.ok/d.n*100:0,c=CO[e.company]||'#666',sc=SC[e.status]||'#10b981';
+  return`<div class="row" data-id="${esc(e.id)}"><div class="c emp"><div class="av">${esc(initials(e.nameAr))}</div><div style="min-width:0"><b>${esc(e.nameAr)}</b><small><span class="idc" style="--a:${CO[e.company]||'#FFC72C'}">${esc(e.id)}</span> ${esc(e.nationalId)}</small></div></div>
+  <div class="c" data-l="الشركة">${e.company?`<span class="chip s" style="--a:${c}">${esc(e.company)}</span>`:'—'}</div>
+  <div class="c" data-l="الوظيفة"><b>${esc(e.title||'—')}</b><small>${esc(e.department||'')}${e.hireDate&&!isChief(e)?' · تعيين '+esc(fd(e.hireDate)):''}</small></div>
+  <div class="c" data-l="الحالة"><span class="chip s" style="--a:${sc}">${esc(e.status||'نشط')}</span>${cNote(e)}</div>
+  <div class="c" data-l="الهاتف" style="direction:ltr;text-align:right">${esc(e.phone||'—')}</div>
+  <div class="c" data-l="الراتب"><b>${sal(e)?fmt(sal(e))+' ج':'—'}</b></div>
+  <div class="c" data-l="المصوغات"><div class="pg" style="--a:${pc>=100?'#10b981':'#f59e0b'}"><i style="width:${pc}%"></i></div><small>${d.ok}/${d.n}</small></div>
+  <div class="c act"><div class="ib" data-a="edit" title="تعديل"><i class="fas fa-pen"></i></div><div class="ib" data-a="wa" style="--c:#25D366" title="إرسال واتساب للموظف"><i class="fa-brands fa-whatsapp"></i></div>${isChief(e)?'':'<div class="ib" data-a="contract" style="--c:#3b82f6" title="عقد العمل"><i class="fas fa-file-signature"></i></div>'}<div class="ib" data-a="print" title="طباعة الملف"><i class="fas fa-print"></i></div><div class="ib" data-a="del" style="--c:#FF1A1A" title="حذف"><i class="fas fa-trash"></i></div></div></div>`}).join(''):`<div class="empty"><i class="fas fa-users-slash"></i>${ALL.length?'لا نتائج مطابقة للبحث':'لا يوجد موظفون بعد — ابدأ بإضافة موظف أو استيراد ملف'}</div>`;
+ $('more').style.display=r.length>lim?'inline-flex':'none';
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('.ib[data-a]');if(!b)return;const id=b.closest('.row').dataset.id,e=ALL.find(x=>x.id===id);if(!e)return;const a=b.dataset.a;
+ if(a==='edit')openForm(e);else if(a==='wa')shareWA(e);else if(a==='print')sheet(e);else if(a==='contract')openContract(e);else askDel(e)});
+
+/* ===== النموذج: خطوات + خلايا مترابطة (كل خلية تظهر بعد اللي قبلها) ===== */
+let STEP=0;
+const val=k=>{const el=$('f_'+k);return el?el.value.trim():''};
+const cur=()=>{const v={};FLDS.forEach(x=>v[x.k]=val(x.k));return v};
+function fld(x,e){const id='f_'+x.k,cv=e[x.k]==null?'':e[x.k];let i;
+ if(x.t==='multi')i=`<input type="hidden" id="${id}" value="${esc(cv).replace(/"/g,'&quot;')}"><div class="ms" data-k="${x.k}"><div class="chs"></div><div class="msa"><input class="fi ms-add" placeholder="${x.k==='skills'?'مهارة أو لغة جديدة...':'خبرة جديدة...'}"><button type="button" class="btn btn-ghost sm ms-btn"><i class="fas fa-plus"></i> إضافة</button></div></div>`;
+ else if(x.t==='select'){let o=typeof x.o==='function'?x.o(e):x.o;if(cv&&!o.includes(cv))o=[cv,...o];i=`<select class="fi" id="${id}"><option value="">—</option>${o.map(t=>`<option ${t===cv?'selected':''}>${esc(t)}</option>`).join('')}</select>`}
+ else i=`<input class="fi ${x.ltr?'ltr':''}" id="${id}" type="${x.t}" value="${esc(cv)}" ${x.max?`maxlength="${x.max}"`:''} ${x.dl?`list="${x.dl}"`:''} ${x.t==='number'?'min="0" step="any"':''} ${x.k==='nationalId'?'inputmode="numeric"':''} ${x.ro?'readonly tabindex="-1"':''}>`;
+ return`<div class="field ${x.full?'full':''}" id="w_${x.k}"><label>${x.l}${x.req?' *':''}</label>${i}${x.k==='payType'?'<div class="hint" id="payHint"></div>':''}</div>`}
+function openForm(e){
+ editId=e?e.id:null;e=e?{...e}:{status:'نشط',nationality:'مصري',insured:'مؤمن عليه'};if(!e.insured)e.insured='مؤمن عليه';
+ {const C=PayCore.cfg||{},pf=(C.prof||{})[editId],sh=pf&&(C.shifts||[]).find(s=>s.id===pf.shift);if(sh&&e.schedule!==OPEN_LBL)e.schedule=sh.n}window._docs={...(e.docs||{})};STEP=0;
+ $('fmT').textContent=editId?'تعديل: '+e.nameAr:'إضافة موظف جديد';
+ $('mps').innerHTML=G.map(g=>`<div class="mp" id="mp_${g.k}">`+(g.k==='docs'?DOCS.map((d,j)=>`<div class="dc" data-j="${j}"><i class="fas fa-check"></i>${d}<em></em></div>`).join('')+'<div class="hint full">اضغط على المستند: مرة = تم الاستلام، مرتين = لا ينطبق</div>'
+  :g.f.map(x=>fld(x,e)).join('')+(g.k==='job'?'<div class="hint full" id="chiefNote" style="display:none;color:#FFC72C"><i class="fas fa-circle-info"></i> رئيس الشركة: بيانات للعرض فقط — بدون مرتب أو عقد أو تاريخ تعيين، ولا يظهر في كشوف المرتبات.</div>':'')+(g.k==='pay'?'<div class="net"><span>إجمالي الراتب (اللي هياخده الموظف)</span><b id="netOut">—</b></div><div class="hint full" id="brk" style="line-height:1.9"></div><div class="hint full"><i class="fas fa-circle-info"></i> الخصومات والإضافات والبونص والعمولات تُسجَّل وتُحسب من صفحة إدارة المرتبات.</div>':''))+'</div>').join('');
+ $('fm').classList.add('show');['skills','prevExp'].forEach(paintMs);{const ne=$('f_nameEn');ne.dataset.manual=(e.nameEn&&e.nameEn!==translit(e.nameAr))?'1':''}refresh()}
+function paintDocs(){document.querySelectorAll('.dc').forEach(d=>{const v=_docs[d.dataset.j]||'';d.dataset.v=v;d.querySelector('em').textContent={'1':'تم الاستلام','n':'لا ينطبق'}[v]||'ناقص'})}
+function payHint(v){const t=v.payType||'';let h='';
+ if(v.company==='طلبات'&&/recruiter/i.test(v.title||''))h='بونص 200 ج عن كل تعيين جديد عن طريق مندوب من على الأرض. ';
+ else if(/فاتورة/.test(t))h='نسبة 8٪ من قيمة الفاتورة المحققة. ';else if(/عمولة/.test(t))h='عمولة تُحدد إدارياً. ';else if(/بونص/.test(t))h='بونص حسب الأداء. ';
+ return h?h+'التفاصيل تُسجَّل في إدارة المرتبات.':''}
+const nv=k=>+val(k)||0;
+function refresh(){
+ const v=cur();
+ if(v.gender==='أنثى'&&!_docs[1])_docs[1]='n';
+ FLDS.forEach(x=>{const w=$('w_'+x.k);if(w)w.style.display=((!x.w||x.w(v))&&!(x.nc&&isChief(v)))?'':'none'});
+ const d=$('f_department'),dl=deptsFor(v),sig=dl.join('|');
+ if(d.dataset.sig!==sig){d.dataset.sig=sig;const c=d.value;d.innerHTML='<option value="">—</option>'+dl.map(o=>`<option ${o===c?'selected':''}>${esc(o)}</option>`).join('')+(c&&!dl.includes(c)?`<option selected>${esc(c)}</option>`:'')}
+ $('dlT').innerHTML=titlesFor(v).map(t=>`<option value="${esc(t)}">`).join('');
+ $('payHint').textContent=payHint(v);
+ const PS=PayCore.split(nv('salary'),v.insured!=='غير مؤمن عليه');
+ if($('f_basic')){$('f_basic').value=PS.gross>0?PS.basic:'';$('f_allow').value=PS.gross>0?PS.allow:''}
+ if($('netOut')){$('netOut').textContent=PS.gross>0?f2(PS.gross)+' ج.م':'—';
+  $('brk').innerHTML=PS.gross>0?`<b>الأساسي:</b> ${f2(PS.basic)} ج.م — <b>البدلات (${f2(PS.allow)}):</b> ${PS.parts.map(p=>esc(p.n)+' '+f2(p.v)).join(' · ')}<br>`+(PS.insured?`<b>التأمين:</b> حصة الموظف ${f2(PS.emp)} · حصة الشركة ${f2(PS.co)} (محسوبة على الأساسي)`:'غير مؤمن عليه — بدون تأمينات'):'اكتب إجمالي الراتب وهيتقسم تلقائي لأساسي + بدلات زي صفحة إدارة المرتبات'}
+ const idc=editId||(v.company?gid(ALL,v):'اختر الشركة والمسمى');$('fmId').textContent=idc;$('fmId').style.setProperty('--a',CO[v.company]||'#FFC72C');
+ paintDocs();
+ const S=G.filter(g=>(g.k!=='end'||v.status===ENDED||v.endDate)&&!(g.nc&&isChief(v)));{const cn=$('chiefNote');if(cn)cn.style.display=isChief(v)?'':'none'}if(STEP>=S.length)STEP=S.length-1;
+ $('mt').innerHTML=S.map((g,i)=>`<div class="tab ${i===STEP?'on':''}" data-i="${i}">${i+1}. ${g.t}</div>`).join('');
+ document.querySelectorAll('.mp').forEach(p=>p.classList.toggle('on',p.id==='mp_'+S[STEP].k));
+ $('bPrev').style.display=STEP?'':'none';$('bNext').style.display=STEP<S.length-1?'':'none'}
+function go(i){if(STEP===0&&i>0&&!(val('nameAr')&&/^\d{14}$/.test(val('nationalId'))))return showToast('أدخل الاسم والرقم القومي (14 رقماً) أولاً','error');STEP=i;refresh();$('fm').querySelector('.modal-box').scrollTop=0}
+$('mt').addEventListener('click',ev=>{const t=ev.target.closest('.tab');if(t)go(+t.dataset.i)});
+$('bNext').onclick=()=>go(STEP+1);$('bPrev').onclick=()=>go(STEP-1);
+$('mps').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.tagName==='INPUT')ev.preventDefault()});
+$('mps').addEventListener('click',ev=>{const d=ev.target.closest('.dc');if(!d)return;const j=d.dataset.j,v=_docs[j];if(!v)_docs[j]='1';else if(v==='1')_docs[j]='n';else delete _docs[j];paintDocs()});
+function onFld(ev){const id=ev.target.id;
+ if(ev.type==='input'&&id==='f_nameAr'){const ne=$('f_nameEn');if(ne&&!ne.dataset.manual)ne.value=translit(ev.target.value)}
+ if(ev.type==='input'&&id==='f_nameEn')ev.target.dataset.manual=ev.target.value.trim()?'1':'';
+ if(id==='f_nationalId')nidFill(ev.target.value);
+ if(ev.type==='change'&&id==='f_company'){const v=cur();if(!deptsFor(v).includes(v.department)){$('f_department').value='';$('f_title').value='';$('f_department').dataset.sig=''}}
+ if(ev.type==='change'&&id==='f_department'&&!titlesFor(cur()).includes(val('title')))$('f_title').value='';
+ if(id==='f_title'&&!val('payType')){const p=suggestPay(cur());if(p)$('f_payType').value=p}
+ refresh()}
+$('mps').addEventListener('input',onFld);$('mps').addEventListener('change',onFld);
+function nidFill(v){if(!/^\d{14}$/.test(v))return;const y=(v[0]==='3'?2000:1900)+ +v.slice(1,3),b=`${y}-${v.slice(3,5)}-${v.slice(5,7)}`;
+ if(!$('f_birthDate').value)$('f_birthDate').value=b;if(!$('f_birthGov').value)$('f_birthGov').value=GOVC[v.slice(7,9)]||'';if(!$('f_gender').value)$('f_gender').value=(+v[12])%2?'ذكر':'أنثى'}
+async function saveEmp(ev){ev.preventDefault();SID=editId;
+ document.querySelectorAll('#mps .ms').forEach(b=>{if(b.querySelector('.ms-add').value.trim())msAdd(b)});
+ const v=cur();
+ if(!v.nameAr)return showToast('الاسم بالعربي مطلوب','error');
+ if(!/^\d{14}$/.test(v.nationalId))return showToast('الرقم القومي يجب أن يكون 14 رقماً','error');
+ if(v.nameEn)v.nameEn=nice(v.nameEn);if(v.email)v.email=v.email.toLowerCase();
+ {const prev=editId&&ALL.find(x=>x.id===editId),OUT=['موقوف',ENDED];
+  if(prev&&prev.status===ENDED&&v.status!==ENDED)v.endDate='';   /* رجوع من انتهاء الخدمة */
+  if(v.endDate)v.status=ENDED;else if(v.status===ENDED)v.endDate=todayISO();
+  if(v.status==='موقوف'){if(!v.suspendDate)v.suspendDate=todayISO()}else v.suspendDate='';
+  /* سجل الفترات: بيتحسب مرتبه لحد تاريخ الانتهاء (أو اليوم اللي قبل الإيقاف)، ولو رجع نشط بيتحسب من يوم الرجوع */
+  const gaps=PayCore.gaps(prev||{}).map(g=>({...g})),open=gaps.find(g=>!g.to);
+  if(OUT.includes(v.status)){
+   const from=v.status===ENDED?PayCore.nextDay(v.endDate):v.suspendDate;
+   if(open)open.from=from;else gaps.push({from,to:''});v.activeFrom=''}
+  else if(open){open.to=v.activeFrom||todayISO();v.activeFrom=open.to}
+  else if(v.activeFrom&&gaps.length)gaps[gaps.length-1].to=v.activeFrom;
+  v.gaps=gaps.filter(g=>g.from!=='0000-01-01'||!g.to)}
+ ['salary','basic','allow','children','gradYear'].forEach(k=>{if(v[k]!==''&&v[k]!==undefined)v[k]=+v[k]});
+ try{await mutate(arr=>{
+  if(arr.some(x=>x.nationalId===v.nationalId&&x.id!==editId))throw new Error('الرقم القومي مسجل لموظف آخر');
+  let e=editId&&arr.find(x=>x.id===editId);
+  if(!e){e={id:gid(arr,v),createdAt:new Date().toISOString()};arr.push(e)}
+  Object.assign(e,v,{docs:{..._docs}});SID=e.id;fin(e);e.updatedAt=new Date().toISOString();e.updatedBy=ME.username});
+  const here=ALL.some(x=>x.nationalId===v.nationalId);
+  if(here&&!isChief(v))await syncShift(SID,v.schedule);
+  closeModals();showToast(here?'تم حفظ بيانات الموظف':'تم حفظ الموظف ونقله تلقائي إلى سيستيم '+(v.insured==='غير مؤمن عليه'?'غير المؤمن عليهم':'المؤمن عليهم'));draw()}catch(e){showToast(e.message,'error')}}
+function fin(e){if(isChief(e)){CHIEF_KEYS.forEach(k=>delete e[k]);return}if(!(+e.salary>0))e.salary=(+e.basic||0)+(+e.allow||0);PayCore.apply(e)}
+async function syncShift(id,name){
+ try{const c=await PayCore.loadCfg(),sh=(c.shifts||[]).find(x=>x.n===name);if(!sh||!id)return;
+  c.prof=c.prof||{};if((c.prof[id]||{}).shift===sh.id)return;(c.prof[id]=c.prof[id]||{}).shift=sh.id;await DB.set('payrollCfg',c)}
+ catch(x){showToast('اتحفظ الموظف لكن تعذر ربط الشيفت بالمرتبات: '+x.message,'error')}}
+
+/* ===== الحذف / واتساب ===== */
+function askDel(e){$('delText').textContent=`هل أنت متأكد من حذف "${e.nameAr}" نهائياً؟ يُفضّل تغيير حالته إلى "منتهية خدمته" بدل الحذف للاحتفاظ بالسجل.`;
+ $('delBtn').onclick=async()=>{try{await mutate(a=>{a.splice(a.findIndex(x=>x.id===e.id),1)});closeModals();showToast('تم حذف الموظف');draw()}catch(x){showToast(x.message,'error')}};$('delModal').classList.add('show')}
+/* ===== واتساب: رسالة ريكو REQO مباشرة لرقم الموظف ===== */
+const waNum=p=>{let d=String(p||'').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);else if(d.length===10&&d[0]==='1')d='20'+d;return d.length>=11&&d.length<=14?d:''};
+const RL={
+REC:['ريكروتر','اختيارك للناس هو اللي بيبني أباتشي، وكل تعيين ناجح بيكبّر الفريق كله 🌱',['عينك دايماً على الأحسن، وأباتشي واثقة في اختياراتك 🎯','{إنت|إنتي} أول وش بيشوفه أي موظف جديد، يعني شغلك هو بصمة الشركة 🤝','كل مقابلة من شغلك ممكن تغيّر حياة حد 💛']],
+FUP:['Follow Up مناديب','متابعتك هي اللي بتفرّق بين مندوب عادي ومندوب نجم، وشغلك بيحرّك الميدان كله 🚴',['كل مندوب بتسنده النهارده هيبقى نجم بكرة ⭐','متابعتك الدقيقة هي سر انضباط الفريق 📲','{إنت|إنتي} الحلقة اللي بتربط الميدان بالشركة، ودور زي ده مش أي حد يقدر عليه 💪']],
+FTL:['مسؤول متابعة','{إنت|إنتي} قيادة فريق المتابعة، وتأثيرك بيوصل لكل مندوب في الميدان 🧭',['القيادة الحقيقية إنك تطلّع الأحسن في كل واحد من فريقك 🌟','فريقك بيبص لخطواتك علشان يتعلم، وإنت قدّها 👏','قراراتك بتصنع الفرق في أرقام الشركة كلها 📈']],
+SUP:['مشرف أفراد','وجودك في الميدان بيدّي الفريق أمان وانضباط، و{إنت|إنتي} عين الشركة على الأرض 👀',['إشرافك المتقن هو اللي بيخلّي الشغل ماشي زي الساعة ⏰','كل يوم فيه مجهود منك بيتشاف ويتقدّر عندنا ⭐','{إنت|إنتي} القدوة اللي فريقك بيمشي وراها 🏃']],
+SPL:['مسؤول مشرفين','المسؤولية عليك كبيرة، لأن مجهودك بيتضاعف في كل مشرف وكل فريق بيقوده 🌟',['اللي بيصنع مشرفين ناجحين بيصنع شركة ناجحة 🏆','نجاح مشرفيك هو نجاحك الشخصي 💛','قيادتك الواعية هي أساس ثبات الميدان 🧭']],
+OPS:['مسؤول تشغيل','{إنت|إنتي} قلب التشغيل النابض، وبسببك العجلة بتلف كل يوم 🔧',['التشغيل الناجح هو اللي محدش بيحس بيه، وده بالظبط شغلك 👌','كل تفصيلة بتظبطها بتوفّر مجهود على فريق كامل 🧩','ثباتك تحت الضغط هو سر استقرار الشركة 💪']],
+OFM:['مدير مكتب','{إنت|إنتي} واجهة المكتب وقلب انضباطه، وبإدارتك الفريق كله بيمشي صح 🏢',['مكتب منظم يعني فريق مرتاح وشغل ماشي زي الساعة ⏰','متابعتك لكل موظف بتصنع فرق حقيقي في الأداء 📊','{إنت|إنتي} القدوة اللي المكتب كله بيمشي وراها 🌟']],
+OPM:['مدير تشغيل','مسؤوليتك تشغيل كامل، وكل نجاح في الميدان فيه بصمتك 🚀',['تارجت الشهر بيتحقق بقيادتك ومتابعتك اليومية 🎯','حلّك للمشاكل في وقتها هو اللي بيخلّي الميدان مستقر 🔧','فريقك — مشرفين ومناديب — بيستمد ثقته من ثباتك 💪']],
+MKT:['مسؤول تسويق','{إنت|إنتي} صوت أباتشي قدام الناس، وكل فكرة بتطلع منك بتفرق في صورتنا 📣',['الفكرة الصح في الوقت الصح بتساوي حملة كاملة 💡','إبداعك هو اللي بيخلّي أباتشي مميزة وسط السوق ✨','كل حملة ناجحة بتبدأ بفكرة منك 🚀']],
+ACC:['مسؤول حسابات','{إنت|إنتي} أمين أرقام الشركة، ودقتك هي اللي بتخلّي كل حاجة ماشية صح 🧮',['الدقة في الأرقام هي أساس الثقة في أي شركة 🎯','كل رقم بتراجعه بيحمي مجهود الفريق كله 🛡','أمانتك في الحسابات هي رصيد كبير لأباتشي 💛']],
+ACA:['مساعد حسابات','{إنت|إنتي} سند أساسي في إدارة الحسابات، ودقتك بتصنع الفرق 🧾',['الشغل المنظم النهارده هو اللي بيرتّب الحسابات بكرة 📒','كل ورقة بتتراجع على إيديك بتحمي الشركة 👏','تعلّمك المستمر هو طريقك للمسؤولية الأكبر 🌱']],
+EXE:['مسؤول تنفيذ ومتابعة','شغلك بيحوّل القرارات لواقع، وبيتأكد إن كل حاجة بتتنفّذ بإتقان ✅',['القرار من غير تنفيذ مجرد فكرة، وإنت اللي بتحوّله لنتيجة 🎯','متابعتك الدقيقة هي اللي بتخلّي الشغل بيخلص في ميعاده ⏰','التزامك هو أكبر ضمان ثقة عندنا 💪']],
+EXA:['مساعد تنفيذ ومتابعة','{إنت|إنتي} ذراع أساسية في التنفيذ والمتابعة، وبدون شغلك الدايرة مبتكملش 🤝',['كل مهمة بتخلّصها بتقرّبنا خطوة من الهدف 🎯','سرعتك وانضباطك لاحظناهم كلنا 👏','كل تعلّم جديد بيقرّبك من خطوة أكبر 🌱']],
+HRR:['مسؤول توظيف وتعيين','بتبني الفريق اللي هيكبّر أباتشي، وبتختار الناس المناسبة في المكان المناسب 🧩',['كل موظف جديد بيدخل أباتشي بيبدأ بحُسن اختيارك 🌟','اختياراتك هي اللي بتصنع ثقافة الشركة 💛','تعيين صح النهارده بيوفّر مجهود سنين بعد كده 🎯']],
+HRE:['مسؤول شؤون عاملين','{إنت|إنتي} اللي بتحفظ حقوق الناس وبتخلّي كل حاجة منظمة وعادلة 📁',['تنظيمك لملفات الناس هو أساس الثقة فينا 🛡','كل حق بتحفظه بيزوّد انتماء الفريق للشركة 💛','دقتك في التفاصيل هي سر شغل بلا أخطاء ✅']],
+PRL:['مسؤول علاقات خارجية','{إنت|إنتي} واجهة أباتشي قدام العالم، وكل علاقة بتبنيها بتفتح باب جديد 🌍',['صورة الشركة في عيون الناس هي من صنع علاقاتك 🤝','كل شراكة ناجحة بتبدأ بخطوة منك 🚀','سمعة أباتشي الحلوة وراها شغلك ✨']],
+PRS:['رئيس الشركة','حضرتك على رأس أباتشي، ورؤية حضرتك وقيادتك هي اللي بتصنع كل نجاح بنحققه 👑',['قيادة حضرتك هي الأساس اللي الشركة كلها واقفة عليه 🏛','قرارات حضرتك بتحدد مستقبل أباتشي وفريقها 🧭','نفتخر إن أباتشي تحت قيادة حضرتك ✨']],
+FND:['الرئيس التنفيذي للشركة','حضرتك صاحب الرؤية اللي بنت أباتشي، وكل إنجاز بنوصله هو ثمرة فكرك 👑',['رؤية حضرتك هي البوصلة اللي بتمشّي الفريق كله 🧭','نجاح أباتشي النهارده هو حلم حضرتك اللي بقى حقيقة ✨','شرف كبير لينا نكون جزء من رحلتك 🏆']],
+CHR:['رئيس مجلس الإدارة التنفيذية والإستراتيجية','حضرتك قائد المجلس التنفيذي والإستراتيجي، وقراراتك بتحدد مسار الشركة 🧭',['حكمة حضرتك في القرار هي أمان الشركة كلها 🛡','قيادة حضرتك بتصنع الفرق في كل إدارة 🌟','نفتخر إن أباتشي بتتقاد بحضرتك 🏆']],
+EXM:['عضو الإدارة التنفيذية','حضرتك بتقود ملف مهم في الشركة، وبصمتك واضحة في كل إنجاز 🏅',['مسؤوليتك الكبيرة هي سر استقرار الشركة 💛','قيادتك لملفك بتنعكس على الفريق كله 🌟','نجاحاتك هي نجاحات أباتشي كلها 🚀']],
+STF:['عضو فريق أباتشي','{إنت|إنتي} جزء أساسي من ماكينة أباتشي، ومجهودك مشهود 💛',['كل يوم شغل بتبذله بيقرّبنا من هدفنا 🎯','{إنت|إنتي} بتصنع الفرق حتى لو مش دايماً بيتقال ⭐','أباتشي بتكبر بيك، وإنت بتكبر معانا 🚀']]};
+const gfx=(t,fem)=>t.replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,f)=>fem?f:m);
+const plur=(n,a,b,c,d)=>n===1?a:n===2?b:n<=10?n+' '+c:n+' '+d;
+const dur=d=>{const y=Math.floor(d/365);if(y>=1)return plur(y,'سنة','سنتين','سنين','سنة');const m=Math.floor(d/30);return m>=1?plur(m,'شهر','شهرين','شهور','شهر'):d+' يوم'};
+const nice=v=>{v=String(v);return /@/.test(v)?v.toLowerCase():v.replace(/[A-Za-z]+/g,w=>w===w.toUpperCase()&&w.length<=4?w:w[0].toUpperCase()+w.slice(1).toLowerCase())};
+const bi=v=>{v=nice(v);return /[A-Za-z0-9]/.test(v)?'\u200E'+v+'\u200F':v};
+function waMsg(e){
+ const fem=e.gender==='أنثى',d=dstat(e),first=String(e.nameAr||'').trim().split(/\s+/)[0],code=tcode(e.title),R=RL[code]||RL.STF,exec=/PRS|FND|CHR|EXM/.test(code),left=st(e)==='left',SEP='💛💛💛💛💛💛',L=[];
+ const days=e.hireDate&&!isNaN(new Date(e.hireDate))?Math.floor((Date.now()-new Date(e.hireDate))/864e5):null;
+ const IC={personal:'👤',job:'💼',pay:'💰',ins:'🏥',qual:'🎓',end:'👋'},TT={personal:'بياناتك الشخصية',job:'شغلك معانا',pay:'مرتبك',ins:'تأميناتك وعقدك',qual:'مؤهلاتك',end:'إنهاء الخدمة'};
+ L.push(left?'🤝 *شكراً على رحلتك معانا* 🤝':'🎉🎉 *أهلاً وسهلاً بيك في عيلة أباتشي!* 🎉🎉',SEP,
+  `🤖 أنا *ريكو* — الذكاء الاصطناعي بتاع *Apache HR System*، وجيت ${left?'أشكرك':'أرحّب بيك'} بنفسي يا {أستاذ|أستاذة} *${first}* 👋✨`);
+ if(left)L.push('كان شرف لينا إنك كنت جزء من فريقنا، وأبواب أباتشي مفتوحة ليك دايماً 💛');
+ else if(e.status==='تحت التعيين'||(days!==null&&days>=0&&days<=30))L.push('النهارده بداية رحلتك معانا، ويشرّفنا إنك بقيت واحد من فريقنا 🌟','وأنا هنا معاك من أول يوم، وأي حاجة تحتاجها قسم الـHR جنبك 🤗');
+ else if(days!==null&&days>30)L.push(`بقالك *${dur(days)}* معانا، وده بيفرحنا وبيفخّرنا بيك 🥳`);
+ L.push('',`🎯 *دورك معانا: ${R[0]}*`,R[1],'','📋 ودلوقتي ده *تقرير بياناتك كاملة* زي ما هي مسجلة عندنا 👇',SEP);
+ G.filter(g=>g.f&&!(g.nc&&isChief(e))).forEach(g=>{
+  const it=[];if(g.k==='personal')it.push(`🔹 *الرقم الوظيفي:* ${bi(e.id)}`);
+  g.f.forEach(x=>{if(x.nc&&isChief(e))return;const v=e[x.k];if(v===undefined||v===''||v===null)return;it.push(`🔹 *${x.l}:* ${bi(['salary','basic','allow'].includes(x.k)?fmt(v)+' ج.م':x.t==='date'?fd(v):v)}`)});
+  
+  if(it.length)L.push('',`${IC[g.k]} *${TT[g.k]}*`,...it)});
+ L.push('',`📂 *ورقك ومصوغات التعيين* (${d.ok}/${d.n})`);const miss=[];
+ DOCS.forEach((x,i)=>{const v=(e.docs||{})[i];if(v==='1')L.push(`✅ ${x}`);else if(v==='n')L.push(`➖ ${x} _(لا ينطبق)_`);else{L.push(`⏳ ${x}`);miss.push(x)}});
+ if(!left){
+  L.push('',miss.length?`📌 يا {بطل|بطلة}، لسه ناقص *${miss.length}* ورقة، سلّمهم لقسم الـHR في أقرب وقت علشان ملفك يكتمل 🙏`:'🏅 ملفك مكتمل 100%، تسلم إيدك! 👏');
+  const cd=cdays(e);if(cd!==null&&cd>=0&&cd<=30)L.push(`📅 عقدك بينتهي كمان *${cd} يوم*، وقسم الـHR هيتواصل معاك بخصوص الخطوة الجاية 🤝`);
+  const ex=[];
+  if(e.company==='طلبات'&&/REC|FUP/.test(code))ex.push('💰 وفكّرك: على كل تعيين جديد بيجي عن طريق مندوب من الأرض ليك بونص *200 جنيه* 😉');
+  if(/فاتورة/.test(e.payType||''))ex.push('📈 نسبتك *8٪ من الفاتورة* بتزيد بزيادة شغلك، وكل ما تتعب أكتر دخلك بيكبر 💪');
+  else if(/عمولة/.test(e.payType||''))ex.push('📈 عمولتك بتكبر بكبر نتايج فريقك 💪');
+  L.push('',SEP,`🌟 *كلمة من ريكو ليك يا ${first}*`,...R[2],...ex)}
+ L.push(SEP,'مع أطيب التحيات 🤝','*مستر محمود نصار* — الرئيس التنفيذي للشركة','*مستر عبدالرحمان نصار* — رئيس مجلس الإدارة التنفيذية والإستراتيجية','*مستر سعد المرجاوي* — مسؤول الأفراد والثقافة HR',SEP,'🤖 _صادر من *Apache HR System* بواسطة REQO_');
+ return gfx(L.map(x=>x?'\u200F'+x:x).join('\n'),fem)}
+let WAE=null;
+const isMob=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+async function openWA(num,msg,tg,quiet){
+ try{await navigator.clipboard.writeText(msg)}catch(x){}
+ const q=encodeURIComponent(msg);
+ window.open(isMob?`https://wa.me/${num||''}?text=${q}`:`https://web.whatsapp.com/send?${num?'phone='+num+'&':''}text=${q}`,tg||'_blank');
+ if(!quiet)showToast(isMob?'جاري فتح واتساب':'اتفتح واتساب ويب — الرسالة منسوخة، ولو الرموز ظهرت ؟ الصقها بـ Ctrl+V')}
+function sendWA(e,num){openWA(num,waMsg(e))}
+function shareWA(e){
+ const ns=[['الهاتف',e.phone],['الهاتف البديل',e.phone2]].map(([l,v])=>({l,v,n:waNum(v)})).filter(x=>x.n);
+ if(!ns.length){showToast('لا يوجد رقم واتساب مسجل لهذا الموظف — هيتفتح واتساب بدون رقم','error');return openWA('',waMsg(e))}
+ if(ns.length===1)return sendWA(e,ns[0].n);
+ WAE=e;$('waBtns').innerHTML=ns.map(x=>`<button class="btn btn-ghost" data-n="${x.n}"><i class="fa-brands fa-whatsapp" style="color:#25D366"></i> ${x.l}: <span style="direction:ltr">${esc(x.v)}</span></button>`).join('');$('waModal').classList.add('show')}
+$('waBtns').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){closeModals();sendWA(WAE,b.dataset.n)}});
+
+/* ===== الطباعة: التوقيعات والأختام في فوتر مكرر لكل صفحة، وبتصغر لو المستند أكتر من صفحة ===== */
+function printHTML(h){const a=$('printArea');a.className='';a.innerHTML=h;a.classList.add('measure');
+ const mm=a.querySelector('.pbody').offsetHeight/3.7795;a.classList.remove('measure');a.classList.toggle('multi',mm>215);setTimeout(()=>window.print(),400)}
+const hdr=(t,sub)=>`<div class="ph"><img src="../assets/apache.png" onerror="this.remove()"><div><h1>شركة أباتشي</h1><p>نظام الموارد البشرية — ${esc(t)}</p></div><div class="pd">${new Date().toLocaleDateString('ar-EG',{dateStyle:'full'})}${sub?'<br>'+esc(sub):''}</div></div>`;
+const SIG=[['مسؤول الأفراد والثقافة HR','سعد شكري سعد المرجاوي'],['رئيس مجلس الإدارة التنفيذية والإستراتيجية','عبدالرحمان محمود محمد نصار'],['الرئيس التنفيذي للشركة','محمود محمد محمود نصار']];
+const sigs=()=>`<div class="sg">${SIG.map(([r,n])=>`<div class="s"><small>${r}</small><b>${n}</b><div class="sp"></div><i></i><span>التوقيع</span></div>`).join('')}<div class="st"><div></div><span>ختم الشركة</span></div></div>`;
+const shell=(t,sub,body)=>`<div class="wm"><img src="../assets/apache.png" onerror="this.remove()"><b>APACHE</b></div><table class="pt"><tbody><tr><td class="pbody">${hdr(t,sub)}${body}</td></tr></tbody><tfoot><tr><td>${sigs()}</td></tr></tfoot></table>`;
+function doReport(t,list,sub){
+ const tot=list.filter(e=>st(e)!=='left').reduce((s,e)=>s+sal(e),0),H=['م','الرقم','الاسم','الرقم القومي','الشركة','الإدارة / الوظيفة','الحالة','التعيين','الراتب'];
+ printHTML(shell(t,sub,`<div class="ps"><div><b>${list.length}</b>عدد الموظفين</div><div><b>${fmt(tot)}</b>إجمالي الرواتب (ج.م)</div><div><b>${list.filter(e=>st(e)==='active').length}</b>على رأس العمل</div><div><b>${list.filter(e=>st(e)==='left').length}</b>منتهية خدمتهم</div></div><table class="dt"><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${list.map((e,i)=>`<tr><td>${i+1}</td><td style="direction:ltr;text-align:right;font-weight:700">${esc(e.id)}</td><td>${esc(e.nameAr)}</td><td>${esc(e.nationalId)}</td><td>${esc(e.company||'')}</td><td>${esc([e.department,e.title].filter(Boolean).join(' / '))}</td><td>${esc(e.status||'')}</td><td>${isChief(e)?'':esc(fd(e.hireDate))}</td><td>${sal(e)?fmt(sal(e)):''}</td></tr>`).join('')||'<tr><td colspan="9" style="text-align:center">لا توجد بيانات</td></tr>'}</tbody></table>`))}
+function doSheet(e){const d=dstat(e);
+ const sec=G.filter(g=>g.f&&!(g.nc&&isChief(e))).map(g=>{const it=g.f.filter(x=>!(x.nc&&isChief(e))&&e[x.k]!==undefined&&e[x.k]!=='').map(x=>`<div><small>${x.l}</small><b>${esc(x.t==='date'?fd(e[x.k]):e[x.k])}</b></div>`);return it.length?`<h3>${g.t}</h3><div class="kv">${it.join('')}</div>`:''}).join('');
+ const dc=`<h3>مصوغات التعيين (${d.ok}/${d.n})</h3><div class="kv" style="grid-template-columns:repeat(2,1fr)">${DOCS.map((x,i)=>`<div><b>${(e.docs||{})[i]==='1'?'✅':(e.docs||{})[i]==='n'?'➖':'❌'} ${x}</b></div>`).join('')}</div>`;
+ printHTML(shell('ملف موظف',e.id,sec+dc))}
+
+
+/* ===== عقود العمل: مدير مكتب / مدير تشغيل ===== */
+const CT={
+ office:{label:'عقد مدير مكتب',role:'المكتب',jobAr:'مدير المكتب',pre:'مدير مكتب الإسكندرية',s5:'إدارة المكتب',
+  s5i:['التعامل مع الموظفين معاملة حسنة.','متابعة حضور وانصراف الموظفين.','متابعة أداء كل موظف من الأقسام (متابعة أو تسويق).','إمدادنا بتقارير يومية وأسبوعية وشهرية عن كل موظف شغال.','التنسيق مع الحسابات برواتب وسلف الموظفين.']},
+ ops:{label:'عقد مدير تشغيل',role:'التشغيل',jobAr:'مدير التشغيل',pre:'مدير تشغيل الإسكندرية',s5:'إدارة التشغيل',
+  s5i:['التعامل مع الموظفين معاملة حسنة.','متابعة حضور وانصراف المشرفين.','متابعة أداء المناديب يومياً وشهرياً.','متابعة التعيينات الجديدة وتوجيهها إلى طريقة العمل الصحيحة.','متابعة مديونيات المناديب والاحتفاظ بكل إيصال أمانة بالمكتب.']}
+};
+const CT_DUTIES=['إدارة ومتابعة العمليات التشغيلية اليومية بالكامل.','الإشراف على مديري المناطق، المشرفين الميدانيين ومندوبي التوصيل.','ضمان تحقيق المستهدفات الشهرية (تارجت) من ساعات العمل وأعداد الطلبات المكتملة.','التنسيق مع مسؤولي المنصات (مثل طلبات) لحل المشكلات المتعلقة بالتوصيل أو الفرق الميدانية.','معالجة المشكلات اليومية التي تواجه المندوبين أو المشرفين في مناطق العمل المختلفة.','إعداد تقارير دورية عن الأداء التشغيلي ورفعها للإدارة العليا.','العمل على تحسين كفاءة التشغيل وتقليل نسب الفقد أو الأخطاء.','الالتزام بالتعليمات والقرارات الصادرة من الإدارة فيما يتعلق بسير العمل.','الحفاظ على سرية البيانات والمعلومات الخاصة بالشركة والمتعاقدين معها.','الالتزام بأداء العمل شخصياً، ويجوز للشركة تكليفه بأي عمل آخر يناسب مؤهلاته داخل نطاق اختصاصها.','الالتزام بالحضور والانصراف وفق النظام الداخلي للشركة، مع تسجيل الحضور والانصراف وفق الوسائل المتبعة.'];
+const ctDmy=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:''};
+const ctOl=a=>'<ol>'+a.map(x=>`<li>${x}</li>`).join('')+'</ol>';
+const ctDef=e=>/مدير مكتب/.test(e.title||'')?'office':'ops';
+function ctSig(t){const r=CT[t].jobAr;return`<div class="cdoc"><div class="csg"><div>توقيع الطرف الأول (الشركة):<div class="sp"></div>..............................</div><div>توقيع الطرف الثاني (${r}):<div class="sp"></div>..............................</div></div></div>`}
+function ctBody(e,t){const c=CT[t],s=sal(e),dots='..............................';
+ const start=ctDmy(e.contractStart||e.hireDate),end=ctDmy(e.contractEnd);
+ return`<div class="cdoc"><div class="chd"><img src="../assets/apache.png" onerror="this.remove()"><div><h1>عقد عمل</h1><p>${c.label} — شركة أباتشي</p></div></div>
+ <div class="cref"><span>الرقم الوظيفي: <b>${esc(e.id)}</b></span>${e.contractNo?`<span>رقم العقد: <b>${esc(e.contractNo)}</b></span>`:''}<span>تاريخ التحرير: <b>${start||'....../....../2026'}</b></span></div>
+ <div class="cp"><b>الطرف الأول:</b> شركة أباتشي، ويُشار إليها فيما بعد بـ (الشركة).<br><b>الطرف الثاني:</b> ${esc(e.nameAr)}${e.nationalId?`، رقم قومي ${esc(e.nationalId)}`:''}، ومقيم في ${e.address?esc(e.address):dots}، ويُشار إليه فيما بعد بـ (الطرف الثاني).</div>
+ <h3>تمهيد</h3><p>نظراً لحاجة الشركة لتعيين (${c.pre}) لمتابعة عمليات التشغيل ومتابعة فرق العمل الميداني من مشرفين ومندوبي توصيل، وتحقيق المستهدفات التشغيلية، وحل المشكلات الميدانية، فقد وافق الطرف الثاني على العمل لدى الطرف الأول بموجب هذا العقد وفقاً للشروط والأحكام التالية:</p>
+ <h3>البند الأول: التمهيد</h3><p>يُعد التمهيد أعلاه جزءاً لا يتجزأ من هذا العقد ومكملاً له.</p>
+ <h3>البند الثاني: طبيعة العمل ومهام ${c.jobAr}</h3><p>يُعيَّن الطرف الثاني بوظيفة (${c.jobAr}) ويتعهد بما يلي:</p>${ctOl(CT_DUTIES)}
+ <h3>البند الثالث: مدة العقد</h3><p>مدة هذا العقد سنة تبدأ من تاريخ التوقيع عليه، وتنتهي تلقائياً في ${end||'&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;/2026'}، ما لم يتم تجديده باتفاق كتابي بين الطرفين.</p>
+ <h3>البند الرابع: الأجر والبدلات</h3><p>يتقاضى الطرف الثاني أجراً شهرياً قدره: (${s?'<b>'+fmt(s)+'</b>':'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'}) جنيه مصري، ويخضع هذا الأجر للخصومات القانونية الخاصة بالتأمينات الاجتماعية والضرائب.</p>
+ <p>كما يستحق الطرف الثاني زيادة سنوية بنسبة لا تقل عن (10%) من الأجر الأساسي، حسب تقييم الأداء السنوي.</p>
+ <p>تُجري الشركة التسويات الضريبية الخاصة بضريبة كسب العمل طبقاً لقانون الضريبة على الدخل رقم 91 لسنة 2005.</p>
+ <h3>البند الخامس: ${c.s5}</h3>${ctOl(c.s5i)}
+ <h3>البند السادس: الالتزامات والضمانات</h3>${ctOl(['يلتزم الطرف الثاني بعدم إفشاء أي معلومات تخص تشغيل الشركة أو عملائها أو شركائها التجاريين.','لا يجوز للطرف الثاني مباشرة أي عمل لدى جهة منافسة طوال فترة التعاقد أو خلال سنة من تاريخ انتهاء العقد.','أي عهدة (معدات، مستندات، هواتف، بيانات – مستلزمات المكتب بالفرش ...) تظل مسؤولية الطرف الثاني كاملة ويُسأل عنها مدنياً وجنائياً.','يلتزم بتحقيق المستهدفات التشغيلية المعتمدة من إدارة الشركة، وفي حال التقصير يحق للطرف الأول اتخاذ الإجراءات القانونية، بما في ذلك الفصل دون إنذار.'])}
+ <p>كما يقر باستلامه (خط هاتف محمول) مسؤولاً عن الحفاظ عليه، مع إعادته فور طلب الشركة أو عند انتهاء الخدمة.</p>
+ <h3>البند السابع: إنهاء العقد</h3><p>يجوز لأي من الطرفين إنهاء العقد بعد إنذار كتابي مدته شهرين، على أن يظل الطرف الثاني ملتزماً بأداء عمله خلال فترة الإخطار.</p>
+ <p>ويجوز للطرف الأول إنهاء العقد دون إنذار أو تعويض في الحالات التالية (طبقاً للمادة 69 من قانون العمل):</p>${ctOl(['ثبوت إفشاء أسرار مهنية.','الانقطاع عن العمل لأكثر من 10 أيام متصلة أو 20 يوماً متقطعة خلال العام دون عذر مقبول.','الإهمال الجسيم الذي يترتب عليه خسارة مالية جسيمة.','إثبات العمل لدى جهة منافسة أثناء سريان العقد.'])}
+ <h3>البند الثامن: تسليم العهدة</h3><p>لا تبرأ ذمة الطرف الثاني من أي عهدة أو مسؤولية مالية إلا بعد الحصول على إخلاء طرف معتمد من الشركة.</p>
+ <h3>البند التاسع: الاختصاص القضائي</h3><p>تختص محكمة القاهرة الابتدائية بالفصل في أي نزاع ينشأ عن تنفيذ هذا العقد.</p>
+ <h3>البند العاشر: أحكام عامة</h3>${ctOl(['لا يجوز تعديل هذا العقد إلا بموجب ملحق كتابي موقع من الطرفين.','يُحرر هذا العقد من نسختين أصليتين بيد كل طرف نسخة، ونسخة لحفظها في ملف شؤون العاملين.'])}
+ <p class="cfin">والله الموفق والمستعان</p>
+ <div class="csg" style="border-top:0"><div>توقيع الطرف الأول: ............................................<br><small>(رئيس مجلس الإدارة)</small></div><div>توقيع الطرف الثاني: ............................................</div></div></div>`}
+let CTE=null;
+function ctRender(){const t=$('ctType').value;$('ctPrev').innerHTML=ctBody(CTE,t)+ctSig(t)}
+function openContract(e){CTE=e;$('ctType').value=ctDef(e);$('ctWho').textContent=e.nameAr+' — '+(e.title||'');ctRender();$('ctModal').classList.add('show')}
+$('ctType').onchange=ctRender;
+$('ctPrint').onclick=()=>{const t=$('ctType').value,html=ctBody(CTE,t),sig=ctSig(t);closeModals();
+ printHTML(`<div class="wm"><img src="../assets/apache.png" onerror="this.remove()"><b>APACHE</b></div><table class="pt"><tbody><tr><td class="pbody">${html}</td></tr></tbody><tfoot><tr><td>${sig}</td></tr></tfoot></table>`)};
+
+/* ===== اختيار: إرسال تقرير ريكو لمجلس الإدارة أو طباعة ===== */
+const REC_DEF=[{k:'f',name:'مستر محمود نصار',role:'الرئيس التنفيذي للشركة',phone:''},{k:'c',name:'مستر عبدالرحمان نصار',role:'رئيس مجلس الإدارة التنفيذية والإستراتيجية',phone:''}];
+let OUT=null;
+function report(t,list,sub){OUT={t,list,sub,mode:'report'};openOut()}
+function sheet(e){OUT={t:'ملف موظف: '+e.nameAr,list:[e],sub:e.id,mode:'sheet'};openOut()}
+function openOut(){$('outT').textContent=OUT.t;$('outV1').style.display='flex';$('outV2').style.display='none';$('outModal').classList.add('show')}
+$('oPrint').onclick=()=>{closeModals();OUT.mode==='sheet'?doSheet(OUT.list[0]):doReport(OUT.t,OUT.list,OUT.sub)};
+$('oSend').onclick=async()=>{
+ let r=null;try{r=await DB.get('reportRecipients',null)}catch(x){}
+ r=Array.isArray(r)&&r.length===2?r:REC_DEF.map(x=>({...x}));
+ r.forEach(x=>{if(!x.phone){const m=ALL.find(e=>(x.k==='f'?/FND/:/CHR/).test(tcode(e.title))&&(e.phone||e.phone2));if(m)x.phone=m.phone||m.phone2}});
+ window._rc=r;$('outV1').style.display='none';
+ $('outV2').innerHTML='<div class="hint" style="margin-bottom:12px;line-height:1.8">📝 الرسالة بتتبعت نصية بدون مرفقات، وفيها الملخص وقايمة الموظفين.</div>'+r.map((x,i)=>`<div class="rcp"><b>${esc(x.name)}</b><small>${esc(x.role)}</small><div style="display:flex;gap:8px"><input class="fi ltr" id="rp${i}" value="${esc(x.phone)}" placeholder="رقم واتساب 01xxxxxxxxx"><button type="button" class="btn btn-primary sm" data-i="${i}" style="flex-shrink:0"><i class="fa-brands fa-whatsapp"></i> إرسال</button></div></div>`).join('')+
+  '<button type="button" class="btn btn-ghost sm" id="rpCopy" style="width:100%;margin-top:4px"><i class="fas fa-copy"></i> نسخ الرسالة (للصقها في جروب مجلس الإدارة)</button><button type="button" class="btn btn-ghost sm" onclick="openOut()" style="width:100%;margin-top:8px"><i class="fas fa-arrow-right"></i> رجوع</button>';
+ $('outV2').style.display='block'};
+$('outV2').addEventListener('click',async ev=>{
+ const b=ev.target.closest('button[data-i]'),c=ev.target.closest('#rpCopy');
+ if(c){const m=boardMsg(OUT.t,OUT.list,OUT.sub,{name:'مستر محمود نصار ومستر عبدالرحمان نصار',role:'رئيس الشركة ورئيس مجلس الإدارة التنفيذية والإستراتيجية'});
+  try{await navigator.clipboard.writeText(m);showToast('تم نسخ الرسالة')}catch(x){showToast('تعذر النسخ','error')}return}
+ if(!b)return;const r=_rc;r.forEach((x,i)=>x.phone=$('rp'+i).value.trim());
+ const x=r[+b.dataset.i],n=waNum(x.phone);if(!n)return showToast('اكتب رقم واتساب صحيح','error');
+ try{await DB.set('reportRecipients',r)}catch(e){}
+ openWA(n,boardMsg(OUT.t,OUT.list,OUT.sub,x))});
+function boardMsg(t,list,sub,rec){
+ const SEP='💛💛💛💛💛💛',act=list.filter(e=>st(e)==='active').length,lv=list.filter(e=>st(e)==='leave').length,lf=list.filter(e=>st(e)==='left').length;
+ const pay=list.filter(e=>st(e)!=='left').reduce((a,e)=>a+sal(e),0);
+ const byCo=Object.keys(CO).map(c=>{const g=list.filter(e=>e.company===c);return g.length?`🔹 ${c}: *${g.length}* موظف — ${bi(fmt(g.filter(e=>st(e)!=='left').reduce((a,e)=>a+sal(e),0))+' ج.م')}`:''}).filter(Boolean);
+ const soon=list.filter(e=>{const d=cdays(e);return st(e)!=='left'&&d!==null&&d<=30}),inc=list.filter(e=>{const d=dstat(e);return d.ok<d.n});
+ const L=['🤖 *ريكو REQO* — *Apache HR System*',SEP,`أهلاً بحضرتك يا *${rec.name}* 🌟`,rec.role,'أنا *ريكو*، الذكاء الاصطناعي بتاع نظام Apache HR، وبعتلك التقرير ده من إدارة الموارد البشرية 📊','',SEP,`📋 *${t}*`];
+ if(sub)L.push(`🔎 ${bi(sub)}`);
+ L.push(`📅 ${new Date().toLocaleDateString('ar-EG',{dateStyle:'full'})}`,SEP,'📊 *ملخص سريع*',`👥 إجمالي الموظفين: *${list.length}*`,`✅ على رأس العمل: *${act}*`,`🌴 في إجازة: *${lv}*`,`👋 منتهية خدمتهم: *${lf}*`,`💰 إجمالي الرواتب الثابتة: *${bi(fmt(pay)+' ج.م')}*`);
+ if(byCo.length>1)L.push('','🏢 *حسب الشركة*',...byCo);
+ if(soon.length)L.push('',`⏰ *عقود بتنتهي خلال 30 يوم (${soon.length})*`,...soon.slice(0,8).map(e=>`🔹 ${e.nameAr} — ${bi(fd(e.contractEnd))}`));
+ if(inc.length)L.push('',`📂 موظفين مصوغاتهم ناقصة: *${inc.length}*`);
+ const CAP=40;
+ if(list.length){L.push('',`👥 *الموظفين (${list.length})*`,...list.slice(0,CAP).map((e,i)=>`${i+1}. ${e.nameAr} — ${[e.title,e.company].filter(Boolean).join(' / ')||'—'} — ${e.status||'نشط'}`));
+  if(list.length>CAP)L.push(`… وباقي ${list.length-CAP} موظف، والتقرير الكامل متاح مطبوع عند الطلب 📄`)}
+ L.push('',SEP,'مع خالص التحيات والتقدير 🤝','*سعد شكري سعد المرجاوي*','مسؤول الأفراد والثقافة HR',SEP,'🤖 _صادر من *Apache HR System* بواسطة REQO_');
+ return L.map(x=>x?'\u200F'+x:x).join('\n')}
+
+/* ===== إرسال دفعة: محادثة واحدة بعد التانية ===== */
+let BQ=[],BI=0;
+const bnum=e=>waNum(e.phone)||waNum(e.phone2);
+const bshow=e=>waNum(e.phone)?e.phone:e.phone2;
+function bCount(){const n=document.querySelectorAll('#bList input:checked').length;$('bCnt').textContent=n+' محدد';$('bGo').disabled=!n}
+function openBatch(){const r=view();$('bV1').style.display='block';$('bV2').style.display='none';$('bAll').checked=true;
+ $('bList').innerHTML=r.length?r.map(e=>{const off=!bnum(e);return`<label class="bi ${off?'off':''}"><input type="checkbox" data-id="${esc(e.id)}" ${off||st(e)==='left'?'':'checked'} ${off?'disabled':''}><span><b>${esc(e.nameAr)}</b><small>${esc(e.title||'—')} · ${esc(e.company||'')}</small></span><em>${off?'لا يوجد رقم':esc(bshow(e))}</em></label>`}).join(''):'<div class="empty">لا يوجد موظفين في النتائج الحالية</div>';
+ bCount();$('batchModal').classList.add('show')}
+$('bList').addEventListener('change',bCount);
+$('bAll').onchange=()=>{document.querySelectorAll('#bList input:not(:disabled)').forEach(i=>i.checked=$('bAll').checked);bCount()};
+$('bGo').onclick=()=>{BQ=[...document.querySelectorAll('#bList input:checked')].map(i=>ALL.find(e=>e.id===i.dataset.id)).filter(Boolean);if(!BQ.length)return;BI=0;$('bV1').style.display='none';$('bV2').style.display='block';bStep()};
+function bStep(){
+ if(BI>=BQ.length){$('bV2').innerHTML=`<div class="empty" style="padding:30px 10px"><i class="fas fa-circle-check" style="color:#10b981"></i>تم فتح ${BQ.length} محادثة. تأكد إنك ضغطت إرسال في كل واحدة.</div><button class="btn btn-primary" style="width:100%" onclick="closeModals()">تم</button>`;return}
+ const e=BQ[BI],first=String(e.nameAr).trim().split(/\s+/)[0];
+ $('bV2').innerHTML=`<div class="pg" style="--a:#25D366"><i style="width:${BI/BQ.length*100}%"></i></div>
+  <div style="text-align:center;margin:14px 0"><small style="color:var(--text-muted)">${BI+1} / ${BQ.length}</small><div style="font-weight:900;font-size:1.05rem;margin:6px 0">${esc(e.nameAr)}</div><div style="font-size:.75rem;color:var(--text-muted)">${esc(e.title||'')} · <span style="direction:ltr;display:inline-block">${esc(bshow(e))}</span></div></div>
+  <button class="btn btn-primary" id="bOpen" style="width:100%"><i class="fa-brands fa-whatsapp"></i> افتح واتساب وجهّز رسالة ${esc(first)}</button>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-ghost sm" id="bSkip" style="flex:1">تخطي</button><button class="btn btn-ghost sm" onclick="closeModals()" style="flex:1">إيقاف</button></div>
+  <div class="hint" style="margin-top:12px;line-height:1.8">اضغط إرسال في واتساب، وارجع هنا واضغط الزر للموظف اللي بعده.</div>`;
+ $('bOpen').onclick=()=>{openWA(bnum(e),waMsg(e),'waBatch',true);BI++;bStep()};
+ $('bSkip').onclick=()=>{BI++;bStep()}}
+
+/* ===== تصدير / استيراد CSV (يفتح في Excel) ===== */
+const COLS=[{k:'id',l:'الرقم الوظيفي'},...FLDS.map(x=>({k:x.k,l:x.l,t:x.t}))];
+const xq=v=>{v=v==null?'':String(v);if(/^\d{9,}$/.test(v))v='="'+v+'"';return'"'+v.replace(/"/g,'""')+'"'};
+function exportCSV(){
+ const H=[...COLS.map(c=>c.l),'المصوغات المستلمة','مصوغات لا تنطبق'];
+ const R=ALL.map(e=>[...COLS.map(c=>xq(c.t==='date'?fd(e[c.k]):e[c.k])),xq(DOCS.filter((_,i)=>(e.docs||{})[i]==='1').join(' | ')),xq(DOCS.filter((_,i)=>(e.docs||{})[i]==='n').join(' | '))].join(','));
+ const blob=new Blob(['\ufeff'+[H.map(xq).join(','),...R].join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='apache-employees-'+new Date().toISOString().slice(0,10)+'.csv';a.click();showToast('تم تصدير '+ALL.length+' موظف')}
+/* تصدير مختصر: البيانات المهمة بس، وبيحترم الفلاتر والبحث الحاليين */
+const BRIEF_KEYS=['id','nameAr','nationalId','phone','company','department','title','empType','status','hireDate','salary'];
+function exportBrief(){
+  const cols=BRIEF_KEYS.map(k=>COLS.find(c=>c.k===k)).filter(Boolean),list=view();
+  if(!list.length){showToast('مفيش موظفين للتصدير','error');return}
+  const R=list.map(e=>cols.map(c=>xq(c.t==='date'?fd(e[c.k]):e[c.k])).join(','));
+  const blob=new Blob(['\ufeff'+[cols.map(c=>xq(c.l)).join(','),...R].join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='apache-employees-brief-'+new Date().toISOString().slice(0,10)+'.csv';a.click();showToast('تم تصدير '+list.length+' موظف (مختصر)')}
+function parseCSV(t,d){const r=[];let row=[],c='',q=0;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=0}else c+=ch}else if(ch==='"')q=1;else if(ch===d){row.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);c='';r.push(row);row=[]}else c+=ch}
+ if(c||row.length){row.push(c);r.push(row)}return r.filter(x=>x.some(v=>v.trim()))}
+async function importCSV(inp){const file=inp.files[0];inp.value='';if(!file)return;
+ try{const t=(await file.text()).replace(/^\ufeff/,''),first=t.split(/\r?\n/)[0],d=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';
+  const rows=parseCSV(t,d),H=rows.shift().map(h=>h.trim()),map={};COLS.forEach(c=>{map[c.l]=c;map[c.k]=c});map['الراتب الثابت']=map.basic;
+  const cl=v=>String(v).trim().replace(/^="?(.*?)"?$/,'$1'),dt=v=>{const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:v};
+  let add=0,upd=0,bad=0;
+  await mutate(arr=>{rows.forEach(r=>{const o={docs:{}};H.forEach((h,i)=>{const v=cl(r[i]==null?'':r[i]);if(h==='المصوغات المستلمة'||h==='مصوغات لا تنطبق'){v.split('|').map(x=>x.trim()).forEach(n=>{const j=DOCS.indexOf(n);if(j>=0)o.docs[j]=h==='المصوغات المستلمة'?'1':'n'})}else if(map[h]&&v!=='')o[map[h].k]=map[h].t==='date'?dt(v):v});
+   if(!o.nameAr||!/^\d{14}$/.test(String(o.nationalId||''))){bad++;return}
+   ['salary','basic','allow','children','gradYear'].forEach(k=>{if(o[k]!==undefined)o[k]=+String(o[k]).replace(/,/g,'')||0});if(o.salary===undefined&&(o.basic!==undefined||o.allow!==undefined))o.salary=(+o.basic||0)+(+o.allow||0);
+   let e=arr.find(x=>(o.id&&x.id===o.id)||x.nationalId===o.nationalId);
+   if(e){Object.assign(e,o,{docs:{...e.docs,...o.docs},id:e.id});upd++}
+   else{e={...o,id:o.id||gid(arr,o),createdAt:new Date().toISOString()};arr.push(e);add++}
+   if(e.endDate)e.status=ENDED;fin(e)})});
+  draw();showToast(`تم الاستيراد: ${add} جديد، ${upd} محدّث${bad?`، ${bad} صف مرفوض`:''}`)}catch(e){showToast('تعذر قراءة الملف: '+e.message,'error')}}
+
+/* ===== المهارات واللغات والخبرات: اختيار من قايمة + إضافة جديد ===== */
+function paintMs(k){const box=document.querySelector(`.ms[data-k="${k}"]`);if(!box)return;
+ const sel=msParse($('f_'+k).value),all=[...new Set([...msOpts(k),...sel])];
+ box.querySelector('.chs').innerHTML=all.map(o=>`<span class="ch ${sel.includes(o)?'on':''}" data-o="${encodeURIComponent(o)}">${sel.includes(o)?'<i class="fas fa-check"></i> ':''}${esc(o)}</span>`).join('')}
+async function msAdd(box){
+ const k=box.dataset.k,inp=box.querySelector('.ms-add'),t=inp.value.trim().replace(/[،,؛;|]+/g,' ').trim();if(!t)return;
+ const h=$('f_'+k),s=msParse(h.value);if(!s.includes(t))s.push(t);h.value=s.join('، ');inp.value='';paintMs(k);
+ if(!msOpts(k).includes(t)){try{const c=(await DB.get('empLists',null))||{};c[k]=[...new Set([...(c[k]||[]),t])];CUSTOM={skills:c.skills||CUSTOM.skills,prevExp:c.prevExp||CUSTOM.prevExp};await DB.set('empLists',c)}catch(x){}}}
+async function loadLists(){try{const c=await DB.get('empLists',null);if(c&&typeof c==='object')CUSTOM={skills:c.skills||[],prevExp:c.prevExp||[]}}catch(x){}}
+$('mps').addEventListener('click',ev=>{
+ const c=ev.target.closest('.ch');
+ if(c){const k=c.closest('.ms').dataset.k,o=decodeURIComponent(c.dataset.o),h=$('f_'+k);let s=msParse(h.value);s=s.includes(o)?s.filter(x=>x!==o):[...s,o];h.value=s.join('، ');paintMs(k);return}
+ const b=ev.target.closest('.ms-btn');if(b)msAdd(b.closest('.ms'))});
+$('mps').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.classList.contains('ms-add')){ev.preventDefault();msAdd(ev.target.closest('.ms'))}});
+
+/* ===== زيادة المرتبات (سنوية أو لمجموعة): مبلغ ثابت أو نسبة، على إجمالي الراتب ===== */
+const rzBase=e=>isChief(e)?0:+e.salary>0?+e.salary:(+e.basic||0)+(+e.allow||0);
+function rzNew(old){const t=$('rzType').value,v=+$('rzVal').value||0,r=+$('rzRound').value||1;
+ let n=t==='pct'?old*(1+v/100):old+v;n=r>1?Math.ceil(Math.round(n/r*1e6)/1e6)*r:Math.round(n*100)/100;return n}
+function openRaise(){
+ const r=view();$('rzType').value='amt';$('rzVal').value='';$('rzNote').value='';$('rzRound').value='1';$('rzN').value='';$('rzDate').value=todayISO();$('rzAll').checked=true;
+ $('rzList').innerHTML=r.length?r.map(e=>{const off=!(rzBase(e)>0);return`<label class="bi ${off?'off':''}"><input type="checkbox" data-id="${esc(e.id)}" ${off||st(e)==='left'?'':'checked'} ${off?'disabled':''}><span><b>${esc(e.nameAr)}</b><small>${esc(e.title||'—')} · ${esc(e.company||'')}</small></span><em></em></label>`}).join(''):'<div class="empty">لا يوجد موظفين في النتائج الحالية</div>';
+ rzCalc();$('raiseModal').classList.add('show')}
+function rzCalc(){
+ const t=$('rzType').value,v=+$('rzVal').value||0;
+ $('rzValL').textContent=t==='pct'?'نسبة الزيادة (%)':'مبلغ الزيادة لكل موظف (ج.م)';$('rzVal').placeholder=t==='pct'?'مثال: 10':'مثال: 500';
+ let n=0,a=0,b=0;
+ document.querySelectorAll('#rzList label.bi').forEach(l=>{const i=l.querySelector('input'),e=ALL.find(x=>x.id===i.dataset.id);if(!e)return;
+  const old=rzBase(e),nw=v>0?rzNew(old):old;
+  l.querySelector('em').textContent=old>0?(v>0?f2(old)+' → '+f2(nw):f2(old)):'لا يوجد راتب';
+  if(i.checked){n++;a+=old;b+=nw}});
+ $('rzCnt').textContent=n+' محدد';$('rzGo').disabled=!(n&&v>0);
+ $('rzSum').innerHTML=`<span>${n} موظف — إجمالي الرواتب ${f2(a)} → ${f2(b)} ج.م</span><b>+${f2(b-a)} ج.م / شهر</b>`}
+['input','change'].forEach(ev=>['rzType','rzVal','rzRound'].forEach(id=>$(id).addEventListener(ev,rzCalc)));
+$('rzList').addEventListener('change',rzCalc);
+$('rzAll').onchange=()=>{document.querySelectorAll('#rzList input:not(:disabled)').forEach(i=>i.checked=$('rzAll').checked);rzCalc()};
+$('rzFirst').onclick=()=>{const k=+$('rzN').value||0;let c=0;$('rzAll').checked=false;document.querySelectorAll('#rzList input').forEach(i=>{i.checked=!i.disabled&&c<k;if(i.checked)c++});rzCalc()};
+$('rzGo').onclick=async()=>{
+ const t=$('rzType').value,v=+$('rzVal').value||0;
+ if(!(v>0))return showToast('اكتب قيمة الزيادة','error');
+ const ids=[...document.querySelectorAll('#rzList input:checked')].map(i=>i.dataset.id);
+ if(!ids.length)return showToast('اختار موظف واحد على الأقل','error');
+ if(!confirm(`هتتزود مرتبات ${ids.length} موظف (${t==='pct'?v+'٪':f2(v)+' ج.م'} لكل واحد). تأكيد؟`))return;
+ const date=$('rzDate').value||todayISO(),note=$('rzNote').value.trim();let done=0,sum=0;
+ try{await mutate(arr=>{ids.forEach(id=>{const e=arr.find(x=>x.id===id);if(!e)return;const old=rzBase(e);if(!(old>0))return;const nw=rzNew(old);
+   e.raises=[...(e.raises||[]),{date,from:old,to:nw,type:t,value:v,note,by:ME.username,at:new Date().toISOString()}];
+   e.salary=nw;PayCore.apply(e);e.updatedAt=new Date().toISOString();e.updatedBy=ME.username;done++;sum+=nw-old})});
+  closeModals();draw();showToast(`تمت زيادة مرتبات ${done} موظف (إجمالي +${f2(sum)} ج.م شهرياً)`)}
+ catch(x){showToast(x.message,'error')}};
+
+let ME=null;
+window.addEventListener('DOMContentLoaded',async()=>{
+ ME=await AuthModule.requireLogin();if(!ME)return;
+ const n=ME.name||ME.username;$('userName').textContent=n;$('avatarTxt').textContent=initials(n);$('userRole').textContent=ME.role==='admin'?'مدير النظام':'مستخدم';
+ try{await PayCore.loadCfg();await loadLists()}catch(x){}
+ buildFilters();await load()});
+/* مزامنة تلقائية من الصفحات التانية */
+Store.onChange(()=>{if(!ME)return;if($('fm').classList.contains('show')||$('raiseModal').classList.contains('show'))return false;PayCore.loadCfg().catch(()=>{});load()});
+window.addEventListener('focus',()=>{if(ME&&!$('fm').classList.contains('show')&&!$('raiseModal').classList.contains('show')){PayCore.loadCfg().catch(()=>{});load()}});
+</script>
+</body>
+</html>

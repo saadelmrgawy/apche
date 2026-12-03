@@ -237,6 +237,26 @@ html.is-viewer .nav-item:not(.v-ok),html.is-viewer .nav-label{display:none}
 .edit{width:36px;height:36px;border-radius:10px;color:var(--apache-yellow);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.25s;flex-shrink:0}
 .edit:hover{background:rgba(255,199,44,.12)}
 .seg.three{grid-template-columns:repeat(3,1fr)}
+.seg.four{grid-template-columns:repeat(4,1fr)}
+@media(max-width:560px){.seg.four{grid-template-columns:repeat(2,1fr)}.seg label{padding:10px 6px;font-size:.78rem}}
+.chip.custom{color:#c4a5ff;border-color:rgba(139,92,246,.4);background:rgba(139,92,246,.1)}
+.u-card .av.custom{background:linear-gradient(135deg,#c4a5ff,#7c3aed);color:#fff}
+.chip.recruit{color:#34d399;border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.1)}
+.u-card .av.recruit{background:linear-gradient(135deg,#34d399,#047857);color:#fff}
+.perms-grid{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.pg-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--apache-border);border-radius:10px;background:rgba(255,255,255,.02)}
+.pg-row .pg-n{flex:1;font-weight:800;font-size:.8rem;display:flex;align-items:center;gap:7px;min-width:0}
+.pg-row .pg-n i{color:var(--apache-yellow);width:16px;text-align:center}
+.pg-opts{display:flex;gap:4px;flex-shrink:0}
+.pg-opts input{display:none}
+.pg-opts label{margin:0;padding:5px 9px;border:1px solid var(--apache-border);border-radius:8px;font-size:.7rem;font-weight:800;color:#999;cursor:pointer;white-space:nowrap}
+.pg-opts input:checked + label.p0{border-color:#666;color:#ddd;background:rgba(255,255,255,.06)}
+.pg-opts input:checked + label.pv{border-color:#10b981;color:#34d399;background:rgba(16,185,129,.1)}
+.pg-opts input:checked + label.pe{border-color:var(--apache-yellow);color:var(--apache-yellow);background:rgba(255,199,44,.1)}
+.pg-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.pg-quick button{font-family:inherit;font-size:.7rem;font-weight:800;padding:5px 10px;border-radius:8px;border:1px solid rgba(139,92,246,.4);background:rgba(139,92,246,.08);color:#c4a5ff;cursor:pointer}
+.u-card .perms{font-size:.68rem;color:#bbb;margin-top:4px;line-height:1.7}
+.u-card .perms b{color:#c4a5ff}
 .sel{width:100%;background:rgba(0,0,0,.6);border:1.5px solid var(--apache-border);padding:12px 14px;border-radius:12px;color:#fff;font-size:.9rem;font-family:inherit}
 .sel:focus{border-color:var(--apache-yellow)}
 .perm-box{border:1px dashed rgba(255,199,44,.3);background:rgba(255,199,44,.04);border-radius:14px;padding:14px 16px;font-size:.76rem;color:#cfcfcf;line-height:1.9;margin-bottom:18px}
@@ -378,10 +398,11 @@ html.is-viewer .nav-item:not(.v-ok),html.is-viewer .nav-label{display:none}
         <b><i class="fas fa-user-shield"></i> مدير النظام:</b> كل حاجة + إدارة المستخدمين والصلاحيات والنسخ الاحتياطي.<br>
         <b><i class="fas fa-pen-to-square"></i> محرر:</b> يشتغل على السيستم كله (المناديب، السحبة، التارجت...) من غير إدارة المستخدمين.<br>
         <b><i class="fas fa-eye"></i> حساب جهة (مشاهد):</b> مربوط بجهة (مشرف / مكتب / موظف متابعة / مقر / مدير مقر / محافظة) — بيدخل بنفس اللينك ويشوف <b>تارجته والمحقق منه ومناديبه بس</b>، ومايقدرش يشوف جهة تانية ولا يعدّل حاجة (ده متأمّن من السيرفر نفسه، مش من الشاشة بس).<br>
+        <b><i class="fas fa-sliders"></i> مخصص:</b> إنت بتختار لكل قسم: مش مسموح / عرض / تعديل — مثلاً موظف مخازن يعدّل في العهدة والمحافظ بس وما يشوفش غيرهم.<br>
         <b><i class="fas fa-users-gear"></i> «حساب لكل جهة»:</b> بيعمل حسابات لكل الجهات اللي في التارجت الشهري مرة واحدة ويطلعلك اليوزر والباسورد لكل واحد.
       </div>
       <div class="filter-row" id="userFilter">
-        <span class="fb on" data-r="">الكل</span><span class="fb" data-r="admin">مدير النظام</span><span class="fb" data-r="user">محرر</span><span class="fb" data-r="viewer">مشاهد</span>
+        <span class="fb on" data-r="">الكل</span><span class="fb" data-r="admin">مدير النظام</span><span class="fb" data-r="user">محرر</span><span class="fb" data-r="viewer">مشاهد</span><span class="fb" data-r="custom">مخصص</span><span class="fb" data-r="recruit">الاستقطاب</span>
       </div>
       <div class="users-grid" id="usersList"></div>
     </div></section>
@@ -487,9 +508,16 @@ html.is-viewer .nav-item:not(.v-ok),html.is-viewer .nav-label{display:none}
     <div class="field"><label>رقم الموبايل (واتساب) <span style="color:#777;font-weight:600">اختياري</span></label><div class="input-wrap"><input type="tel" id="newPhone" class="input-field ltr" maxlength="16" inputmode="tel" placeholder="01xxxxxxxxx"><i class="fab fa-whatsapp input-icon"></i></div></div>
     <div class="field"><label id="pwLbl">كلمة المرور (6 أحرف على الأقل)</label><div class="input-wrap"><input type="password" id="newPassword" class="input-field ltr pw" autocomplete="new-password"><i class="fas fa-lock input-icon"></i><i class="fas fa-eye eye" onclick="toggleEye(this)"></i></div></div>
     <div class="field"><label>الصلاحية</label>
-      <div class="seg three"><input type="radio" name="role" id="r3" value="viewer" onchange="roleChanged()"><label for="r3"><i class="fas fa-eye"></i> مشاهد</label>
+      <div class="seg four"><input type="radio" name="role" id="r3" value="viewer" onchange="roleChanged()"><label for="r3"><i class="fas fa-eye"></i> مشاهد</label>
         <input type="radio" name="role" id="r1" value="user" checked onchange="roleChanged()"><label for="r1"><i class="fas fa-pen-to-square"></i> محرر</label>
-        <input type="radio" name="role" id="r2" value="admin" onchange="roleChanged()"><label for="r2"><i class="fas fa-user-shield"></i> مدير النظام</label></div></div>
+        <input type="radio" name="role" id="r2" value="admin" onchange="roleChanged()"><label for="r2"><i class="fas fa-user-shield"></i> مدير النظام</label>
+        <input type="radio" name="role" id="r4" value="custom" onchange="roleChanged()"><label for="r4"><i class="fas fa-sliders"></i> مخصص</label></div></div>
+    <div class="scope-box" id="permsBox" style="display:none">
+      <div class="field" style="margin-bottom:6px"><label>يقدر يعمل إيه في كل قسم؟</label>
+        <div class="pg-quick"><button type="button" onclick="permPreset('store')"><i class="fas fa-boxes-stacked"></i> موظف مخازن (العهدة + المحافظ)</button><button type="button" onclick="permPreset('viewall')"><i class="fas fa-eye"></i> عرض كل حاجة (التشغيل)</button><button type="button" onclick="permPreset('hr')"><i class="fas fa-people-group"></i> موظف موارد بشرية</button><button type="button" onclick="permPreset('hrall')"><i class="fas fa-user-lock"></i> موارد بشرية + النظام الثاني</button><button type="button" onclick="permPreset('none')">مسح الكل</button></div>
+        <div class="perms-grid" id="permsGrid"></div></div>
+      <div class="hint">«عرض» = يشوف بس. «تعديل» = يشوف ويضيف ويعدّل. الأقسام اللي «مش مسموح» مش هتظهرله خالص. إدارة المستخدمين للمدير بس دايماً. ده متأمّن من السيرفر نفسه.</div>
+    </div>
     <div class="scope-box" id="scopeBox" style="display:none">
       <div class="field"><label>مربوط بـ</label>
         <select class="sel" id="scopeType" onchange="fillScopeNames()">
@@ -757,7 +785,7 @@ function renderUser(u, acc) {
   $('userName').textContent = name; $('avatarTxt').textContent = initials(name);
   $('userRole').textContent = roleLabel(u.role);
   $('heroAv').textContent = initials(name); $('heroName').textContent = (acc && acc.fullName) || name;
-  $('heroRole').className = 'chip ' + (u.role === 'admin' ? 'admin' : u.role === 'viewer' ? 'viewer' : 'user');
+  $('heroRole').className = 'chip ' + (u.role === 'admin' ? 'admin' : u.role === 'viewer' ? 'viewer' : u.role === 'custom' ? 'custom' : 'user');
   $('heroRole').querySelector('span').textContent = roleLabel(u.role);
   $('heroUser').textContent = u.username;
   if (acc) $('heroNid').textContent = acc.nationalId ? '••••••••' + String(acc.nationalId).slice(-4) : 'الرقم القومي مش متسجّل';
@@ -916,7 +944,27 @@ function userPhone(u) {
   }
   return '';
 }
-const ROLE_IC = { admin: 'fa-user-shield', user: 'fa-pen-to-square', viewer: 'fa-eye' };
+const ROLE_IC = { admin: 'fa-user-shield', user: 'fa-pen-to-square', viewer: 'fa-eye', custom: 'fa-sliders', recruit: 'fa-user-plus' };
+const RC_SUB_L = { rcMgr: 'مسؤول التسويق', rcMk: 'مسوّق', rcPrep: 'مسؤول تحضير', rcComm: 'مسؤول تواصل' };   // v38
+/* v37: صلاحيات مخصصة لكل قسم */
+const PERM_LIST = [['dashboard', 'لوحة التحكم', 'fa-gauge-high'], ['couriers', 'إدارة طلبات', 'fa-motorcycle'], ['shifts', 'سحبة طلبات', 'fa-file-arrow-up'],
+  ['performance', 'الأداء', 'fa-chart-line'], ['targets', 'التارجت الشهري', 'fa-bullseye'], ['bookings', 'إدارة الحجوزات', 'fa-calendar-check'],
+  ['custody', 'العهدة والمخزن', 'fa-boxes-stacked'], ['wallets', 'المحافظ الإلكترونية', 'fa-wallet'],
+  // v39: نظام الموارد البشرية
+  ['hrEmp', 'الموارد البشرية: الموظفين', 'fa-users'], ['hrPay', 'الموارد البشرية: المرتبات والحضور', 'fa-money-check-dollar'], ['hrExp', 'الموارد البشرية: المصروفات', 'fa-receipt'],
+  ['hrDoc', 'الموارد البشرية: التقارير والعقود', 'fa-file-signature'], ['hrPol', 'الموارد البشرية: اللوائح والسياسات', 'fa-scale-balanced'],
+  ['hrB', 'الموارد البشرية: النظام الثاني (غير المؤمَّن عليهم)', 'fa-user-lock']];
+const HR_KEYS = ['hrEmp', 'hrPay', 'hrExp', 'hrDoc', 'hrPol'];
+const PERM_LV = { v: 'عرض', e: 'تعديل' };
+function buildPermsGrid(p) {
+  p = p || {};
+  $('permsGrid').innerHTML = PERM_LIST.map(([k, n, ic]) => (k === 'dashboard' ? '<div class="pg-sec" style="font-size:.72rem;font-weight:900;color:#FFC72C;margin:2px 2px 0">إدارة تشغيل طلبات</div>' : k === 'hrEmp' ? '<div class="pg-sec" style="font-size:.72rem;font-weight:900;color:#c4a5ff;margin:8px 2px 0">الموارد البشرية</div>' : '') + `<div class="pg-row"><div class="pg-n"><i class="fas ${ic}"></i>${n}</div><div class="pg-opts">
+    ${[['', 'مش مسموح', 'p0'], ['v', 'عرض', 'pv'], ['e', 'تعديل', 'pe']].map(([v, l, c]) => `<input type="radio" name="pm_${k}" id="pm_${k}_${v || 'n'}" value="${v}" ${(p[k] || '') === v ? 'checked' : ''}><label class="${c}" for="pm_${k}_${v || 'n'}">${l}</label>`).join('')}
+  </div></div>`).join('');
+}
+function readPerms() { const o = {}; PERM_LIST.forEach(([k]) => { const r = document.querySelector(`input[name=pm_${k}]:checked`); if (r && r.value) o[k] = r.value; }); return o; }
+function permPreset(t) { buildPermsGrid(t === 'store' ? { custody: 'e', wallets: 'e' } : t === 'viewall' ? Object.fromEntries(PERM_LIST.filter(([k]) => !/^hr/.test(k)).map(([k]) => [k, 'v'])) : t === 'hr' ? Object.fromEntries(HR_KEYS.map(k => [k, 'e'])) : t === 'hrall' ? Object.fromEntries(HR_KEYS.concat(['hrB']).map(k => [k, 'e'])) : {}); }
+const permsText = u => PERM_LIST.filter(([k]) => u.perms && u.perms[k]).map(([k, n]) => `${esc(n)}: <b>${PERM_LV[u.perms[k]]}</b>`).join(' · ') || 'مفيش أقسام';
 async function loadUsers() {
   try {
     const { users } = await AuthModule.call('GET', '/api/users');
@@ -927,11 +975,11 @@ async function loadUsers() {
 function renderUsers() {
   const list = USERS.filter(u => !UFILTER || u.role === UFILTER);
   $('usersList').innerHTML = list.map(u => {
-    const nm = u.fullName || u.username, cls = u.role === 'admin' ? 'admin' : u.role === 'viewer' ? 'viewer' : 'user';
+    const nm = u.fullName || u.username, cls = u.role === 'admin' ? 'admin' : u.role === 'viewer' ? 'viewer' : u.role === 'custom' ? 'custom' : u.role === 'recruit' ? 'recruit' : 'user';
     return `<div class="u-card"><div class="av ${cls === 'admin' ? '' : cls}">${esc(initials(nm))}</div>
       <div class="info"><div class="nm">${esc(nm)}</div><div class="un">${esc(u.username)}</div>
       <span class="chip ${cls}"><i class="fas ${ROLE_IC[u.role] || 'fa-user'}"></i>${roleLabel(u.role)}</span>
-      ${u.role === 'viewer' ? `<div class="scope"><i class="fas fa-link"></i> ${esc(scopeText(u))}</div>` : ''}</div>
+      ${u.role === 'viewer' ? `<div class="scope"><i class="fas fa-link"></i> ${esc(scopeText(u))}</div>` : ''}${u.role === 'custom' ? `<div class="perms"><i class="fas fa-sliders"></i> ${permsText(u)}</div>` : ''}${u.role === 'recruit' ? `<div class="scope"><i class="fas fa-user-plus"></i> ${esc((RC_SUB_L[u.scopeType] || '') + (u.scopeName && u.scopeName !== '*' ? ': ' + u.scopeName : ''))}</div>` : ''}</div>
       <div class="acts">${u.id === ME.id ? '<span class="me-tag">أنت</span>' : ''}
         <div class="edit" title="تعديل الصلاحية / كلمة المرور" onclick="openEdit(${Number(u.id)})"><i class="fas fa-pen"></i></div>
         ${u.id === ME.id ? '' : `<div class="del" title="حذف" onclick="askDel(${Number(u.id)}, this.dataset.n)" data-n="${esc(nm)}"><i class="fas fa-trash"></i></div>`}</div>
@@ -969,7 +1017,7 @@ async function pwmSave() {
   const pass = $('pwmPass').value.trim(), phRaw = $('pwmPhone').value.trim(), ph = waNum(phRaw);
   if (pass.length < 6) return showToast('الباسورد لازم 6 أحرف على الأقل', 'error');
   if (phRaw && !ph) return showToast('رقم الموبايل مش صحيح (مثال: 01012345678)', 'error');
-  const body = { role: u.role, scopeType: u.scopeType || '', scopeName: u.scopeName || '' };
+  const body = { role: u.role, scopeType: u.scopeType || '', scopeName: u.scopeName || '', perms: u.perms || undefined };
   if (pass !== u.pw) body.password = pass;
   if (ph !== waNum(u.phone)) body.phone = ph;
   $('pwmSave').disabled = true;
@@ -1005,15 +1053,17 @@ async function fillScopeNames() {
     : 'المشاهد هيشوف بس أداء وتارجت الجهة دي (في كل الشهور) ومناديبها.';
 }
 function roleChanged() {
-  const v = document.querySelector('input[name=role]:checked').value === 'viewer';
-  if (!EDIT_ID) $('nidOpt').textContent = v ? '(اختياري لحساب الجهة)' : '';
+  const r = document.querySelector('input[name=role]:checked').value, v = r === 'viewer', c = r === 'custom';
+  if (!EDIT_ID) $('nidOpt').textContent = v ? '(اختياري لحساب الجهة)' : c ? '(اختياري)' : '';
   $('scopeBox').style.display = v ? 'block' : 'none';
+  $('permsBox').style.display = c ? 'block' : 'none';
+  if (c && !$('permsGrid').children.length) buildPermsGrid({});
   if (v) fillScopeNames();
 }
 function setRole(r) { document.querySelectorAll('input[name=role]').forEach(i => i.checked = i.value === r); roleChanged(); }
 
 function openAdd() {
-  EDIT_ID = null; $('addUserForm').reset(); setRole('user');
+  EDIT_ID = null; $('addUserForm').reset(); buildPermsGrid({}); setRole('user');
   $('uModalTitle').textContent = 'إضافة مستخدم جديد'; $('uModalIc').className = 'fas fa-user-plus';
   $('pwLbl').textContent = 'كلمة المرور (6 أحرف على الأقل)'; $('nidOpt').textContent = '';
   $('uSaveBtn').innerHTML = '<i class="fas fa-check"></i> إضافة';
@@ -1021,9 +1071,11 @@ function openAdd() {
 }
 function openEdit(id) {
   const u = USERS.find(x => x.id === id); if (!u) return;
+  if (u.role === 'recruit') { if (confirm('حسابات نظام الاستقطاب بتتعدّل من «نظام الاستقطاب ← السجلات والحسابات». تفتحها؟')) location.href = './recruit/staff.html'; return; }
   EDIT_ID = id; $('addUserForm').reset();
   $('newFullName').value = u.fullName || ''; $('newUsername').value = u.username; $('newPhone').value = showPhone(u.phone || userPhone(u));
-  $('scopeType').value = u.scopeType || 'supervisor'; setRole(u.role); $('scopeName').value = u.scopeName || '';
+  buildPermsGrid(u.perms || {});
+  $('scopeType').value = u.scopeType || 'supervisor'; setRole(u.role); $('scopeName').value = u.role === 'viewer' ? u.scopeName || '' : '';
   $('uModalTitle').textContent = 'تعديل المستخدم والصلاحية'; $('uModalIc').className = 'fas fa-user-pen';
   $('pwLbl').textContent = 'كلمة مرور جديدة (سيبها فاضية لو مش عايز تغيّرها)'; $('nidOpt').textContent = '(سيبه فاضي بدون تغيير)';
   $('uSaveBtn').innerHTML = '<i class="fas fa-floppy-disk"></i> حفظ';
@@ -1035,6 +1087,7 @@ async function addUser(e) {
   const body = { fullName: $('newFullName').value.trim(), username: $('newUsername').value.trim(),
     nationalId: $('newNid').value.trim(), password: $('newPassword').value, role, phone: waNum($('newPhone').value),
     scopeType: role === 'viewer' ? $('scopeType').value : '', scopeName: role === 'viewer' ? $('scopeName').value.trim() : '' };
+  if (role === 'custom') { body.perms = readPerms(); if (!Object.keys(body.perms).length) return showToast('اختار قسم واحد على الأقل (عرض أو تعديل)', 'error'); }
   if (role === 'viewer' && !body.scopeName) return showToast('اختار الجهة اللي المشاهد هيشوف تارجتها', 'error');
   if ($('newPhone').value.trim() && !body.phone) return showToast('رقم الموبايل مش صحيح (مثال: 01012345678)', 'error');
   try {
@@ -1044,7 +1097,7 @@ async function addUser(e) {
       await AuthModule.call('PUT', '/api/users/' + EDIT_ID, body);
       showToast('تم حفظ التعديلات');
     } else {
-      if (role === 'viewer' && !body.nationalId) delete body.nationalId;      // حساب جهة: الرقم القومي اختياري (الباسورد بيتغيّر من المدير)
+      if ((role === 'viewer' || role === 'custom') && !body.nationalId) delete body.nationalId;      // حساب جهة: الرقم القومي اختياري (الباسورد بيتغيّر من المدير)
       else if (!/^\d{14}$/.test(body.nationalId)) return showToast('الرقم القومي يجب أن يكون 14 رقماً', 'error');
       await AuthModule.call('POST', '/api/users', body);
       showToast('تمت إضافة المستخدم');

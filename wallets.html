@@ -164,13 +164,13 @@ function build() {
   ALL = [];
   if (!SNAP || !Array.isArray(SNAP.rows)) return;
   const cols = SNAP.cols || ['id', 'bal', 'cod', 'pap', 'act'], ix = k => cols.indexOf(k);
-  const lrd = Ops.lastReportDate(), last = Ops.data.last || {};
+  const lrd = Ops.lastReportDate(), fd = (Ops.data.dates || [])[0] || '', last = Ops.data.last || {}, iso = v => /^\d{4}-\d\d-\d\d$/.test(v || '') ? v : '';
   SNAP.rows.forEach(r => {
     const id = String(r[ix('id')]), c = Ops.courier(id);
     const lw = last[id] || (c && c.lastWorkDate) || '';
     ALL.push({ id, c, bal: n0(r[ix('bal')]), cod: n0(r[ix('cod')]), pap: n0(r[ix('pap')]), act: n0(r[ix('act')]),
       unit: c ? Ops.unitOf(c) : { key: '', label: 'مش متسجل في إدارة طلبات' }, mgr: c ? Ops.managerOf(c) : '', left: c ? Ops.isLeft(c) : false,
-      lw, gapD: lw && lrd ? Math.max(0, Ops.daysBetween(lw, lrd)) : null });
+      lw, never: !lw && !!lrd, gapD: lw && lrd ? Math.max(0, Ops.daysBetween(lw, lrd)) : (lrd && fd ? Math.max(0, Ops.daysBetween([fd, iso(c && c.contractDate)].sort().pop(), lrd) + 1) : null) });
   });
 }
 function risk(x) {
@@ -245,7 +245,7 @@ function courierTable(id, list) {
   $(id).tHead.innerHTML = '<tr><th>المندوب</th><th>الكود</th><th>المشرف</th><th>الزون</th><th>الحالة</th><th>رصيد المحفظة</th><th>COD محصّل</th><th>مدفوع عند الاستلام</th><th>الفعلي</th><th>آخر يوم عمل</th><th>الانقطاع</th><th>تنبيه</th></tr>';
   $(id).tBodies[0].innerHTML = list.map(x => `<tr class="row" onclick="openC('${esc(x.id)}')"><td class="nm">${esc(x.c ? x.c.name : 'مش متسجل')}</td><td class="mut">${esc(x.id)}</td><td class="wrap">${esc(x.unit.label)}</td><td class="mut wrap">${esc((x.c && x.c.zone) || '—')}</td>
     <td>${x.left ? '<span class="chip r">اقاله</span>' : x.c ? '<span class="chip g">شغال</span>' : '—'}</td>${balTd(x.bal)}<td>${money(x.cod)}</td><td>${money(x.pap)}</td><td>${money(x.act)}</td>
-    <td class="mut">${Ops.showDate(x.lw)}</td><td class="${x.r.gone ? 'neg' : ''}">${x.gapD == null ? '—' : x.gapD + ' يوم'}</td><td>${x.r.chip}</td></tr>`).join('') || '<tr><td colspan="12" class="empty">مفيش نتايج</td></tr>';
+    <td class="mut">${Ops.showDate(x.lw)}</td><td class="${x.r.gone ? 'neg' : ''}">${x.gapD == null ? '—' : x.gapD + ' يوم' + (x.never ? ' (مشتغلش)' : '')}</td><td>${x.r.chip}</td></tr>`).join('') || '<tr><td colspan="12" class="empty">مفيش نتايج</td></tr>';
 }
 function hbars(rows, max, col) {
   return '<div class="hbars">' + rows.map(r => `<div class="r"><span class="l" title="${esc(r[0])}">${esc(r[0])}</span><span class="b"><i style="width:${max ? Math.max(1, Math.round(Math.abs(r[1]) / max * 100)) : 0}%;background:${r[3] || col}"></i></span><span class="v">${r[2]}</span></div>`).join('') + '</div>';
@@ -312,24 +312,34 @@ async function pickUp(f) {
     let best = null;
     book.forEach(s => { const h = Ops.findHeader(s.rows, NEED, ['id', 'bal']); if (h && (!best || s.rows.length > best.s.rows.length)) best = { s, h }; });
     if (!best) throw new Error('مش لاقي عمود الكود (rider_id) ورصيد المحفظة (Last wallet balance) — اتأكد إنه ملف Rider details.');
-    const { s, h } = best, M = h.map, seen = new Map();
-    let date = '';
+    const { s, h } = best, M = h.map, seen = new Map(), dates = new Set();
+    let date = '', cur = '', dup = 0, bad = 0;
     s.rows.slice(h.hdr + 1).forEach(r => {
-      if (!date && 'date' in M && r[M.date] !== '' && r[M.date] != null) date = Ops.cellDate(r[M.date]);
-      const id = Ops.idOf(r[M.id]); if (!/^\d{3,}$/.test(id)) return;
+      // التاريخ ساعات مكتوب في أول صف بس — الصفوف اللي بعده بتاخد نفس التاريخ
+      if ('date' in M && r[M.date] !== '' && r[M.date] != null) { const dd = Ops.cellDate(r[M.date]); if (dd) cur = dd; }
+      const raw = r[M.id]; if (raw === '' || raw == null) return;
+      const id = Ops.idOf(raw); if (!/^\d{3,20}$/.test(id)) { bad++; return; }
+      if (cur) dates.add(cur);
       const row = [id, n0(r[M.bal]), 'cod' in M ? n0(r[M.cod]) : 0, 'pap' in M ? n0(r[M.pap]) : 0, 'act' in M ? n0(r[M.act]) : 0].map((v, i) => i ? Math.round(v * 100) / 100 : v);
-      seen.set(id, row);   // لو المندوب مكرر بناخد آخر صف
+      const old = seen.get(id);
+      if (old) dup++;
+      if (!old || (cur || '') >= old.d) seen.set(id, Object.assign(row, { d: cur || '' }));   // لو المندوب مكرر: صف آخر تاريخ
     });
+    date = [...dates].sort().pop() || '';
     if (!seen.size) throw new Error('مفيش صفوف في الملف');
     if (!date) s.rows.slice(0, h.hdr).forEach(r => (r || []).forEach(c => { if (!date) date = Ops.dateIn(c); }));
     if (!date) date = Ops.dateIn(f.name);
     $('upDateF').style.display = date ? 'none' : ''; if (!date) $('upDate').value = Ops.today();
-    const rows = [...seen.values()], unk = rows.filter(r => !Ops.courier(r[0])).length;
+    const rows = [...seen.values()].map(r => r.slice(0, 5)), unk = rows.filter(r => !Ops.courier(r[0])).length;
     UP = { date: date || Ops.today(), rows, file: f.name };
     const owe = rows.reduce((a, r) => a + Math.max(0, r[1]), 0), cred = rows.reduce((a, r) => a + Math.min(0, r[1]), 0);
     $('upPrev').innerHTML = `تاريخ المحافظ: <b>${date ? Ops.fullDate(date) : 'مش مكتوب — اختاره من فوق'}</b><br><b>${fmt(rows.length)}</b> مندوب · عليهم <b style="color:var(--apache-red-light)">${money(owe)}</b> · ليهم <b style="color:var(--green)">${money(cred)}</b>`
+      + (dates.size > 1 ? `<br><span style="color:#f59e0b">الملف فيه ${dates.size} أيام — اتاخد رصيد آخر يوم لكل مندوب.</span>` : '')
+      + (dup ? `<br><span style="color:#f59e0b">${dup} صف مكرر لنفس المندوب — اتاخد صف آخر تاريخ.</span>` : '')
+      + (bad ? `<br><span style="color:#f59e0b">${bad} صف الكود بتاعه مش أرقام — اتشال.</span>` : '')
+      + (SNAP && date && date < SNAP.date ? `<br><b style="color:var(--apache-red-light)">الملف ده أقدم من الملف الحالي (${Ops.fullDate(SNAP.date)}) — هيتسجل في المقارنة بس ومش هيغيّر الأرصدة.</b>` : '')
       + (unk ? `<br><span style="color:#f59e0b">${unk} كود مش متسجل في إدارة طلبات — هيظهروا «مش متسجل».</span>` : '')
-      + (SNAP ? `<br>الملف ده هيحل مكان ملف ${Ops.fullDate(SNAP.date)}.` : '');
+      + (SNAP && !(date && date < SNAP.date) ? `<br>الملف ده هيحل مكان ملف ${Ops.fullDate(SNAP.date)}.` : '');
     $('upPrev').classList.add('show'); $('upGo').disabled = false;
   } catch (e) { $('upErr').textContent = e.message; }
 }
@@ -337,15 +347,12 @@ async function doUpload() {
   if (!UP) return; $('upGo').disabled = true;
   if ($('upDateF').style.display !== 'none') UP.date = $('upDate').value || Ops.today();
   try {
-    const snap = { date: UP.date, at: new Date().toISOString(), by: Ops.me.fullName || Ops.me.username, file: UP.file, cols: ['id', 'bal', 'cod', 'pap', 'act'], rows: UP.rows };
-    await Store.request('PUT', '/api/data/walletSnap', { value: snap });
-    // إجماليات الملف للمقارنة (ملف واحد لكل تاريخ، آخر 90)
-    const owe = UP.rows.reduce((a, r) => a + Math.max(0, r[1]), 0), cred = UP.rows.reduce((a, r) => a + Math.min(0, r[1]), 0);
-    const cur = (await Store.request('GET', '/api/data/walletHist')).value;
-    const hist = (Array.isArray(cur) ? cur : []).filter(h => h.date !== UP.date).concat([{ id: UP.date, date: UP.date, n: UP.rows.length, owe: Math.round(owe * 100) / 100, cred: Math.round(cred * 100) / 100 }])
-      .sort((a, b) => String(a.date).localeCompare(b.date)).slice(-90);
-    await Store.request('PUT', '/api/data/walletHist', { value: hist });
-    closeModals(); Ops.toast('اتحفظ ملف المحافظ (' + fmt(UP.rows.length) + ' مندوب)'); await reload();
+    if (!/^\d{4}-\d\d-\d\d$/.test(UP.date || '')) throw new Error('اختار تاريخ الملف');
+    if (UP.date > Ops.today()) throw new Error('تاريخ الملف لسه مجاش');
+    // v35: الملف وإجمالياته بيتحفظوا على السيرفر في خطوة واحدة
+    const r = await Store.request('POST', '/api/ops/wallet', { date: UP.date, file: UP.file, rows: UP.rows });
+    if (!r || !r.success) throw new Error('الحفظ ما اكتملش — جرّب تاني');
+    closeModals(); Ops.toast(r.older ? 'الملف أقدم من الحالي — اتسجل في المقارنة بس' : 'اتحفظ ملف المحافظ (' + fmt(r.n) + ' مندوب)'); await reload();
   } catch (e) { $('upErr').textContent = e.message; $('upGo').disabled = false; }
 }
 function exportW() {

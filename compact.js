@@ -222,7 +222,7 @@
   const DEV = 'Eng_Saad_Elmrjawi', DEV_TEL = '+201001190450';
   function credit() {
     if (document.querySelector('.dev-credit')) return;
-    document.querySelectorAll('footer span, .footer span').forEach(s => { if (/الإصدار/.test(s.textContent)) s.textContent = 'الإصدار 34'; });
+    document.querySelectorAll('footer span, .footer span').forEach(s => { if (/الإصدار/.test(s.textContent)) s.textContent = 'الإصدار 36'; });
     const d = document.createElement('div');
     d.className = 'dev-credit';
     d.innerHTML = `<i class="fas fa-code"></i><span>تصميم وتطوير</span><b dir="ltr">${DEV}</b><span>·</span><a href="tel:${DEV_TEL}" dir="ltr">${DEV_TEL}</a>`;

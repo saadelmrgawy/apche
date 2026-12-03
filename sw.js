@@ -1,6 +1,6 @@
 /* sw.js (v22) — بيخلي السيستم يتثبّت كأبلكيشن. بيجيب أحدث نسخة من النت دايماً، ولو النت قطع بيفتح آخر نسخة متخزنة من الصفحات بس.
    البيانات (Supabase) عمرها ما بتتخزن هنا: دايماً بتيجي من السيرفر مباشرة. */
-const CACHE = 'apache-shell-v34';
+const CACHE = 'apache-shell-v36';
 const SHELL = ['./', './index.html', './dashboard.html', './couriers.html', './shifts.html', './supervisors.html', './month-targets.html', './settings.html', './chat.html', './bookings.html', './custody.html', './wallets.html', './install.html', './chat.js',
   './compact.css', './ops.css', './ops.js', './compact.js', './auth.js', './storage.js', './db.js', './structure.js', './report.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null))))); self.skipWaiting(); });
